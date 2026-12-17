@@ -1,470 +1,151 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>F1 LIFE SIM · DRIVER PROTOTYPE</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Inter', 'Segoe UI', 'Monaco', 'Menlo', 'Cascadia Code', monospace;
-        }
-
-        body {
-            background-color: #0b0e14;
-            color: #e0e4f0;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }
-
-        .game-container {
-            max-width: 1400px;
-            width: 100%;
-            background: #0f1219;
-            border: 1px solid #2a2f3a;
-            border-radius: 24px;
-            padding: 24px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-        }
-
-        /* HUD BAR */
-        .hud {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 24px;
-            background: #14181f;
-            border: 1px solid #2e3540;
-            border-radius: 16px;
-            padding: 16px 24px;
-            margin-bottom: 24px;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .hud-item {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .hud-label {
-            font-size: 11px;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: #7a8599;
-        }
-
-        .hud-value {
-            font-size: 20px;
-            font-weight: 700;
-            color: #f0f4ff;
-            font-family: 'JetBrains Mono', 'Fira Code', monospace;
-            letter-spacing: -0.02em;
-        }
-
-        .hud-value.accent-red { color: #ff3b5c; }
-        .hud-value.accent-cyan { color: #2ad4ff; }
-        .hud-value.accent-gold { color: #f7c948; }
-
-        /* STAT BARS */
-        .stats-row {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 20px;
-            margin-bottom: 24px;
-        }
-
-        .stat-card {
-            background: #14181f;
-            border: 1px solid #2a2f3a;
-            border-radius: 16px;
-            padding: 16px;
-        }
-
-        .stat-header {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 8px;
-            font-size: 13px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: #b0b9cc;
-        }
-
-        .stat-value {
-            font-family: monospace;
-            color: #2ad4ff;
-            font-size: 18px;
-        }
-
-        .stat-bar-bg {
-            height: 10px;
-            background: #1e2430;
-            border-radius: 20px;
-            overflow: hidden;
-            border: 1px solid #2a313e;
-        }
-
-        .stat-bar-fill {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, #2ad4ff, #0077ff);
-            border-radius: 20px;
-            transition: width 0.3s ease;
-        }
-
-        .stat-bar-fill.fitness { background: linear-gradient(90deg, #3cdd7c, #20a85a); }
-        .stat-bar-fill.trust { background: linear-gradient(90deg, #f7c948, #e6a800); }
-        .stat-bar-fill.media { background: linear-gradient(90deg, #ff6b9d, #d43f75); }
-
-        /* MAIN PANEL */
-        .main-panel {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 24px;
-            margin-bottom: 20px;
-        }
-
-        @media (max-width: 1000px) {
-            .main-panel { grid-template-columns: 1fr; }
-            .stats-row { grid-template-columns: 1fr 1fr; }
-        }
-
-        .panel {
-            background: #12161e;
-            border: 1px solid #262d3a;
-            border-radius: 20px;
-            padding: 20px;
-        }
-
-        .panel-title {
-            font-size: 16px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            margin-bottom: 20px;
-            color: #a0b0cc;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            border-bottom: 1px solid #262d3a;
-            padding-bottom: 12px;
-        }
-
-        .panel-title i {
-            color: #ff3b5c;
-            font-style: normal;
-        }
-
-        /* RACE TELEMETRY */
-        .telemetry-log {
-            background: #0b0e14;
-            border: 1px solid #1e2430;
-            border-radius: 12px;
-            padding: 12px;
-            height: 220px;
-            overflow-y: auto;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 13px;
-            line-height: 1.6;
-            margin-bottom: 16px;
-            color: #b0c4de;
-        }
-
-        .log-entry {
-            border-bottom: 1px solid #1b2028;
-            padding: 4px 0;
-        }
-
-        .log-lap { color: #f7c948; font-weight: 600; }
-        .log-crash { color: #ff5e5e; font-weight: 700; }
-        .log-weather { color: #5fcbff; }
-
-        .strategy-buttons {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-top: 12px;
-        }
-
-        .btn {
-            background: #1e2430;
-            border: 1px solid #2f3a4a;
-            color: #d0daf0;
-            padding: 10px 18px;
-            border-radius: 40px;
-            font-weight: 600;
-            font-size: 13px;
-            letter-spacing: 0.02em;
-            cursor: pointer;
-            transition: all 0.15s;
-            text-transform: uppercase;
-            font-family: inherit;
-        }
-
-        .btn:hover:not(:disabled) {
-            background: #2a3240;
-            border-color: #3f4b5e;
-            color: #ffffff;
-            transform: scale(1.02);
-        }
-
-        .btn:disabled {
-            opacity: 0.35;
-            cursor: not-allowed;
-            filter: grayscale(0.5);
-        }
-
-        .btn-primary {
-            background: #ff3b5c;
-            border-color: #ff3b5c;
-            color: #0b0e14;
-            font-weight: 800;
-        }
-
-        .btn-primary:hover:not(:disabled) {
-            background: #ff5e7a;
-            border-color: #ff5e7a;
-            color: #0b0e14;
-        }
-
-        .btn-cyan {
-            background: transparent;
-            border-color: #2ad4ff;
-            color: #2ad4ff;
-        }
-
-        .btn-cyan:hover:not(:disabled) {
-            background: #2ad4ff22;
-            border-color: #2ad4ff;
-        }
-
-        .btn-small {
-            padding: 6px 14px;
-            font-size: 12px;
-        }
-
-        /* OFF-TRACK ACTIONS */
-        .actions-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-
-        .action-card {
-            background: #1a1f29;
-            border: 1px solid #262d3a;
-            border-radius: 14px;
-            padding: 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            cursor: pointer;
-            transition: all 0.1s;
-        }
-
-        .action-card:hover:not(.disabled) {
-            background: #212733;
-            border-color: #3b4558;
-        }
-
-        .action-card.selected {
-            border-color: #2ad4ff;
-            background: #1c2835;
-            box-shadow: 0 0 12px #2ad4ff22;
-        }
-
-        .action-card.disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-            pointer-events: none;
-        }
-
-        .action-name { font-weight: 700; font-size: 15px; color: #d0e0ff; }
-        .action-desc { font-size: 12px; color: #8f9bb3; }
-        .action-cost { font-family: monospace; font-size: 13px; color: #f7c948; margin-top: 4px; }
-
-        /* PADDOCK */
-        .paddock-info {
-            background: #1a1f29;
-            border-radius: 14px;
-            padding: 16px;
-            margin-bottom: 16px;
-        }
-
-        .paddock-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 8px 0;
-            border-bottom: 1px solid #242b36;
-        }
-
-        .paddock-label { color: #8f9bb3; font-size: 13px; }
-        .paddock-value { font-weight: 700; color: #e0e8ff; font-family: monospace; }
-
-        /* MEDIA FEED */
-        .media-feed {
-            background: #0b0e14;
-            border: 1px solid #1e2430;
-            border-radius: 14px;
-            padding: 16px;
-            min-height: 160px;
-            max-height: 260px;
-            overflow-y: auto;
-            margin-bottom: 16px;
-        }
-
-        .media-item {
-            padding: 10px 0;
-            border-bottom: 1px solid #1b2028;
-            font-size: 13px;
-            line-height: 1.5;
-        }
-
-        .media-headline {
-            font-weight: 700;
-            color: #f7c948;
-            margin-bottom: 4px;
-        }
-
-        .media-dialogue {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-top: 12px;
-        }
-
-        /* SAVE / RESET */
-        .footer-buttons {
-            display: flex;
-            justify-content: flex-end;
-            gap: 12px;
-            margin-top: 12px;
-        }
-
-        .text-red { color: #ff3b5c; }
-        .text-cyan { color: #2ad4ff; }
-        .text-gold { color: #f7c948; }
-        .text-green { color: #3cdd7c; }
-        .mt-2 { margin-top: 8px; }
-        .mb-2 { margin-bottom: 8px; }
-        .flex { display: flex; }
-        .gap-2 { gap: 8px; }
-        .items-center { align-items: center; }
-
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #0f1219; }
-        ::-webkit-scrollbar-thumb { background: #2f3a4a; border-radius: 10px; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1 LIFE SIM · 3D CAREER</title>
+<style>
+:root{--cyan:#54e7ff;--gold:#ffd36a;--red:#ff3b5c;--panel:#12161e;--line:#262d3a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#07101b;color:#f5f8ff;font-family:Inter,Segoe UI,Monaco,Menlo,monospace}
+button,input,select{font:inherit;cursor:pointer}
+#game{position:fixed;inset:0;display:none;z-index:5}
+canvas{display:block;width:100%;height:100%}
+#ui{position:fixed;inset:0;overflow:auto;z-index:10;background:#0b0e14;padding:16px}
+#ui.hidden{display:none}
+.wrap{max-width:1400px;margin:0 auto;background:#0f1219;border:1px solid #2a2f3a;border-radius:24px;padding:24px;box-shadow:0 20px 40px #000c}
+.hud{display:flex;flex-wrap:wrap;gap:18px;background:#14181f;border:1px solid #2e3540;border-radius:16px;padding:14px 22px;margin-bottom:20px;justify-content:space-between}
+.hud-item{display:flex;flex-direction:column;gap:3px}
+.hud-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7a8599}
+.hud-value{font-size:19px;font-weight:700;font-family:monospace}
+.c-red{color:#ff3b5c}.c-cyan{color:#2ad4ff}.c-gold{color:#f7c948}.c-green{color:#3cdd7c}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.stat-card{background:#14181f;border:1px solid #2a2f3a;border-radius:16px;padding:14px}
+.stat-header{display:flex;justify-content:space-between;margin-bottom:8px;font-size:12px;font-weight:600;text-transform:uppercase;color:#b0b9cc}
+.stat-value{font-family:monospace;color:#2ad4ff;font-size:17px}
+.stat-bar-bg{height:10px;background:#1e2430;border-radius:20px;overflow:hidden;border:1px solid #2a313e}
+.stat-bar-fill{height:100%;background:linear-gradient(90deg,#2ad4ff,#0077ff);border-radius:20px;transition:width .3s}
+.stat-bar-fill.fitness{background:linear-gradient(90deg,#3cdd7c,#20a85a)}
+.stat-bar-fill.trust{background:linear-gradient(90deg,#f7c948,#e6a800)}
+.stat-bar-fill.media{background:linear-gradient(90deg,#ff6b9d,#d43f75)}
+.main-panel{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:18px}
+@media(max-width:1000px){.main-panel{grid-template-columns:1fr}.stats-row{grid-template-columns:1fr 1fr}}
+.panel{background:#12161e;border:1px solid #262d3a;border-radius:20px;padding:18px}
+.panel-title{font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:16px;color:#a0b0cc;border-bottom:1px solid #262d3a;padding-bottom:10px}
+.telemetry-log{background:#0b0e14;border:1px solid #1e2430;border-radius:12px;padding:12px;height:180px;overflow-y:auto;font-family:monospace;font-size:12px;line-height:1.6;margin-bottom:12px;color:#b0c4de}
+.log-entry{border-bottom:1px solid #1b2028;padding:3px 0}
+.log-crash{color:#ff5e5e;font-weight:700}.log-weather{color:#5fcbff}
+.btn{background:#1e2430;border:1px solid #2f3a4a;color:#d0daf0;padding:9px 16px;border-radius:40px;font-weight:600;font-size:12px;text-transform:uppercase;transition:all .15s}
+.btn:hover:not(:disabled){background:#2a3240;border-color:#3f4b5e;color:#fff}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn-primary{background:#ff3b5c;border-color:#ff3b5c;color:#0b0e14;font-weight:800}
+.btn-primary:hover:not(:disabled){background:#ff5e7a;color:#0b0e14}
+.btn-cyan{background:transparent;border-color:#2ad4ff;color:#2ad4ff}
+.btn-cyan:hover:not(:disabled){background:#2ad4ff22}
+.btn-small{padding:6px 13px;font-size:11px}
+.actions-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.action-card{background:#1a1f29;border:1px solid #262d3a;border-radius:14px;padding:12px;cursor:pointer;transition:all .1s}
+.action-card:hover:not(.disabled){background:#212733;border-color:#3b4558}
+.action-card.selected{border-color:#2ad4ff;background:#1c2835;box-shadow:0 0 12px #2ad4ff22}
+.action-card.disabled{opacity:.4;pointer-events:none}
+.action-name{font-weight:700;font-size:14px;color:#d0e0ff}
+.action-desc{font-size:11px;color:#8f9bb3;margin-top:3px}
+.action-cost{font-family:monospace;font-size:12px;color:#f7c948;margin-top:4px}
+.paddock-info{background:#1a1f29;border-radius:14px;padding:14px;margin-bottom:12px}
+.paddock-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #242b36}
+.paddock-label{color:#8f9bb3;font-size:12px}
+.paddock-value{font-weight:700;font-family:monospace}
+.media-feed{background:#0b0e14;border:1px solid #1e2430;border-radius:14px;padding:14px;min-height:140px;max-height:220px;overflow-y:auto;margin-bottom:12px}
+.media-item{padding:8px 0;border-bottom:1px solid #1b2028;font-size:12px;line-height:1.5}
+.media-headline{font-weight:700;color:#f7c948;margin-bottom:3px}
+.media-dialogue{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.footer-buttons{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+.mt-2{margin-top:8px}.flex{display:flex}.gap-2{gap:8px}.items-center{align-items:center}
+#hud3d{display:none;position:fixed;inset:0;pointer-events:none;padding:16px;z-index:7}
+.hudtop{display:flex;justify-content:space-between;gap:8px}
+.hudbox{background:#07111dcc;border:1px solid #ffffff26;border-radius:12px;padding:9px 13px;backdrop-filter:blur(8px);min-width:90px}
+.hudbig{font-size:1.6rem;font-weight:1000;font-style:italic}
+.hudlabel{font-size:.62rem;color:#9db0c6;letter-spacing:.12em;font-weight:900}
+#speed3d{font-size:1.9rem;color:#54e7ff}
+#lap3d{color:#ffd36a}
+#racebar{position:fixed;top:16px;left:50%;transform:translateX(-50%);width:min(42vw,420px);height:6px;background:#ffffff2a;border-radius:10px;overflow:hidden}
+#racebar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#54e7ff,#ffd36a)}
+#leaderboard{position:fixed;right:16px;top:90px;width:180px;background:#07111dcc;border:1px solid #ffffff25;border-radius:12px;padding:9px;font-size:.75rem;display:none;z-index:7}
+.lbrow{display:flex;justify-content:space-between;padding:4px 2px;color:#c4d0df}
+.lbrow.me{color:#ffd36a;font-weight:1000}
+#boostWrap{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);width:min(320px,58vw);text-align:center;display:none;z-index:7}
+#boostBar{height:9px;border-radius:10px;background:#ffffff2a;overflow:hidden;margin-top:5px}
+#boostFill{height:100%;width:100%;background:linear-gradient(90deg,#f5a742,#fff08b)}
+#countdown{position:fixed;inset:0;display:none;place-items:center;font-size:clamp(5rem,18vw,12rem);font-weight:1000;font-style:italic;text-shadow:0 8px 40px #000;z-index:9}
+#toast{position:fixed;top:20%;left:50%;transform:translateX(-50%);font-weight:1000;font-size:clamp(1.4rem,4vw,2.6rem);font-style:italic;text-shadow:0 4px 20px #000;z-index:9;pointer-events:none}
+#mobile{display:none;position:fixed;bottom:18px;left:12px;right:12px;justify-content:space-between;pointer-events:none;z-index:8}
+.touch{pointer-events:auto;width:60px;height:60px;border-radius:50%;background:#07111dcc;border:1px solid #ffffff55;color:#fff;font-size:1.2rem}
+@media(max-width:700px){#mobile{display:flex}.hudbox{padding:7px}.hudbig{font-size:1.2rem}#leaderboard{top:84px;width:135px;font-size:.66rem}#boostWrap{bottom:92px}}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#0f1219}::-webkit-scrollbar-thumb{background:#2f3a4a;border-radius:10px}
+</style>
 </head>
 <body>
-<div class="game-container">
-    <!-- HUD BAR -->
-    <div class="hud" id="hudBar">
+
+<div id="game"></div>
+
+<div id="ui">
+<div class="wrap">
+    <div class="hud">
         <div class="hud-item"><span class="hud-label">Season</span><span class="hud-value" id="hudSeason">2025</span></div>
-        <div class="hud-item"><span class="hud-label">Category</span><span class="hud-value accent-cyan" id="hudCategory">Karting</span></div>
+        <div class="hud-item"><span class="hud-label">Category</span><span class="hud-value c-cyan" id="hudCategory">Karting</span></div>
         <div class="hud-item"><span class="hud-label">Age</span><span class="hud-value" id="hudAge">16</span></div>
-        <div class="hud-item"><span class="hud-label">Bank</span><span class="hud-value accent-gold" id="hudBank">$45,000</span></div>
-        <div class="hud-item"><span class="hud-label">Super License</span><span class="hud-value accent-red" id="hudSL">0 / 40</span></div>
+        <div class="hud-item"><span class="hud-label">Bank</span><span class="hud-value c-gold" id="hudBank">$45,000</span></div>
+        <div class="hud-item"><span class="hud-label">Super License</span><span class="hud-value c-red" id="hudSL">0 / 40</span></div>
         <div class="hud-item"><span class="hud-label">Team</span><span class="hud-value" id="hudTeam">Family Karting</span></div>
     </div>
 
-    <!-- STAT BARS -->
     <div class="stats-row">
-        <div class="stat-card">
-            <div class="stat-header"><span>Pace / Skill</span><span class="stat-value" id="statPaceVal">68</span></div>
-            <div class="stat-bar-bg"><div class="stat-bar-fill" id="statPaceBar" style="width:68%"></div></div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-header"><span>Fitness</span><span class="stat-value" id="statFitVal">82</span></div>
-            <div class="stat-bar-bg"><div class="stat-bar-fill fitness" id="statFitBar" style="width:82%"></div></div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-header"><span>Team Trust</span><span class="stat-value" id="statTrustVal">55</span></div>
-            <div class="stat-bar-bg"><div class="stat-bar-fill trust" id="statTrustBar" style="width:55%"></div></div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-header"><span>Media Rep</span><span class="stat-value" id="statMediaVal">40</span></div>
-            <div class="stat-bar-bg"><div class="stat-bar-fill media" id="statMediaBar" style="width:40%"></div></div>
-        </div>
+        <div class="stat-card"><div class="stat-header"><span>Pace / Skill</span><span class="stat-value" id="statPaceVal">68</span></div><div class="stat-bar-bg"><div class="stat-bar-fill" id="statPaceBar" style="width:68%"></div></div></div>
+        <div class="stat-card"><div class="stat-header"><span>Fitness</span><span class="stat-value" id="statFitVal">82</span></div><div class="stat-bar-bg"><div class="stat-bar-fill fitness" id="statFitBar" style="width:82%"></div></div></div>
+        <div class="stat-card"><div class="stat-header"><span>Team Trust</span><span class="stat-value" id="statTrustVal">55</span></div><div class="stat-bar-bg"><div class="stat-bar-fill trust" id="statTrustBar" style="width:55%"></div></div></div>
+        <div class="stat-card"><div class="stat-header"><span>Media Rep</span><span class="stat-value" id="statMediaVal">40</span></div><div class="stat-bar-bg"><div class="stat-bar-fill media" id="statMediaBar" style="width:40%"></div></div></div>
     </div>
 
-    <!-- MAIN PANEL: RACE SIM + OFF-TRACK -->
     <div class="main-panel">
-        <!-- RACE SIMULATION -->
         <div class="panel">
-            <div class="panel-title"><i>🏁</i> RACE WEEKEND · TELEMETRY</div>
+            <div class="panel-title">🏁 RACE WEEKEND · 3D GRAND PRIX</div>
             <div class="telemetry-log" id="telemetryLog">
-                <div class="log-entry">Press 'START RACE' to begin session.</div>
+                <div class="log-entry">Press START 3D RACE to drive the weekend. Stats & weather affect the car.</div>
             </div>
-            <div class="strategy-buttons">
-                <button class="btn btn-primary" id="btnStartRace">START RACE</button>
-                <button class="btn btn-cyan" id="btnPush" disabled>PUSH</button>
-                <button class="btn btn-cyan" id="btnConserve" disabled>CONSERVE TIRES</button>
-                <button class="btn btn-cyan" id="btnERS" disabled>DEPLOY ERS</button>
-                <button class="btn" id="btnTeamOrders" disabled>TEAM ORDERS</button>
+            <div class="flex gap-2">
+                <button class="btn btn-primary" id="btnStart3D">START 3D RACE</button>
+                <button class="btn btn-cyan" id="btnQuickSim" disabled>QUICK SIM (TEXT)</button>
             </div>
-            <div class="mt-2 flex gap-2 items-center">
-                <span style="color:#8f9bb3; font-size:12px;">Lap <span id="currentLapDisplay">0</span> / 20</span>
-                <span style="color:#8f9bb3; font-size:12px;">| Position <span id="currentPosDisplay">-</span></span>
+            <div class="mt-2" style="color:#8f9bb3;font-size:11px;">
+                Controls: <b>↑/W</b> throttle · <b>←→/A D</b> steer · <b>Shift/Space</b> boost
             </div>
         </div>
 
-        <!-- OFF-TRACK ACTIONS -->
         <div class="panel">
-            <div class="panel-title"><i>⚙️</i> OFF-TRACK WEEK · 2 ACTIONS</div>
+            <div class="panel-title">⚙️ OFF-TRACK WEEK · 2 ACTIONS</div>
             <div class="actions-grid" id="actionsGrid">
-                <div class="action-card" data-action="training">
-                    <div class="action-name">💪 NECK / CARDIO</div>
-                    <div class="action-desc">+8 Fitness, +2 Pace</div>
-                    <div class="action-cost">FREE</div>
-                </div>
-                <div class="action-card" data-action="simulator">
-                    <div class="action-name">🖥️ FACTORY SIM</div>
-                    <div class="action-desc">+6 Pace, +4 Team Trust</div>
-                    <div class="action-cost">FREE</div>
-                </div>
-                <div class="action-card" data-action="sponsor">
-                    <div class="action-name">🤝 SPONSOR EVENT</div>
-                    <div class="action-desc">+$15k, +5 Media</div>
-                    <div class="action-cost">+$15,000</div>
-                </div>
-                <div class="action-card" data-action="rest">
-                    <div class="action-name">😴 REST / RECOVERY</div>
-                    <div class="action-desc">+15 Fitness, -5 Jet Lag</div>
-                    <div class="action-cost">FREE</div>
-                </div>
-                <div class="action-card" data-action="lifestyle" style="grid-column: span 2;">
-                    <div class="action-name">🏝️ LIFESTYLE INVEST</div>
-                    <div class="action-desc">Monaco residency / Personal brand: -$25k, +8 Media, +5 Trust</div>
-                    <div class="action-cost">-$25,000</div>
-                </div>
+                <div class="action-card" data-action="training"><div class="action-name">💪 NECK / CARDIO</div><div class="action-desc">+8 Fitness, +2 Pace</div><div class="action-cost">FREE</div></div>
+                <div class="action-card" data-action="simulator"><div class="action-name">🖥️ FACTORY SIM</div><div class="action-desc">+6 Pace, +4 Trust</div><div class="action-cost">FREE</div></div>
+                <div class="action-card" data-action="sponsor"><div class="action-name">🤝 SPONSOR EVENT</div><div class="action-desc">+$15k, +5 Media</div><div class="action-cost">+$15,000</div></div>
+                <div class="action-card" data-action="rest"><div class="action-name">😴 REST / RECOVERY</div><div class="action-desc">+15 Fitness, -5 Jet Lag</div><div class="action-cost">FREE</div></div>
+                <div class="action-card" data-action="lifestyle" style="grid-column:span 2;"><div class="action-name">🏝️ LIFESTYLE INVEST</div><div class="action-desc">Monaco residency: -$25k, +8 Media, +5 Trust</div><div class="action-cost">-$25,000</div></div>
             </div>
             <div class="flex gap-2 mt-2">
-                <button class="btn btn-cyan btn-small" id="btnConfirmActions">CONFIRM ACTIONS (<span id="actionsRemaining">2</span> left)</button>
+                <button class="btn btn-cyan btn-small" id="btnConfirmActions">CONFIRM (<span id="actionsRemaining">2</span> left)</button>
                 <button class="btn btn-small" id="btnResetActions">RESET</button>
             </div>
         </div>
     </div>
 
-    <!-- PADDOCK & MEDIA ROW -->
     <div class="main-panel">
-        <!-- PADDOCK & CONTRACTS -->
         <div class="panel">
-            <div class="panel-title"><i>🏎️</i> PADDOCK & CONTRACTS</div>
+            <div class="panel-title">🏎️ PADDOCK & CONTRACTS</div>
             <div class="paddock-info">
-                <div class="paddock-row"><span class="paddock-label">Teammate</span><span class="paddock-value" id="paddockTeammate">L. Rossi</span></div>
-                <div class="paddock-row"><span class="paddock-label">Rivalry Level</span><span class="paddock-value" id="paddockRivalry">Low</span></div>
-                <div class="paddock-row"><span class="paddock-label">Driver Status</span><span class="paddock-value" id="paddockStatus">#2 Driver</span></div>
-                <div class="paddock-row"><span class="paddock-label">Contract Offer</span><span class="paddock-value" id="paddockContract">$120k / yr</span></div>
-                <div class="paddock-row"><span class="paddock-label">Academy Scout</span><span class="paddock-value" id="paddockScout">Ferrari Junior</span></div>
+                <div class="paddock-row"><span class="paddock-label">Teammate</span><span class="paddock-value" id="paddockTeammate">J. Müller</span></div>
+                <div class="paddock-row"><span class="paddock-label">Rivalry</span><span class="paddock-value" id="paddockRivalry">Low</span></div>
+                <div class="paddock-row"><span class="paddock-label">Status</span><span class="paddock-value" id="paddockStatus">#2 Driver</span></div>
+                <div class="paddock-row"><span class="paddock-label">Contract</span><span class="paddock-value" id="paddockContract">$120k / yr</span></div>
+                <div class="paddock-row"><span class="paddock-label">Academy</span><span class="paddock-value" id="paddockScout">Ferrari Junior</span></div>
             </div>
             <div class="flex gap-2">
                 <button class="btn btn-cyan btn-small" id="btnNegotiate">NEGOTIATE SALARY</button>
@@ -472,557 +153,358 @@
             </div>
         </div>
 
-        <!-- MEDIA & DRAMA FEED -->
         <div class="panel">
-            <div class="panel-title"><i>📰</i> MEDIA & DRAMA FEED</div>
+            <div class="panel-title">📰 MEDIA & DRAMA FEED</div>
             <div class="media-feed" id="mediaFeed">
-                <div class="media-item">
-                    <div class="media-headline">Paddock whispers</div>
-                    <div>Scouts are watching your karting results closely...</div>
-                </div>
+                <div class="media-item"><div class="media-headline">Paddock whispers</div><div>Scouts are watching your results closely...</div></div>
             </div>
             <div class="media-dialogue" id="mediaDialogue"></div>
         </div>
     </div>
 
-    <!-- FOOTER: SAVE / RESET -->
     <div class="footer-buttons">
-        <button class="btn btn-cyan btn-small" id="btnSave">💾 SAVE CAREER</button>
-        <button class="btn btn-small" id="btnLoad">📂 LOAD CAREER</button>
+        <button class="btn btn-cyan btn-small" id="btnSave">💾 SAVE</button>
+        <button class="btn btn-small" id="btnLoad">📂 LOAD</button>
         <button class="btn btn-primary btn-small" id="btnNewCareer">🔄 NEW CAREER</button>
     </div>
 </div>
+</div>
 
+<!-- 3D HUD -->
+<div id="hud3d">
+    <div class="hudtop">
+        <div class="hudbox"><div class="hudlabel">LAP</div><div class="hudbig" id="lap3d">1 / 5</div></div>
+        <div class="hudbox" style="text-align:center"><div class="hudlabel">POSITION</div><div class="hudbig" id="position3d">1 / 9</div></div>
+        <div class="hudbox" style="text-align:right"><div class="hudlabel">SPEED</div><div class="hudbig" id="speed3d">0 <small style="font-size:.65rem">KM/H</small></div></div>
+    </div>
+    <div id="racebar"><i id="raceProgress"></i></div>
+    <div id="leaderboard"></div>
+    <div id="boostWrap"><div class="hudlabel">BOOST — SHIFT / SPACE</div><div id="boostBar"><div id="boostFill"></div></div></div>
+</div>
+<div id="countdown"></div>
+<div id="toast"></div>
+<div id="mobile">
+    <button class="touch" id="leftBtn">◀</button>
+    <button class="touch" id="boostBtn">⚡</button>
+    <button class="touch" id="rightBtn">▶</button>
+    <button class="touch" id="gasBtn">▲</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-    // ========== GAME STATE ==========
-    const CATEGORIES = ['Karting', 'F4', 'F3', 'F2', 'F1'];
-    const CATEGORY_POINTS = [0, 5, 12, 25, 40];
-    const CATEGORY_SALARIES = [0, 25000, 80000, 250000, 1500000];
-    const TEAM_NAMES = {
-        'Karting': 'Family Karting',
-        'F4': 'Van Amersfoort',
-        'F3': 'Prema Racing',
-        'F2': 'Virtuosi Racing',
-        'F1': 'Alpine F1 Team'
-    };
-    const TEAMMATE_NAMES = {
-        'Karting': 'J. Müller',
-        'F4': 'K. Lindblad',
-        'F3': 'A. Antonelli',
-        'F2': 'O. Bearman',
-        'F1': 'P. Gasly'
-    };
-    const ACADEMY_NAMES = ['Ferrari Junior', 'Red Bull Academy', 'Mercedes Junior', 'McLaren Young', 'Alpine Academy'];
+(()=>{
+"use strict";
+const $=s=>document.querySelector(s), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>a+Math.random()*(b-a);
 
-    let state = {
-        season: 2025,
-        categoryIndex: 0,
-        age: 16,
-        bank: 45000,
-        slPoints: 0,
-        team: 'Family Karting',
-        pace: 68,
-        fitness: 82,
-        teamTrust: 55,
-        mediaRep: 40,
-        jetLag: 10,
-        rivalPoints: 0,
-        selectedActions: [],
-        actionsRemaining: 2,
-        raceInProgress: false,
-        currentLap: 0,
-        totalLaps: 20,
-        racePosition: 8,
-        raceLog: [],
-        raceWeather: 'Dry',
-        raceCrashed: false,
-        raceFinished: false,
-        pendingMediaQuestion: null,
-        teammateRivalry: 20,
-        contractOffer: 120000,
-        driverStatus: '#2 Driver',
-        academyScout: 'Ferrari Junior'
-    };
+const CATEGORIES=['Karting','F4','F3','F2','F1'];
+const CATEGORY_POINTS=[0,5,12,25,40];
+const CATEGORY_SALARIES=[0,25000,80000,250000,1500000];
+const TEAM_NAMES={Karting:'Family Karting',F4:'Van Amersfoort',F3:'Prema Racing',F2:'Virtuosi Racing',F1:'Alpine F1 Team'};
+const TEAMMATE_NAMES={Karting:'J. Müller',F4:'K. Lindblad',F3:'A. Antonelli',F2:'O. Bearman',F1:'P. Gasly'};
 
-    // ========== DOM REFS ==========
-    const hudSeason = document.getElementById('hudSeason');
-    const hudCategory = document.getElementById('hudCategory');
-    const hudAge = document.getElementById('hudAge');
-    const hudBank = document.getElementById('hudBank');
-    const hudSL = document.getElementById('hudSL');
-    const hudTeam = document.getElementById('hudTeam');
+let state={
+  season:2025,categoryIndex:0,age:16,bank:45000,slPoints:0,team:'Family Karting',
+  pace:68,fitness:82,teamTrust:55,mediaRep:40,jetLag:10,
+  selectedActions:[],actionsRemaining:2,
+  raceInProgress:false,raceFinished:false,raceCrashed:false,
+  pendingMediaQuestion:null,teammateRivalry:20,contractOffer:120000,
+  driverStatus:'#2 Driver',academyScout:'Ferrari Junior'
+};
+const saved=(()=>{try{return JSON.parse(localStorage.getItem('f1LifeSim3D')||'{}')}catch(e){return {}}})();
+if(Object.keys(saved).length)Object.assign(state,saved);
+function save(){try{localStorage.setItem('f1LifeSim3D',JSON.stringify(state))}catch(e){}}
 
-    const statPaceVal = document.getElementById('statPaceVal');
-    const statPaceBar = document.getElementById('statPaceBar');
-    const statFitVal = document.getElementById('statFitVal');
-    const statFitBar = document.getElementById('statFitBar');
-    const statTrustVal = document.getElementById('statTrustVal');
-    const statTrustBar = document.getElementById('statTrustBar');
-    const statMediaVal = document.getElementById('statMediaVal');
-    const statMediaBar = document.getElementById('statMediaBar');
+const hudSeason=$('#hudSeason'),hudCategory=$('#hudCategory'),hudAge=$('#hudAge'),hudBank=$('#hudBank'),hudSL=$('#hudSL'),hudTeam=$('#hudTeam');
+const statPaceVal=$('#statPaceVal'),statPaceBar=$('#statPaceBar'),statFitVal=$('#statFitVal'),statFitBar=$('#statFitBar'),statTrustVal=$('#statTrustVal'),statTrustBar=$('#statTrustBar'),statMediaVal=$('#statMediaVal'),statMediaBar=$('#statMediaBar');
+const telemetryLog=$('#telemetryLog'),btnStart3D=$('#btnStart3D'),btnQuickSim=$('#btnQuickSim');
+const actionsGrid=$('#actionsGrid'),btnConfirmActions=$('#btnConfirmActions'),btnResetActions=$('#btnResetActions'),actionsRemainingSpan=$('#actionsRemaining');
+const paddockTeammate=$('#paddockTeammate'),paddockRivalry=$('#paddockRivalry'),paddockStatus=$('#paddockStatus'),paddockContract=$('#paddockContract'),paddockScout=$('#paddockScout');
+const mediaFeed=$('#mediaFeed'),mediaDialogue=$('#mediaDialogue');
+const btnSave=$('#btnSave'),btnLoad=$('#btnLoad'),btnNewCareer=$('#btnNewCareer'),btnNegotiate=$('#btnNegotiate'),btnRequestUpgrade=$('#btnRequestUpgrade');
 
-    const telemetryLog = document.getElementById('telemetryLog');
-    const btnStartRace = document.getElementById('btnStartRace');
-    const btnPush = document.getElementById('btnPush');
-    const btnConserve = document.getElementById('btnConserve');
-    const btnERS = document.getElementById('btnERS');
-    const btnTeamOrders = document.getElementById('btnTeamOrders');
-    const currentLapDisplay = document.getElementById('currentLapDisplay');
-    const currentPosDisplay = document.getElementById('currentPosDisplay');
+function fmtMoney(a){return '$'+a.toLocaleString('en-US')}
+function addLog(t,c=''){const e=document.createElement('div');e.className='log-entry '+c;e.innerHTML=t;telemetryLog.appendChild(e);telemetryLog.scrollTop=telemetryLog.scrollHeight}
+function addMedia(h,c){const e=document.createElement('div');e.className='media-item';e.innerHTML=`<div class="media-headline">${h}</div><div>${c}</div>`;mediaFeed.appendChild(e);mediaFeed.scrollTop=mediaFeed.scrollHeight}
 
-    const actionsGrid = document.getElementById('actionsGrid');
-    const btnConfirmActions = document.getElementById('btnConfirmActions');
-    const btnResetActions = document.getElementById('btnResetActions');
-    const actionsRemainingSpan = document.getElementById('actionsRemaining');
+function renderAll(){
+  hudSeason.textContent=state.season;hudCategory.textContent=CATEGORIES[state.categoryIndex];hudAge.textContent=state.age;
+  hudBank.textContent=fmtMoney(state.bank);hudSL.textContent=state.slPoints+' / 40';hudTeam.textContent=state.team;
+  statPaceVal.textContent=Math.round(state.pace);statPaceBar.style.width=clamp(state.pace,0,100)+'%';
+  statFitVal.textContent=Math.round(state.fitness);statFitBar.style.width=clamp(state.fitness,0,100)+'%';
+  statTrustVal.textContent=Math.round(state.teamTrust);statTrustBar.style.width=clamp(state.teamTrust,0,100)+'%';
+  statMediaVal.textContent=Math.round(state.mediaRep);statMediaBar.style.width=clamp(state.mediaRep,0,100)+'%';
+  paddockTeammate.textContent=TEAMMATE_NAMES[CATEGORIES[state.categoryIndex]]||'TBD';
+  paddockRivalry.textContent=state.teammateRivalry<30?'Low':(state.teammateRivalry<70?'Medium':'High');
+  paddockStatus.textContent=state.driverStatus;paddockContract.textContent=fmtMoney(state.contractOffer)+' / yr';paddockScout.textContent=state.academyScout;
+  actionsRemainingSpan.textContent=state.actionsRemaining;
+  document.querySelectorAll('.action-card').forEach(c=>{
+    if(state.selectedActions.includes(c.dataset.action))c.classList.add('selected');else c.classList.remove('selected');
+    if(state.actionsRemaining<=0)c.classList.add('disabled');else c.classList.remove('disabled');
+  });
+  btnQuickSim.disabled=!state.raceInProgress;
+  btnStart3D.disabled=state.raceInProgress;
+}
 
-    const paddockTeammate = document.getElementById('paddockTeammate');
-    const paddockRivalry = document.getElementById('paddockRivalry');
-    const paddockStatus = document.getElementById('paddockStatus');
-    const paddockContract = document.getElementById('paddockContract');
-    const paddockScout = document.getElementById('paddockScout');
+/* ===== 3D ENGINE ===== */
+let scene,camera,renderer,clock,trackGroup,player,opponents=[],running=false,finished=false,progress=0,speed=0,boostEnergy=100,steer=0,lap=1,keys={},finishOrder=[],lastToast=0;
+const TOTAL=Math.PI*2,RX=78,RZ=49,ROAD=15;
+function curve(t,off=0){const a=t*TOTAL,x=RX*Math.cos(a),z=RZ*Math.sin(a),nx=Math.cos(a),nz=Math.sin(a),len=Math.hypot(nx,nz);return new THREE.Vector3(x+nx/len*off,0,z+nz/len*off)}
+function tangent(t){const a=t*TOTAL;return new THREE.Vector3(-RX*Math.sin(a),0,RZ*Math.cos(a)).normalize()}
+function makeCar(col,helmet,isPlayer=false){
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.BoxGeometry(2.5,.65,4.8),new THREE.MeshStandardMaterial({color:col,metalness:.5,roughness:.3}));body.position.y=.75;g.add(body);
+  const nose=new THREE.Mesh(new THREE.BoxGeometry(1.15,.25,2.1),new THREE.MeshStandardMaterial({color:col,metalness:.45,roughness:.28}));nose.position.set(0,.58,-2.8);g.add(nose);
+  const cockpit=new THREE.Mesh(new THREE.BoxGeometry(1.1,.7,1.25),new THREE.MeshStandardMaterial({color:0x101c2b,metalness:.65,roughness:.18}));cockpit.position.set(0,1.25,-.15);g.add(cockpit);
+  const halo=new THREE.Mesh(new THREE.TorusGeometry(.7,.09,8,24),new THREE.MeshStandardMaterial({color:0xd8e4ee,metalness:.8}));halo.rotation.x=Math.PI/2;halo.position.set(0,1.5,-.1);g.add(halo);
+  for(const x of[-1.35,1.35])for(const z of[-1.5,1.5]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.53,.53,.34,16),new THREE.MeshStandardMaterial({color:0x111318,roughness:.85}));w.rotation.z=Math.PI/2;w.position.set(x,.53,z);g.add(w)}
+  const wing=new THREE.Mesh(new THREE.BoxGeometry(3.4,.18,.55),new THREE.MeshStandardMaterial({color:0x161c26,metalness:.4}));wing.position.set(0,1.05,2.25);g.add(wing);
+  if(isPlayer){const drv=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),new THREE.MeshStandardMaterial({color:0xffc9a1}));drv.position.set(0,1.55,-.1);g.add(drv);const hel=new THREE.Mesh(new THREE.SphereGeometry(.42,16,12),new THREE.MeshStandardMaterial({color:helmet,metalness:.35,roughness:.25}));hel.position.set(0,1.78,-.1);g.add(hel)}
+  return g;
+}
+function addTrack(){
+  trackGroup=new THREE.Group();scene.add(trackGroup);
+  const shape=new THREE.Shape();shape.absellipse(0,0,RX+ROAD/2,RZ+ROAD/2,0,Math.PI*2,false,0);
+  const hole=new THREE.Path();hole.absellipse(0,0,RX-ROAD/2,RZ-ROAD/2,0,Math.PI*2,true,0);shape.holes.push(hole);
+  const road=new THREE.Mesh(new THREE.ShapeGeometry(shape,100),new THREE.MeshStandardMaterial({color:0x303944,roughness:.92}));road.rotation.x=-Math.PI/2;road.position.y=.05;trackGroup.add(road);
+  const grass=new THREE.Mesh(new THREE.PlaneGeometry(500,350),new THREE.MeshStandardMaterial({color:0x27633d,roughness:1}));grass.rotation.x=-Math.PI/2;grass.position.y=-.12;trackGroup.add(grass);
+  for(const edge of[-1,1]){const pts=[];for(let i=0;i<=240;i++){const p=curve(i/240,edge*(ROAD/2+.8));pts.push(new THREE.Vector3(p.x,.45,p.z))}trackGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:edge===1?0xffffff:0xffd33f})))}
+  for(let i=0;i<80;i++){const t=i/80,p=curve(t,ROAD/2+2.1),b=new THREE.Mesh(new THREE.BoxGeometry(2.1,.65,1.1),new THREE.MeshStandardMaterial({color:i%2?0xe83d48:0xf2f2f2}));b.position.set(p.x,.35,p.z);b.lookAt(p.x+tangent(t).x,.35,p.z+tangent(t).z);trackGroup.add(b)}
+  for(let i=0;i<16;i++){const t=i/16,p=curve(t,ROAD/2+12),st=new THREE.Mesh(new THREE.BoxGeometry(12,5,5),new THREE.MeshStandardMaterial({color:i%2?0x334c68:0x42566b}));st.position.set(p.x,2.4,p.z);st.lookAt(0,2.4,0);trackGroup.add(st)}
+  for(let i=0;i<12;i++){const t=i/12+.025,p=curve(t,-ROAD/2-10),pole=new THREE.Group(),post=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,12,8),new THREE.MeshStandardMaterial({color:0x647080,metalness:.7}));post.position.y=6;pole.add(post);const lamp=new THREE.Mesh(new THREE.BoxGeometry(2.8,.35,.7),new THREE.MeshBasicMaterial({color:0xfff1c4}));lamp.position.y=12;pole.add(lamp);pole.position.set(p.x,0,p.z);trackGroup.add(pole)}
+}
+function init3D(){
+  if(renderer){renderer.dispose();$('#game').innerHTML=''}
+  scene=new THREE.Scene();scene.background=new THREE.Color(0x8ab5ce);scene.fog=new THREE.Fog(0x9db9c6,170,330);
+  camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,800);
+  renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;$('#game').appendChild(renderer.domElement);
+  scene.add(new THREE.HemisphereLight(0xd8efff,0x35513b,1.35));
+  const sun=new THREE.DirectionalLight(0xfff0d7,2.0);sun.position.set(60,100,20);sun.castShadow=true;scene.add(sun);
+  addTrack();
+}
+function createGrid(){
+  opponents=[];finishOrder=[];
+  const cols=['#f5a623','#43a6ff','#f44366','#a78bfa','#e8e8e8','#36c99a','#ff7b42','#cbd5e1'];
+  const names=['M. Vega','L. Chen','A. Okafor','J. Silva','K. Novak','S. Patel','D. Rossi','T. Brooks'];
+  for(let i=0;i<8;i++){
+    const t=-.012-i*.009,off=(i%2?3.5:-3.5);
+    const m=makeCar(new THREE.Color(cols[i]),'#fff',false);scene.add(m);
+    opponents.push({mesh:m,t,offset:off,speed:rand(.082,.096),skill:rand(.9,1.08),name:names[i],done:false});
+  }
+  // Player car color from team
+  const teamCols={'Karting':'#e53935','F4':'#1479e8','F3':'#ffc928','F2':'#9b59d0','F1':'#26b88a'};
+  player=makeCar(new THREE.Color(teamCols[CATEGORIES[state.categoryIndex]]||'#e53935'),'#f5d547',true);scene.add(player);
+}
+function placeCar(o,t,off){const p=curve(t,off),tan=tangent(t);o.position.set(p.x,.1,p.z);o.rotation.y=Math.atan2(-tan.x,-tan.z)}
+function updateBoard(){
+  const st=[{name:'YOU',t:progress,me:true},...opponents.map(o=>({name:o.name,t:o.t,me:false}))].sort((a,b)=>b.t-a.t);
+  const lb=$('#leaderboard');
+  lb.innerHTML=st.map((o,i)=>`<div class="lbrow ${o.me?'me':''}"><span>${i+1}. ${o.name}</span><b>${o.me?'YOU':''}</b></div>`).join('');
+  $('#position3d').textContent=(st.findIndex(x=>x.me)+1)+' / 9';
+}
+function show3D(){document.getElementById('ui').classList.add('hidden');$('#game').style.display='block';$('#hud3d').style.display='block';$('#leaderboard').style.display='block';$('#boostWrap').style.display='block'}
+function hide3D(){document.getElementById('ui').classList.remove('hidden');$('#game').style.display='none';$('#hud3d').style.display='none';$('#leaderboard').style.display='none';$('#boostWrap').style.display='none'}
+function start3DRace(){
+  if(state.raceInProgress)return;
+  state.raceInProgress=true;state.raceFinished=false;state.raceCrashed=false;
+  init3D();createGrid();
+  progress=0;speed=0;lap=1;boostEnergy=100;steer=0;finished=false;running=false;
+  // Player stats modify car
+  const paceBonus=(state.pace-50)*0.4; // -20..+20
+  const fitBonus=(state.fitness-50)*0.3;
+  state._topSpeed=82+paceBonus+fitBonus;
+  state._accel=27+(state.pace-50)*0.15;
+  opponents.forEach((o,i)=>placeCar(o.mesh,o.t,o.offset));
+  placeCar(player,0,0);
+  show3D();
+  $('#lap3d').textContent='1 / 5';$('#speed3d').innerHTML='0 <small style="font-size:.65rem">KM/H</small>';
+  $('#raceProgress').style.width='0%';$('#boostFill').style.width='100%';
+  updateBoard();
+  addLog(`3D Race started. Weather: ${state.raceCrashed?'Dry':'Dry'}. Stats applied to car.`,'log-weather');
+  clock=new THREE.Clock();
+  countdown();
+}
+function countdown(){
+  let n=3;const cd=$('#countdown');cd.style.display='grid';cd.textContent=n;
+  const timer=setInterval(()=>{n--;cd.textContent=n>0?n:'GO!';if(n<0){clearInterval(timer);cd.style.display='none';running=true;clock=new THREE.Clock()}},850);
+}
+function finish3DRace(){
+  if(finished)return;finished=true;running=false;
+  // Rank
+  const rows=[{name:'YOU',t:progress,me:true},...opponents.map(o=>({name:o.name,t:o.t,me:false}))].sort((a,b)=>b.t-a.t);
+  const rank=rows.findIndex(x=>x.me)+1;
+  const crashed=state.raceCrashed;
+  hide3D();
+  state.raceInProgress=false;state.raceFinished=true;
+  let points=0,prize=0;
+  if(!crashed){
+    if(rank<=3){points=state.categoryIndex===4?15:10;prize=state.categoryIndex===4?200000:30000}
+    else if(rank<=10){points=state.categoryIndex===4?6:4;prize=state.categoryIndex===4?80000:12000}
+    else{points=1;prize=5000}
+    state.slPoints=clamp(state.slPoints+points,0,40);
+    state.bank+=prize;
+    state.teamTrust=clamp(state.teamTrust+5,0,100);
+    state.mediaRep=clamp(state.mediaRep+3,0,100);
+    addLog(`🏆 3D Race finished P${rank}! +${points} SL pts, +${fmtMoney(prize)}.`);
+    addMedia(`P${rank} Finish`, `You finished P${rank}. +${points} SL points, +${fmtMoney(prize)}.`);
+  }else{
+    addLog(`💥 Race ended in crash. Team Trust -15, Bank -$50k.`,'log-crash');
+    addMedia('Crash!','DNF. Team Trust -15, Bank -$50k.');
+  }
+  // Promotion check
+  const req=CATEGORY_POINTS[state.categoryIndex];
+  if(state.slPoints>=req&&state.categoryIndex<4){
+    state.categoryIndex++;state.slPoints=0;state.team=TEAM_NAMES[CATEGORIES[state.categoryIndex]];
+    state.age++;state.season++;state.bank+=CATEGORY_SALARIES[state.categoryIndex]*0.5;
+    addLog(`🎉 PROMOTED TO ${CATEGORIES[state.categoryIndex]}!`,'log-weather');
+    addMedia('Promotion!',`Promoted to ${CATEGORIES[state.categoryIndex]} with ${state.team}.`);
+  }
+  state.pendingMediaQuestion=genMediaQ();
+  renderMediaDialogue();
+  renderAll();
+  save();
+}
+function genMediaQ(){
+  const qs=["You had a strong race. How do you feel?","Rumors of teammate tension—care to comment?","Team made a questionable strategy call. Right decision?","Fans call you the next big thing. Handle the pressure?"];
+  return qs[Math.floor(Math.random()*qs.length)];
+}
+function renderMediaDialogue(){
+  mediaDialogue.innerHTML='';if(!state.pendingMediaQuestion)return;
+  mediaDialogue.innerHTML=`<div style="width:100%;margin-bottom:10px;color:#d0e0ff;font-weight:600;">🎤 ${state.pendingMediaQuestion}</div>
+    <button class="btn btn-cyan btn-small" data-dialogue="safe">PR Safe</button>
+    <button class="btn btn-primary btn-small" data-dialogue="bold">Bold / Villain</button>
+    <button class="btn btn-small" data-dialogue="honest">Honest</button>`;
+  mediaDialogue.querySelectorAll('button').forEach(b=>b.addEventListener('click',e=>handleDialogue(e.target.dataset.dialogue)));
+}
+function handleDialogue(type){
+  if(type==='safe'){state.mediaRep=clamp(state.mediaRep+2,0,100);state.teamTrust=clamp(state.teamTrust+3,0,100);addMedia('PR Safe','Media +2, Trust +3.')}
+  else if(type==='bold'){state.mediaRep=clamp(state.mediaRep+8,0,100);state.teamTrust=clamp(state.teamTrust-5,0,100);addMedia('Bold','Media +8, Trust -5.')}
+  else{state.mediaRep=clamp(state.mediaRep+4,0,100);state.teamTrust=clamp(state.teamTrust+1,0,100);addMedia('Honest','Media +4, Trust +1.')}
+  state.pendingMediaQuestion=null;mediaDialogue.innerHTML='';renderAll();save();
+}
 
-    const mediaFeed = document.getElementById('mediaFeed');
-    const mediaDialogue = document.getElementById('mediaDialogue');
+/* ===== 3D UPDATE LOOP ===== */
+function update3D(dt){
+  if(!running||finished)return;
+  const top=state._topSpeed||82,accel=state._accel||27;
+  const throttle=(keys.ArrowUp||keys.KeyW||keys.gas)?1:0,brake=(keys.ArrowDown||keys.KeyS)?1:0;
+  const boosting=(keys.ShiftLeft||keys.ShiftRight||keys.Space||keys.boost)&&boostEnergy>0&&throttle;
+  if(throttle)speed+=accel*dt;else speed-=14*dt;
+  if(brake)speed-=48*dt;
+  if(boosting){speed+=38*dt;boostEnergy-=20*dt}else boostEnergy=Math.min(100,boostEnergy+9*dt);
+  speed=clamp(speed,0,top+(boosting?18:0));
+  const steering=(keys.ArrowLeft||keys.KeyA?-1:0)+(keys.ArrowRight||keys.KeyD?1:0);
+  steer+=(steering-steer)*Math.min(1,dt*8);
+  const grip=1.0+ (state.fitness-50)*0.002;
+  const speedFactor=.42+speed/100;
+  const delta=dt*(speed/5)/(Math.PI*2*Math.sqrt(RX*RZ)/2);
+  progress+=delta;
+  placeCar(player,progress,steer*ROAD*.28*speedFactor*grip);
+  for(const o of opponents){if(!o.done){o.t+=dt*o.speed*o.skill*(speed>75?.98:1);placeCar(o.mesh,o.t,o.offset+Math.sin(o.t*8)*.35);if(o.t>=5){o.done=true;finishOrder.push(o)}}}
+  const newLap=Math.floor(progress)+1;
+  if(newLap!==lap&&newLap<=5){lap=newLap;toast('LAP '+lap)}
+  $('#lap3d').textContent=Math.min(lap,5)+' / 5';
+  $('#speed3d').innerHTML=Math.round(speed*3.1)+' <small style="font-size:.65rem">KM/H</small>';
+  $('#raceProgress').style.width=(clamp(progress/5,0,1)*100)+'%';
+  $('#boostFill').style.width=boostEnergy+'%';
+  updateBoard();
+  // Camera follow
+  const tan=tangent(progress);
+  const camPos=player.position.clone().add(new THREE.Vector3(tan.x*-13,8,tan.z*-13));
+  camera.position.lerp(camPos,1-Math.pow(.001,dt));
+  camera.lookAt(player.position.clone().add(new THREE.Vector3(tan.x*9,1.5,tan.z*9)));
+  if(progress>=5)finish3DRace();
+  renderer.render(scene,camera);
+}
+function loop(){
+  requestAnimationFrame(loop);
+  if(renderer&&running){const dt=Math.min(clock.getDelta(),.04);update3D(dt)}
+  else if(renderer&&!finished&&!running){renderer.render(scene,camera)}
+}
+function toast(t){$('#toast').textContent=t;setTimeout(()=>{$('#toast').textContent=''},1300)}
 
-    const btnSave = document.getElementById('btnSave');
-    const btnLoad = document.getElementById('btnLoad');
-    const btnNewCareer = document.getElementById('btnNewCareer');
+/* ===== QUICK TEXT SIM (fallback) ===== */
+function quickSim(){
+  if(!state.raceInProgress)return;
+  state.raceInProgress=false;state.raceFinished=true;
+  const crashed=Math.random()<0.1;
+  let rank=Math.floor(rand(1,12));
+  if(crashed){state.raceCrashed=true;state.teamTrust=clamp(state.teamTrust-15,0,100);state.bank=Math.max(0,state.bank-50000);state.fitness=clamp(state.fitness-20,0,100);addLog('💥 Quick sim: CRASH! DNF.','log-crash');addMedia('Quick Sim Crash','DNF. Trust -15, Bank -$50k.')}
+  else{
+    let pts=rank<=3?(state.categoryIndex===4?15:10):(rank<=10?(state.categoryIndex===4?6:4):1);
+    let prize=rank<=3?(state.categoryIndex===4?200000:30000):(rank<=10?(state.categoryIndex===4?80000:12000):5000);
+    state.slPoints=clamp(state.slPoints+pts,0,40);state.bank+=prize;state.teamTrust=clamp(state.teamTrust+5,0,100);state.mediaRep=clamp(state.mediaRep+3,0,100);
+    addLog(`Quick sim: P${rank}. +${pts} SL, +${fmtMoney(prize)}.`);addMedia(`P${rank}`,'Quick sim result.');
+  }
+  const req=CATEGORY_POINTS[state.categoryIndex];
+  if(state.slPoints>=req&&state.categoryIndex<4){state.categoryIndex++;state.slPoints=0;state.team=TEAM_NAMES[CATEGORIES[state.categoryIndex]];state.age++;state.season++;state.bank+=CATEGORY_SALARIES[state.categoryIndex]*0.5;addLog(`🎉 PROMOTED TO ${CATEGORIES[state.categoryIndex]}!`);addMedia('Promotion',`To ${CATEGORIES[state.categoryIndex]}.`)}
+  state.pendingMediaQuestion=genMediaQ();renderMediaDialogue();renderAll();save();
+}
 
-    const btnNegotiate = document.getElementById('btnNegotiate');
-    const btnRequestUpgrade = document.getElementById('btnRequestUpgrade');
+/* ===== OFF-TRACK ACTIONS ===== */
+function toggleAction(a){
+  if(state.actionsRemaining<=0&&!state.selectedActions.includes(a))return;
+  const i=state.selectedActions.indexOf(a);
+  if(i>-1){state.selectedActions.splice(i,1);state.actionsRemaining++}
+  else if(state.actionsRemaining>0){state.selectedActions.push(a);state.actionsRemaining--}
+  renderAll();
+}
+function confirmActions(){
+  if(state.selectedActions.length===0){addMedia('No actions','Rested this week.');state.actionsRemaining=2;renderAll();return}
+  state.selectedActions.forEach(a=>{
+    if(a==='training'){state.fitness=clamp(state.fitness+8,0,100);state.pace=clamp(state.pace+2,0,100);addMedia('Training','Fitness +8, Pace +2.')}
+    else if(a==='simulator'){state.pace=clamp(state.pace+6,0,100);state.teamTrust=clamp(state.teamTrust+4,0,100);addMedia('Simulator','Pace +6, Trust +4.')}
+    else if(a==='sponsor'){state.bank+=15000;state.mediaRep=clamp(state.mediaRep+5,0,100);addMedia('Sponsor','Bank +$15k, Media +5.')}
+    else if(a==='rest'){state.fitness=clamp(state.fitness+15,0,100);state.jetLag=clamp(state.jetLag-5,0,100);addMedia('Rest','Fitness +15, Jet Lag -5.')}
+    else if(a==='lifestyle'){if(state.bank>=25000){state.bank-=25000;state.mediaRep=clamp(state.mediaRep+8,0,100);state.teamTrust=clamp(state.teamTrust+5,0,100);addMedia('Lifestyle','Media +8, Trust +5.')}else addMedia('Insufficient Funds','Cannot afford.')}
+  });
+  state.selectedActions=[];state.actionsRemaining=2;renderAll();save();
+}
+function resetActions(){state.selectedActions=[];state.actionsRemaining=2;renderAll()}
 
-    // ========== UTILITIES ==========
-    function clamp(value, min, max) {
-        return Math.min(max, Math.max(min, value));
-    }
+function negotiateSalary(){
+  if(state.bank<10000){addMedia('Negotiation Failed','Need more leverage.');return}
+  const inc=Math.floor(state.contractOffer*0.15);state.contractOffer+=inc;state.bank-=5000;state.teamTrust=clamp(state.teamTrust-2,0,100);
+  addMedia('Salary Negotiation',`Raise! New offer: ${fmtMoney(state.contractOffer)}. Trust -2.`);renderAll();save();
+}
+function requestUpgrade(){state.teamTrust=clamp(state.teamTrust-5,0,100);addMedia('Upgrade Request','Trust -5. Team will consider.');renderAll();save()}
 
-    function formatMoney(amount) {
-        return '$' + amount.toLocaleString('en-US');
-    }
+function saveCareer(){save();addMedia('Career Saved','Progress saved.')}
+function loadCareer(){try{const s=JSON.parse(localStorage.getItem('f1LifeSim3D')||'null');if(s){Object.assign(state,s);renderAll();addMedia('Career Loaded','Restored.')}else addMedia('No Save','No saved career.')}catch(e){addMedia('Load Error','Failed.')}}
+function newCareer(){
+  if(!confirm('Start new career? Progress lost.'))return;
+  localStorage.removeItem('f1LifeSim3D');
+  state={season:2025,categoryIndex:0,age:16,bank:45000,slPoints:0,team:'Family Karting',pace:68,fitness:82,teamTrust:55,mediaRep:40,jetLag:10,selectedActions:[],actionsRemaining:2,raceInProgress:false,raceFinished:false,raceCrashed:false,pendingMediaQuestion:null,teammateRivalry:20,contractOffer:120000,driverStatus:'#2 Driver',academyScout:'Ferrari Junior'};
+  telemetryLog.innerHTML='<div class="log-entry">Press START 3D RACE to drive the weekend.</div>';
+  mediaFeed.innerHTML='<div class="media-item"><div class="media-headline">Paddock whispers</div><div>Scouts are watching...</div></div>';
+  mediaDialogue.innerHTML='';renderAll();
+}
 
-    function addLogEntry(text, cssClass = '') {
-        const entry = document.createElement('div');
-        entry.className = 'log-entry ' + cssClass;
-        entry.innerHTML = text;
-        telemetryLog.appendChild(entry);
-        telemetryLog.scrollTop = telemetryLog.scrollHeight;
-    }
+/* ===== EVENTS ===== */
+btnStart3D.addEventListener('click',start3DRace);
+btnQuickSim.addEventListener('click',quickSim);
+actionsGrid.addEventListener('click',e=>{const c=e.target.closest('.action-card');if(!c||c.classList.contains('disabled'))return;toggleAction(c.dataset.action)});
+btnConfirmActions.addEventListener('click',confirmActions);
+btnResetActions.addEventListener('click',resetActions);
+btnNegotiate.addEventListener('click',negotiateSalary);
+btnRequestUpgrade.addEventListener('click',requestUpgrade);
+btnSave.addEventListener('click',saveCareer);
+btnLoad.addEventListener('click',loadCareer);
+btnNewCareer.addEventListener('click',newCareer);
 
-    function addMediaItem(headline, content) {
-        const item = document.createElement('div');
-        item.className = 'media-item';
-        item.innerHTML = `<div class="media-headline">${headline}</div><div>${content}</div>`;
-        mediaFeed.appendChild(item);
-        mediaFeed.scrollTop = mediaFeed.scrollHeight;
-    }
+/* touch + keys */
+$('#gasBtn').onpointerdown=()=>keys.gas=true;$('#gasBtn').onpointerup=$('#gasBtn').onpointercancel=()=>keys.gas=false;
+$('#boostBtn').onpointerdown=()=>keys.boost=true;$('#boostBtn').onpointerup=$('#boostBtn').onpointercancel=()=>keys.boost=false;
+$('#leftBtn').onpointerdown=()=>keys.ArrowLeft=true;$('#leftBtn').onpointerup=$('#leftBtn').onpointercancel=()=>keys.ArrowLeft=false;
+$('#rightBtn').onpointerdown=()=>keys.ArrowRight=true;$('#rightBtn').onpointerup=$('#rightBtn').onpointercancel=()=>keys.ArrowRight=false;
+addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault()});
+addEventListener('keyup',e=>{keys[e.code]=false});
+addEventListener('resize',()=>{if(camera&&renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}});
 
-    // ========== RENDER ==========
-    function renderAll() {
-        hudSeason.textContent = state.season;
-        hudCategory.textContent = CATEGORIES[state.categoryIndex];
-        hudAge.textContent = state.age;
-        hudBank.textContent = formatMoney(state.bank);
-        hudSL.textContent = state.slPoints + ' / 40';
-        hudTeam.textContent = state.team;
-
-        statPaceVal.textContent = Math.round(state.pace);
-        statPaceBar.style.width = clamp(state.pace, 0, 100) + '%';
-        statFitVal.textContent = Math.round(state.fitness);
-        statFitBar.style.width = clamp(state.fitness, 0, 100) + '%';
-        statTrustVal.textContent = Math.round(state.teamTrust);
-        statTrustBar.style.width = clamp(state.teamTrust, 0, 100) + '%';
-        statMediaVal.textContent = Math.round(state.mediaRep);
-        statMediaBar.style.width = clamp(state.mediaRep, 0, 100) + '%';
-
-        paddockTeammate.textContent = TEAMMATE_NAMES[CATEGORIES[state.categoryIndex]] || 'TBD';
-        paddockRivalry.textContent = state.teammateRivalry < 30 ? 'Low' : (state.teammateRivalry < 70 ? 'Medium' : 'High');
-        paddockStatus.textContent = state.driverStatus;
-        paddockContract.textContent = formatMoney(state.contractOffer) + ' / yr';
-        paddockScout.textContent = state.academyScout;
-
-        const raceActive = state.raceInProgress && !state.raceFinished;
-        btnPush.disabled = !raceActive;
-        btnConserve.disabled = !raceActive;
-        btnERS.disabled = !raceActive;
-        btnTeamOrders.disabled = !raceActive;
-        btnStartRace.disabled = raceActive;
-
-        actionsRemainingSpan.textContent = state.actionsRemaining;
-        document.querySelectorAll('.action-card').forEach(card => {
-            const action = card.dataset.action;
-            if (state.selectedActions.includes(action)) {
-                card.classList.add('selected');
-            } else {
-                card.classList.remove('selected');
-            }
-            if (state.actionsRemaining <= 0) {
-                card.classList.add('disabled');
-            } else {
-                card.classList.remove('disabled');
-            }
-        });
-
-        currentLapDisplay.textContent = state.currentLap;
-        currentPosDisplay.textContent = state.racePosition;
-    }
-
-    // ========== RACE SIMULATION ==========
-    function startRace() {
-        if (state.raceInProgress) return;
-        state.raceInProgress = true;
-        state.raceFinished = false;
-        state.currentLap = 0;
-        state.totalLaps = 20;
-        state.racePosition = 8;
-        state.raceWeather = Math.random() < 0.25 ? 'Wet' : 'Dry';
-        state.raceCrashed = false;
-        telemetryLog.innerHTML = '';
-        addLogEntry(`🏁 Race start! Weather: ${state.raceWeather}. Laps: ${state.totalLaps}`, 'log-weather');
-        addLogEntry(`Starting position: P${state.racePosition}`);
-        renderAll();
-        btnStartRace.disabled = true;
-    }
-
-    function raceAction(action) {
-        if (!state.raceInProgress || state.raceFinished) return;
-        state.currentLap++;
-        let lapLog = `Lap ${state.currentLap}: `;
-        let crashChance = 0.05;
-        let positionChange = 0;
-
-        if (action === 'push') {
-            crashChance = 0.12;
-            positionChange = Math.random() < 0.7 ? -1 : 1;
-            lapLog += 'Pushing hard! ';
-        } else if (action === 'conserve') {
-            crashChance = 0.02;
-            positionChange = Math.random() < 0.3 ? -1 : 1;
-            lapLog += 'Managing tires. ';
-        } else if (action === 'ers') {
-            crashChance = 0.08;
-            positionChange = Math.random() < 0.8 ? -1 : 1;
-            lapLog += 'ERS deployed! ';
-        } else if (action === 'teamOrders') {
-            crashChance = 0.03;
-            positionChange = 0;
-            state.teamTrust = clamp(state.teamTrust + 5, 0, 100);
-            lapLog += 'Following team orders. ';
-        }
-
-        if (state.raceWeather === 'Wet') {
-            crashChance += 0.08;
-            lapLog += 'Wet conditions. ';
-        }
-
-        const crashed = Math.random() < crashChance;
-        if (crashed) {
-            state.raceCrashed = true;
-            state.raceFinished = true;
-            state.raceInProgress = false;
-            state.teamTrust = clamp(state.teamTrust - 15, 0, 100);
-            state.bank = Math.max(0, state.bank - 50000);
-            state.fitness = clamp(state.fitness - 20, 0, 100);
-            lapLog += `💥 CRASH! Car damaged. Team cost cap hit.`;
-            addLogEntry(lapLog, 'log-crash');
-            addLogEntry(`Race retired. Team Trust -15, Bank -$50k.`);
-            finishRaceEffects();
-            renderAll();
-            return;
-        }
-
-        if (positionChange < 0) {
-            state.racePosition = Math.max(1, state.racePosition - 1);
-            lapLog += `Gained position! P${state.racePosition}.`;
-        } else if (positionChange > 0) {
-            state.racePosition = Math.min(20, state.racePosition + 1);
-            lapLog += `Lost position. P${state.racePosition}.`;
-        } else {
-            lapLog += `Holding P${state.racePosition}.`;
-        }
-
-        state.fitness = clamp(state.fitness - 1, 0, 100);
-        if (state.fitness < 30) {
-            lapLog += ' Fatigue setting in.';
-        }
-
-        addLogEntry(lapLog);
-        currentLapDisplay.textContent = state.currentLap;
-        currentPosDisplay.textContent = state.racePosition;
-
-        if (state.currentLap >= state.totalLaps) {
-            state.raceFinished = true;
-            state.raceInProgress = false;
-            addLogEntry(`🏆 Race finished! Final position: P${state.racePosition}`);
-            finishRaceEffects();
-        }
-        renderAll();
-    }
-
-    function finishRaceEffects() {
-        let pointsEarned = 0;
-        let prizeMoney = 0;
-        if (!state.raceCrashed) {
-            if (state.racePosition <= 3) {
-                pointsEarned = state.categoryIndex === 4 ? 15 : 10;
-                prizeMoney = state.categoryIndex === 4 ? 200000 : 30000;
-            } else if (state.racePosition <= 10) {
-                pointsEarned = state.categoryIndex === 4 ? 6 : 4;
-                prizeMoney = state.categoryIndex === 4 ? 80000 : 12000;
-            } else {
-                pointsEarned = 1;
-                prizeMoney = 5000;
-            }
-            state.slPoints = clamp(state.slPoints + pointsEarned, 0, 40);
-            state.bank += prizeMoney;
-            state.teamTrust = clamp(state.teamTrust + 5, 0, 100);
-            state.mediaRep = clamp(state.mediaRep + 3, 0, 100);
-            addLogEntry(`Earned ${pointsEarned} Super License points and ${formatMoney(prizeMoney)}.`);
-        }
-
-        const requiredPoints = CATEGORY_POINTS[state.categoryIndex];
-        if (state.slPoints >= requiredPoints && state.categoryIndex < 4) {
-            state.categoryIndex++;
-            state.slPoints = 0;
-            state.team = TEAM_NAMES[CATEGORIES[state.categoryIndex]] || 'New Team';
-            state.age++;
-            state.season++;
-            state.bank += CATEGORY_SALARIES[state.categoryIndex] * 0.5;
-            addLogEntry(`🎉 PROMOTED TO ${CATEGORIES[state.categoryIndex]}! New team: ${state.team}`);
-            addMediaItem('Promotion!', `You've been promoted to ${CATEGORIES[state.categoryIndex]} with ${state.team}.`);
-        } else if (state.categoryIndex === 4 && state.slPoints >= 40) {
-            addMediaItem('F1 Champion!', `You've reached the pinnacle of motorsport.`);
-        }
-
-        state.pendingMediaQuestion = generateMediaQuestion();
-        renderMediaDialogue();
-    }
-
-    function generateMediaQuestion() {
-        const questions = [
-            "You had a strong race today. How do you feel about your performance?",
-            "There were rumors about tensions with your teammate. Care to comment?",
-            "Your team made a questionable strategy call. Was that the right decision?",
-            "Fans are calling you the next big thing. How do you handle the pressure?"
-        ];
-        return questions[Math.floor(Math.random() * questions.length)];
-    }
-
-    function renderMediaDialogue() {
-        mediaDialogue.innerHTML = '';
-        if (!state.pendingMediaQuestion) return;
-        const q = state.pendingMediaQuestion;
-        mediaDialogue.innerHTML = `
-            <div style="width:100%; margin-bottom:10px; color:#d0e0ff; font-weight:600;">🎤 ${q}</div>
-            <button class="btn btn-cyan btn-small" data-dialogue="safe">PR Safe</button>
-            <button class="btn btn-primary btn-small" data-dialogue="bold">Bold / Villain</button>
-            <button class="btn btn-small" data-dialogue="honest">Honest</button>
-        `;
-        mediaDialogue.querySelectorAll('button').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const type = e.target.dataset.dialogue;
-                handleDialogue(type);
-            });
-        });
-    }
-
-    function handleDialogue(type) {
-        if (type === 'safe') {
-            state.mediaRep = clamp(state.mediaRep + 2, 0, 100);
-            state.teamTrust = clamp(state.teamTrust + 3, 0, 100);
-            addMediaItem('PR Safe', 'You gave a measured, team-friendly response. Media Rep +2, Team Trust +3.');
-        } else if (type === 'bold') {
-            state.mediaRep = clamp(state.mediaRep + 8, 0, 100);
-            state.teamTrust = clamp(state.teamTrust - 5, 0, 100);
-            addMediaItem('Bold / Villain', 'You made a controversial statement. Media Rep +8, Team Trust -5.');
-        } else if (type === 'honest') {
-            state.mediaRep = clamp(state.mediaRep + 4, 0, 100);
-            state.teamTrust = clamp(state.teamTrust + 1, 0, 100);
-            addMediaItem('Honest', 'You spoke from the heart. Media Rep +4, Team Trust +1.');
-        }
-        state.pendingMediaQuestion = null;
-        mediaDialogue.innerHTML = '';
-        renderAll();
-    }
-
-    // ========== OFF-TRACK ACTIONS ==========
-    function toggleAction(action) {
-        if (state.actionsRemaining <= 0 && !state.selectedActions.includes(action)) return;
-        const index = state.selectedActions.indexOf(action);
-        if (index > -1) {
-            state.selectedActions.splice(index, 1);
-            state.actionsRemaining++;
-        } else if (state.actionsRemaining > 0) {
-            state.selectedActions.push(action);
-            state.actionsRemaining--;
-        }
-        renderAll();
-    }
-
-    function confirmActions() {
-        if (state.selectedActions.length === 0) {
-            addMediaItem('No actions', 'You chose to relax this week.');
-            state.actionsRemaining = 2;
-            state.selectedActions = [];
-            renderAll();
-            return;
-        }
-
-        state.selectedActions.forEach(action => {
-            switch(action) {
-                case 'training':
-                    state.fitness = clamp(state.fitness + 8, 0, 100);
-                    state.pace = clamp(state.pace + 2, 0, 100);
-                    addMediaItem('Training', 'Neck and cardio session. Fitness +8, Pace +2.');
-                    break;
-                case 'simulator':
-                    state.pace = clamp(state.pace + 6, 0, 100);
-                    state.teamTrust = clamp(state.teamTrust + 4, 0, 100);
-                    addMediaItem('Simulator', 'Factory simulator work. Pace +6, Team Trust +4.');
-                    break;
-                case 'sponsor':
-                    state.bank += 15000;
-                    state.mediaRep = clamp(state.mediaRep + 5, 0, 100);
-                    addMediaItem('Sponsor Event', 'Sponsor appearance. Bank +$15k, Media Rep +5.');
-                    break;
-                case 'rest':
-                    state.fitness = clamp(state.fitness + 15, 0, 100);
-                    state.jetLag = clamp(state.jetLag - 5, 0, 100);
-                    addMediaItem('Rest', 'Recovery day. Fitness +15, Jet Lag -5.');
-                    break;
-                case 'lifestyle':
-                    if (state.bank >= 25000) {
-                        state.bank -= 25000;
-                        state.mediaRep = clamp(state.mediaRep + 8, 0, 100);
-                        state.teamTrust = clamp(state.teamTrust + 5, 0, 100);
-                        addMediaItem('Lifestyle', 'Monaco residency and personal brand. Media Rep +8, Team Trust +5.');
-                    } else {
-                        addMediaItem('Insufficient Funds', 'You cannot afford this investment.');
-                    }
-                    break;
-            }
-        });
-
-        state.selectedActions = [];
-        state.actionsRemaining = 2;
-        renderAll();
-    }
-
-    function resetActions() {
-        state.selectedActions = [];
-        state.actionsRemaining = 2;
-        renderAll();
-    }
-
-    // ========== PADDOCK ACTIONS ==========
-    function negotiateSalary() {
-        if (state.bank < 10000) {
-            addMediaItem('Negotiation Failed', 'You need more leverage to negotiate.');
-            return;
-        }
-        const increase = Math.floor(state.contractOffer * 0.15);
-        state.contractOffer += increase;
-        state.bank -= 5000;
-        state.teamTrust = clamp(state.teamTrust - 2, 0, 100);
-        addMediaItem('Salary Negotiation', `You negotiated a raise! New offer: ${formatMoney(state.contractOffer)}. Team Trust -2.`);
-        renderAll();
-    }
-
-    function requestUpgrade() {
-        state.teamTrust = clamp(state.teamTrust - 5, 0, 100);
-        addMediaItem('Upgrade Request', 'You requested car upgrades. Team Trust -5. The team will consider it.');
-        renderAll();
-    }
-
-    // ========== SAVE / LOAD ==========
-    function saveCareer() {
-        try {
-            localStorage.setItem('f1LifeSim', JSON.stringify(state));
-            addMediaItem('Career Saved', 'Your progress has been saved to localStorage.');
-        } catch (e) {
-            addMediaItem('Save Error', 'Could not save career.');
-        }
-    }
-
-    function loadCareer() {
-        try {
-            const saved = localStorage.getItem('f1LifeSim');
-            if (saved) {
-                state = JSON.parse(saved);
-                renderAll();
-                addMediaItem('Career Loaded', 'Your career has been restored.');
-            } else {
-                addMediaItem('No Save', 'No saved career found.');
-            }
-        } catch (e) {
-            addMediaItem('Load Error', 'Could not load career.');
-        }
-    }
-
-    function newCareer() {
-        if (confirm('Start a new career? Current progress will be lost.')) {
-            localStorage.removeItem('f1LifeSim');
-            state = {
-                season: 2025,
-                categoryIndex: 0,
-                age: 16,
-                bank: 45000,
-                slPoints: 0,
-                team: 'Family Karting',
-                pace: 68,
-                fitness: 82,
-                teamTrust: 55,
-                mediaRep: 40,
-                jetLag: 10,
-                rivalPoints: 0,
-                selectedActions: [],
-                actionsRemaining: 2,
-                raceInProgress: false,
-                currentLap: 0,
-                totalLaps: 20,
-                racePosition: 8,
-                raceLog: [],
-                raceWeather: 'Dry',
-                raceCrashed: false,
-                raceFinished: false,
-                pendingMediaQuestion: null,
-                teammateRivalry: 20,
-                contractOffer: 120000,
-                driverStatus: '#2 Driver',
-                academyScout: 'Ferrari Junior'
-            };
-            telemetryLog.innerHTML = '<div class="log-entry">Press \'START RACE\' to begin session.</div>';
-            mediaFeed.innerHTML = '<div class="media-item"><div class="media-headline">Paddock whispers</div><div>Scouts are watching your karting results closely...</div></div>';
-            mediaDialogue.innerHTML = '';
-            renderAll();
-        }
-    }
-
-    // ========== EVENT LISTENERS ==========
-    btnStartRace.addEventListener('click', startRace);
-    btnPush.addEventListener('click', () => raceAction('push'));
-    btnConserve.addEventListener('click', () => raceAction('conserve'));
-    btnERS.addEventListener('click', () => raceAction('ers'));
-    btnTeamOrders.addEventListener('click', () => raceAction('teamOrders'));
-
-    actionsGrid.addEventListener('click', (e) => {
-        const card = e.target.closest('.action-card');
-        if (!card || card.classList.contains('disabled')) return;
-        toggleAction(card.dataset.action);
-    });
-
-    btnConfirmActions.addEventListener('click', confirmActions);
-    btnResetActions.addEventListener('click', resetActions);
-
-    btnNegotiate.addEventListener('click', negotiateSalary);
-    btnRequestUpgrade.addEventListener('click', requestUpgrade);
-
-    btnSave.addEventListener('click', saveCareer);
-    btnLoad.addEventListener('click', loadCareer);
-    btnNewCareer.addEventListener('click', newCareer);
-
-    // ========== INIT ==========
-    renderAll();
-    addMediaItem('Welcome', 'You are 16 and ready to climb the motorsport ladder.');
+/* INIT */
+renderAll();
+loop();
+addMedia('Welcome','You are 16 and ready. Start a 3D race or manage your week.');
+})();
 </script>
 </body>
 </html>
