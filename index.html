@@ -45,7 +45,6 @@ input[type=color]{height:48px;padding:5px}
 #mobile{display:none;position:fixed;bottom:22px;left:14px;right:14px;justify-content:space-between;pointer-events:none}
 .touch{pointer-events:auto;width:64px;height:64px;border-radius:50%;background:#07111dcc;border:1px solid #ffffff55;color:white;font-size:1.3rem}
 #resultRows{margin:16px 0}.result{display:grid;grid-template-columns:45px 1fr 90px;gap:10px;padding:11px;border-bottom:1px solid #ffffff17}.result:first-child{color:var(--gold);font-weight:1000}
-/* Phone Styles */
 #phoneOverlay{position:fixed;inset:0;display:none;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);z-index:100;justify-content:center;align-items:center}
 #phoneOverlay.active{display:flex}
 .phone-frame{background:#111;border-radius:40px;padding:15px;width:320px;height:600px;box-shadow:0 30px 60px rgba(0,0,0,.8),0 0 0 2px #333;display:flex;flex-direction:column}
@@ -82,7 +81,7 @@ input[type=color]{height:48px;padding:5px}
 <p>Build your racing identity, tune your machine and take on a grid of AI drivers. Win races, earn championship points and become the season champion.</p>
 <div class="row" style="margin-top:24px">
 <button class="primary" id="toGarage">ENTER THE PADDOCK →</button>
-<div class="muted">3D arcade racing · AI grid · Championship mode</div>
+<div class="muted">3D arcade racing · AI grid · Championship mode · Phone system</div>
 </div>
 </div></div>
 
@@ -108,13 +107,13 @@ input[type=color]{height:48px;padding:5px}
 <div class="field"><label>Boost system <b id="boostVal">1</b>/5</label><input id="boost" type="range" min="1" max="5" value="1"></div>
 </div>
 <div class="row"><div class="hudbox">Garage credits <b id="credits">1200</b></div><div class="hudbox">Upgrade cost <b id="upgradeCost">0</b></div></div>
-<div class="row" style="margin-top:20px"><button class="secondary" id="backGarage">← Car selection</button><button class="secondary" id="buyUpgrades">BUY UPGRADES</button><button class="primary" id="startRace">START GRAND PRIX →</button></div>
+<div class="row" style="margin-top:20px"><button class="secondary" id="backGarage">← Car selection</button><button class="secondary" id="buyUpgrades">BUY UPGRADES</button><button class="secondary" id="openPhoneBtn">📱 PHONE</button><button class="primary" id="startRace">START GRAND PRIX →</button></div>
 </div></div>
 
 <div id="results" class="screen"><div class="panel">
 <div class="eyebrow">Race control / classified results</div><h2 id="resultTitle">Race complete</h2><p id="resultSummary"></p><div id="resultRows"></div>
 <div class="row"><div class="hudbox">Championship points <b id="champPoints">0</b></div><div class="hudbox">Garage credits <b id="resultCredits">0</b></div></div>
-<div class="row" style="margin-top:20px"><button class="secondary" id="resultGarage">GARAGE</button><button class="primary" id="nextRace">NEXT RACE →</button></div>
+<div class="row" style="margin-top:20px"><button class="secondary" id="resultGarage">GARAGE</button><button class="secondary" id="resultPhone">📱 PHONE</button><button class="primary" id="nextRace">NEXT RACE →</button></div>
 </div></div>
 
 <div id="hud">
@@ -131,7 +130,6 @@ input[type=color]{height:48px;padding:5px}
 <div id="countdown"></div><div id="toast"></div>
 <div id="mobile"><button class="touch" id="leftBtn">◀</button><button class="touch" id="boostBtn">⚡</button><button class="touch" id="rightBtn">▶</button><button class="touch" id="gasBtn">▲</button></div>
 
-<!-- Phone Overlay -->
 <div id="phoneOverlay">
 <div class="phone-frame">
 <div class="phone-screen">
@@ -159,7 +157,6 @@ input[type=color]{height:48px;padding:5px}
 "use strict";
 const $=s=>document.querySelector(s), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>a+Math.random()*(b-a);
 
-// ==================== CARS ====================
 const cars=[
 {name:"Vortex GP",colour:"#e53935",top:82,accel:27,grip:1.0,boost:1.0,price:0},
 {name:"Aero R",colour:"#1479e8",top:88,accel:25,grip:1.05,boost:1.0,price:350},
@@ -168,31 +165,24 @@ const cars=[
 {name:"Titan GP",colour:"#26b88a",top:95,accel:23,grip:.93,boost:1.2,price:1100}
 ];
 
-// ==================== STATE ====================
 const state={
   name:"Rookie Racer",suit:"#00bfe8",helmet:"#f5d547",
   car:0,laps:5,engine:1,grip:1,boost:1,
   credits:1200,points:0,raceNo:1,selectedCost:0,
   contactNames:{
-    engineer:"Race Engineer",
-    manager:"Team Manager",
-    principal:"Team Principal",
-    teammate:"Teammate",
-    friend:"Friend",
-    love:"Love Interest"
+    engineer:"Race Engineer",manager:"Team Manager",principal:"Team Principal",
+    teammate:"Teammate",friend:"Friend",love:"Love Interest"
   }
 };
 
 const saved=(()=>{try{return JSON.parse(localStorage.getItem("apex_gp_save")||"{}")}catch(e){return {}}})();
 Object.assign(state,saved);
-// Ensure contactNames exists
 if(!state.contactNames){state.contactNames={engineer:"Race Engineer",manager:"Team Manager",principal:"Team Principal",teammate:"Teammate",friend:"Friend",love:"Love Interest"}}
 
 function save(){try{localStorage.setItem("apex_gp_save",JSON.stringify(state))}catch(e){}}
 function show(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));$("#"+id).classList.add("active")}
 function toast(t){const el=$("#toast");el.textContent=t;clearTimeout(el._t);el._t=setTimeout(()=>{el.textContent=""},1300)}
 
-// ==================== CAR RENDERING ====================
 function renderCars(){
   $("#carCards").innerHTML=cars.map((c,i)=>`<button class="carcard ${state.car===i?"selected":""}" data-car="${i}"><div class="car-swatch" style="--car:${c.colour}"></div><b>${c.name}</b><div class="statline"><span>Top speed</span><b>${c.top}</b></div><div class="statline"><span>Acceleration</span><b>${c.accel}</b></div><div class="statline"><span>Garage price</span><b>${c.price===0?"FREE":c.price+" credits"}</b></div></button>`).join("");
   document.querySelectorAll("[data-car]").forEach(b=>b.onclick=()=>{
@@ -212,291 +202,107 @@ function updateTune(){
   $("#credits").textContent=state.credits;
 }
 
-// ==================== 3D CAR PREVIEW ====================
-let previewScene, previewCamera, previewRenderer, previewCar;
-
+// 3D Car Preview
+let previewScene,previewCamera,previewRenderer,previewCar;
 function initPreview(){
   const canvas=document.getElementById("carPreviewCanvas");
   if(!canvas)return;
   const wrap=document.getElementById("carPreviewWrap");
   const w=wrap.clientWidth,h=wrap.clientHeight;
   if(w===0||h===0)return;
-
   previewScene=new THREE.Scene();
   previewScene.background=new THREE.Color(0x0f131a);
-
   previewCamera=new THREE.PerspectiveCamera(45,w/h,0.1,100);
   previewCamera.position.set(4,3,6);
   previewCamera.lookAt(0,0.7,0);
-
   previewRenderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
   previewRenderer.setSize(w,h,false);
   previewRenderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-
-  // Lights
-  const amb=new THREE.AmbientLight(0xffffff,0.7);
-  previewScene.add(amb);
-  const dir=new THREE.DirectionalLight(0xffffff,1.2);
-  dir.position.set(5,10,7);
-  previewScene.add(dir);
-  const rim=new THREE.DirectionalLight(0x54e7ff,0.6);
-  rim.position.set(-5,3,-5);
-  previewScene.add(rim);
-
-  // Floor
-  const floorGeo=new THREE.PlaneGeometry(10,10);
-  const floorMat=new THREE.MeshStandardMaterial({color:0x1a2535,roughness:0.8,metalness:0.1});
-  const floor=new THREE.Mesh(floorGeo,floorMat);
-  floor.rotation.x=-Math.PI/2;
-  floor.position.y=-0.01;
-  previewScene.add(floor);
-
-  // Create car
-  previewCar=buildPreviewCar();
-  previewScene.add(previewCar);
-
-  // Animate
-  function animatePreview(){
-    requestAnimationFrame(animatePreview);
-    if(previewCar){previewCar.rotation.y+=0.008}
-    previewRenderer.render(previewScene,previewCamera);
-  }
+  const amb=new THREE.AmbientLight(0xffffff,0.7);previewScene.add(amb);
+  const dir=new THREE.DirectionalLight(0xffffff,1.2);dir.position.set(5,10,7);previewScene.add(dir);
+  const rim=new THREE.DirectionalLight(0x54e7ff,0.6);rim.position.set(-5,3,-5);previewScene.add(rim);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(10,10),new THREE.MeshStandardMaterial({color:0x1a2535,roughness:0.8,metalness:0.1}));
+  floor.rotation.x=-Math.PI/2;floor.position.y=-0.01;previewScene.add(floor);
+  previewCar=buildPreviewCar();previewScene.add(previewCar);
+  function animatePreview(){requestAnimationFrame(animatePreview);if(previewCar)previewCar.rotation.y+=0.008;previewRenderer.render(previewScene,previewCamera)}
   animatePreview();
-
-  // Handle resize
-  window.addEventListener("resize",()=>{
-    const nw=wrap.clientWidth,nh=wrap.clientHeight;
-    if(nw===0||nh===0)return;
-    previewCamera.aspect=nw/nh;
-    previewCamera.updateProjectionMatrix();
-    previewRenderer.setSize(nw,nh,false);
-  });
+  window.addEventListener("resize",()=>{const nw=wrap.clientWidth,nh=wrap.clientHeight;if(nw===0||nh===0)return;previewCamera.aspect=nw/nh;previewCamera.updateProjectionMatrix();previewRenderer.setSize(nw,nh,false)});
 }
-
 function buildPreviewCar(){
   const g=new THREE.Group();
   const col=new THREE.Color(cars[state.car].colour);
   const mat=new THREE.MeshStandardMaterial({color:col,metalness:0.6,roughness:0.3});
-
-  // Body
-  const body=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.6,4.2),mat);
-  body.position.y=0.6;body.castShadow=true;g.add(body);
-
-  // Nose
-  const nose=new THREE.Mesh(new THREE.BoxGeometry(1.0,0.22,1.8),mat);
-  nose.position.set(0,0.5,-2.4);g.add(nose);
-
-  // Cockpit
+  const body=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.6,4.2),mat);body.position.y=0.6;g.add(body);
+  const nose=new THREE.Mesh(new THREE.BoxGeometry(1.0,0.22,1.8),mat);nose.position.set(0,0.5,-2.4);g.add(nose);
   const cockpitMat=new THREE.MeshStandardMaterial({color:0x101c2b,metalness:0.7,roughness:0.2});
-  const cockpit=new THREE.Mesh(new THREE.BoxGeometry(0.95,0.6,1.1),cockpitMat);
-  cockpit.position.set(0,1.0,-0.1);g.add(cockpit);
-
-  // Halo
+  const cockpit=new THREE.Mesh(new THREE.BoxGeometry(0.95,0.6,1.1),cockpitMat);cockpit.position.set(0,1.0,-0.1);g.add(cockpit);
   const haloMat=new THREE.MeshStandardMaterial({color:0xd8e4ee,metalness:0.85,roughness:0.2});
-  const halo=new THREE.Mesh(new THREE.TorusGeometry(0.6,0.07,8,20),haloMat);
-  halo.rotation.x=Math.PI/2;halo.position.set(0,1.25,-0.05);g.add(halo);
-
-  // Wheels
+  const halo=new THREE.Mesh(new THREE.TorusGeometry(0.6,0.07,8,20),haloMat);halo.rotation.x=Math.PI/2;halo.position.set(0,1.25,-0.05);g.add(halo);
   const wheelMat=new THREE.MeshStandardMaterial({color:0x111318,roughness:0.9});
-  for(let x of [-1.15,1.15])for(let z of [-1.3,1.3]){
-    const w=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.45,0.3,18),wheelMat);
-    w.rotation.z=Math.PI/2;w.position.set(x,0.45,z);g.add(w);
-  }
-
-  // Rear wing
+  for(let x of [-1.15,1.15])for(let z of [-1.3,1.3]){const w=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.45,0.3,18),wheelMat);w.rotation.z=Math.PI/2;w.position.set(x,0.45,z);g.add(w)}
   const wingMat=new THREE.MeshStandardMaterial({color:0x161c26,metalness:0.5,roughness:0.4});
-  const wing=new THREE.Mesh(new THREE.BoxGeometry(3.0,0.15,0.5),wingMat);
-  wing.position.set(0,0.9,1.95);g.add(wing);
-
-  // Driver helmet
+  const wing=new THREE.Mesh(new THREE.BoxGeometry(3.0,0.15,0.5),wingMat);wing.position.set(0,0.9,1.95);g.add(wing);
   const helmetMat=new THREE.MeshStandardMaterial({color:new THREE.Color(state.helmet),metalness:0.4,roughness:0.25});
-  const helmet=new THREE.Mesh(new THREE.SphereGeometry(0.35,16,12),helmetMat);
-  helmet.position.set(0,1.45,-0.1);g.add(helmet);
-
-  // Suit torso
+  const helmet=new THREE.Mesh(new THREE.SphereGeometry(0.35,16,12),helmetMat);helmet.position.set(0,1.45,-0.1);g.add(helmet);
   const suitMat=new THREE.MeshStandardMaterial({color:new THREE.Color(state.suit),roughness:0.6});
-  const torso=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.4,0.3),suitMat);
-  torso.position.set(0,1.15,-0.1);g.add(torso);
-
+  const torso=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.4,0.3),suitMat);torso.position.set(0,1.15,-0.1);g.add(torso);
   return g;
 }
+function updatePreviewCar(){if(!previewScene||!previewCar)return;previewScene.remove(previewCar);previewCar=buildPreviewCar();previewScene.add(previewCar)}
 
-function updatePreviewCar(){
-  if(!previewScene||!previewCar)return;
-  previewScene.remove(previewCar);
-  previewCar=buildPreviewCar();
-  previewScene.add(previewCar);
-}
-
-// ==================== RACE 3D ====================
+// Race 3D
 let scene,camera,renderer,clock,trackGroup,player,opponents=[],running=false,finished=false,progress=0,speed=0,boostEnergy=100,steer=0,lap=1,keys={},raceStart=0,finishOrder=[],lastToast=0;
-const TOTAL=2*Math.PI, RX=78, RZ=49, ROAD=15;
+const TOTAL=2*Math.PI,RX=78,RZ=49,ROAD=15;
 
-function curve(t,offset=0){
-  let a=t*TOTAL;
-  let x=RX*Math.cos(a),z=RZ*Math.sin(a);
-  let nx=Math.cos(a),nz=Math.sin(a);
-  let len=Math.hypot(nx,nz);
-  return new THREE.Vector3(x+nx/len*offset,0,z+nz/len*offset);
-}
-function tangent(t){
-  let a=t*TOTAL;
-  return new THREE.Vector3(-RX*Math.sin(a),0,RZ*Math.cos(a)).normalize();
-}
+function curve(t,offset=0){let a=t*TOTAL;let x=RX*Math.cos(a),z=RZ*Math.sin(a);let nx=Math.cos(a),nz=Math.sin(a);let len=Math.hypot(nx,nz);return new THREE.Vector3(x+nx/len*offset,0,z+nz/len*offset)}
+function tangent(t){let a=t*TOTAL;return new THREE.Vector3(-RX*Math.sin(a),0,RZ*Math.cos(a)).normalize()}
 
 function makeCar(col,suit,helmet,isPlayer=false){
   let g=new THREE.Group();
-  let body=new THREE.Mesh(new THREE.BoxGeometry(2.5,.65,4.8),new THREE.MeshStandardMaterial({color:col,metalness:.5,roughness:.3}));
-  body.position.y=.75;g.add(body);
-  let nose=new THREE.Mesh(new THREE.BoxGeometry(1.15,.25,2.1),new THREE.MeshStandardMaterial({color:col,metalness:.45,roughness:.28}));
-  nose.position.set(0,.58,-2.8);g.add(nose);
-  let cockpit=new THREE.Mesh(new THREE.BoxGeometry(1.1,.7,1.25),new THREE.MeshStandardMaterial({color:0x101c2b,metalness:.65,roughness:.18}));
-  cockpit.position.set(0,1.25,-.15);g.add(cockpit);
-  let halo=new THREE.Mesh(new THREE.TorusGeometry(.7,.09,8,24),new THREE.MeshStandardMaterial({color:0xd8e4ee,metalness:.8}));
-  halo.rotation.x=Math.PI/2;halo.position.set(0,1.5,-.1);g.add(halo);
-  for(let x of [-1.35,1.35])for(let z of [-1.5,1.5]){
-    let w=new THREE.Mesh(new THREE.CylinderGeometry(.53,.53,.34,16),new THREE.MeshStandardMaterial({color:0x111318,roughness:.85}));
-    w.rotation.z=Math.PI/2;w.position.set(x,.53,z);g.add(w);
-  }
-  let wing=new THREE.Mesh(new THREE.BoxGeometry(3.4,.18,.55),new THREE.MeshStandardMaterial({color:0x161c26,metalness:.4}));
-  wing.position.set(0,1.05,2.25);g.add(wing);
-  if(isPlayer){
-    let driver=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),new THREE.MeshStandardMaterial({color:0xffc9a1}));
-    driver.position.set(0,1.55,-.1);g.add(driver);
-    let helmetMesh=new THREE.Mesh(new THREE.SphereGeometry(.42,16,12),new THREE.MeshStandardMaterial({color:helmet,metalness:.35,roughness:.25}));
-    helmetMesh.position.set(0,1.78,-.1);g.add(helmetMesh);
-  }
-  g.userData={body};
-  return g;
+  let body=new THREE.Mesh(new THREE.BoxGeometry(2.5,.65,4.8),new THREE.MeshStandardMaterial({color:col,metalness:.5,roughness:.3}));body.position.y=.75;g.add(body);
+  let nose=new THREE.Mesh(new THREE.BoxGeometry(1.15,.25,2.1),new THREE.MeshStandardMaterial({color:col,metalness:.45,roughness:.28}));nose.position.set(0,.58,-2.8);g.add(nose);
+  let cockpit=new THREE.Mesh(new THREE.BoxGeometry(1.1,.7,1.25),new THREE.MeshStandardMaterial({color:0x101c2b,metalness:.65,roughness:.18}));cockpit.position.set(0,1.25,-.15);g.add(cockpit);
+  let halo=new THREE.Mesh(new THREE.TorusGeometry(.7,.09,8,24),new THREE.MeshStandardMaterial({color:0xd8e4ee,metalness:.8}));halo.rotation.x=Math.PI/2;halo.position.set(0,1.5,-.1);g.add(halo);
+  for(let x of [-1.35,1.35])for(let z of [-1.5,1.5]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.53,.53,.34,16),new THREE.MeshStandardMaterial({color:0x111318,roughness:.85}));w.rotation.z=Math.PI/2;w.position.set(x,.53,z);g.add(w)}
+  let wing=new THREE.Mesh(new THREE.BoxGeometry(3.4,.18,.55),new THREE.MeshStandardMaterial({color:0x161c26,metalness:.4}));wing.position.set(0,1.05,2.25);g.add(wing);
+  if(isPlayer){let driver=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),new THREE.MeshStandardMaterial({color:0xffc9a1}));driver.position.set(0,1.55,-.1);g.add(driver);let helmetMesh=new THREE.Mesh(new THREE.SphereGeometry(.42,16,12),new THREE.MeshStandardMaterial({color:helmet,metalness:.35,roughness:.25}));helmetMesh.position.set(0,1.78,-.1);g.add(helmetMesh)}
+  g.userData={body};return g;
 }
 
 function addTrack(){
   trackGroup=new THREE.Group();scene.add(trackGroup);
-
-  // Main track surface (ring)
-  let shape=new THREE.Shape();
-  shape.absellipse(0,0,RX+ROAD/2,RZ+ROAD/2,0,Math.PI*2,false,0);
-  let hole=new THREE.Path();
-  hole.absellipse(0,0,RX-ROAD/2,RZ-ROAD/2,0,Math.PI*2,true,0);
-  shape.holes.push(hole);
-  let geom=new THREE.ShapeGeometry(shape,100);
-  let mesh=new THREE.Mesh(geom,new THREE.MeshStandardMaterial({color:0x303944,roughness:.92}));
-  mesh.rotation.x=-Math.PI/2;mesh.position.y=.05;trackGroup.add(mesh);
-
-  // Grass
-  let grass=new THREE.Mesh(new THREE.PlaneGeometry(500,350),new THREE.MeshStandardMaterial({color:0x27633d,roughness:1}));
-  grass.rotation.x=-Math.PI/2;grass.position.y=-.12;trackGroup.add(grass);
-
-  // Track edge lines
-  for(let edge of [-1,1]){
-    let pts=[];
-    for(let i=0;i<=240;i++){
-      let p=curve(i/240,edge*(ROAD/2+.8));
-      pts.push(new THREE.Vector3(p.x,.45,p.z));
-    }
-    let line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:edge===1?0xffffff:0xffd33f}));
-    trackGroup.add(line);
-  }
-
-  // Kerbs
-  for(let i=0;i<80;i++){
-    let t=i/80;
-    let p=curve(t,ROAD/2+2.1);
-    let b=new THREE.Mesh(new THREE.BoxGeometry(2.1,.65,1.1),new THREE.MeshStandardMaterial({color:i%2?0xe83d48:0xf2f2f2}));
-    b.position.set(p.x,.35,p.z);
-    b.lookAt(p.x+tangent(t).x,.35,p.z+tangent(t).z);
-    trackGroup.add(b);
-  }
-
-  // Grandstands
-  for(let i=0;i<16;i++){
-    let t=i/16,p=curve(t,ROAD/2+12);
-    let stand=new THREE.Mesh(new THREE.BoxGeometry(12,5,5),new THREE.MeshStandardMaterial({color:i%2?0x334c68:0x42566b}));
-    stand.position.set(p.x,2.4,p.z);
-    stand.lookAt(0,2.4,0);
-    trackGroup.add(stand);
-  }
-
-  // Floodlights
-  for(let i=0;i<12;i++){
-    let t=i/12+.025,p=curve(t,-ROAD/2-10);
-    let pole=new THREE.Group();
-    let post=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,12,8),new THREE.MeshStandardMaterial({color:0x647080,metalness:.7}));
-    post.position.y=6;pole.add(post);
-    let lamp=new THREE.Mesh(new THREE.BoxGeometry(2.8,.35,.7),new THREE.MeshBasicMaterial({color:0xfff1c4}));
-    lamp.position.y=12;pole.add(lamp);
-    pole.position.set(p.x,0,p.z);
-    trackGroup.add(pole);
-  }
-
-  // Start/finish gantry
-  let gantry=new THREE.Group();
-  let beam=new THREE.Mesh(new THREE.BoxGeometry(ROAD+8,.7,1),new THREE.MeshStandardMaterial({color:0x151d29,metalness:.5}));
-  beam.position.y=10;gantry.add(beam);
-  for(let x of [-ROAD/2-3,ROAD/2+3]){
-    let post=new THREE.Mesh(new THREE.BoxGeometry(.8,10,.8),new THREE.MeshStandardMaterial({color:0x151d29}));
-    post.position.set(x,5,0);gantry.add(post);
-  }
-  gantry.position.set(RX+ROAD/2+2,0,0);
-  gantry.rotation.y=Math.PI/2;
-  trackGroup.add(gantry);
-
-  // Advertising boards around track
-  for(let i=0;i<30;i++){
-    let t=i/30;
-    let p=curve(t,-ROAD/2-3.5);
-    let board=new THREE.Mesh(new THREE.BoxGeometry(3,1.2,0.2),new THREE.MeshStandardMaterial({color:i%3===0?0x54e7ff:(i%3===1?0xffd36a:0xff4d4d)}));
-    board.position.set(p.x,0.8,p.z);
-    board.lookAt(0,0.8,0);
-    trackGroup.add(board);
-  }
+  let shape=new THREE.Shape();shape.absellipse(0,0,RX+ROAD/2,RZ+ROAD/2,0,Math.PI*2,false,0);
+  let hole=new THREE.Path();hole.absellipse(0,0,RX-ROAD/2,RZ-ROAD/2,0,Math.PI*2,true,0);shape.holes.push(hole);
+  let geom=new THREE.ShapeGeometry(shape,100);let mesh=new THREE.Mesh(geom,new THREE.MeshStandardMaterial({color:0x303944,roughness:.92}));mesh.rotation.x=-Math.PI/2;mesh.position.y=.05;trackGroup.add(mesh);
+  let grass=new THREE.Mesh(new THREE.PlaneGeometry(500,350),new THREE.MeshStandardMaterial({color:0x27633d,roughness:1}));grass.rotation.x=-Math.PI/2;grass.position.y=-.12;trackGroup.add(grass);
+  for(let edge of [-1,1]){let pts=[];for(let i=0;i<=240;i++){let p=curve(i/240,edge*(ROAD/2+.8));pts.push(new THREE.Vector3(p.x,.45,p.z))}let line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:edge===1?0xffffff:0xffd33f}));trackGroup.add(line)}
+  for(let i=0;i<80;i++){let t=i/80,p=curve(t,ROAD/2+2.1);let b=new THREE.Mesh(new THREE.BoxGeometry(2.1,.65,1.1),new THREE.MeshStandardMaterial({color:i%2?0xe83d48:0xf2f2f2}));b.position.set(p.x,.35,p.z);b.lookAt(p.x+tangent(t).x,.35,p.z+tangent(t).z);trackGroup.add(b)}
+  for(let i=0;i<16;i++){let t=i/16,p=curve(t,ROAD/2+12);let stand=new THREE.Mesh(new THREE.BoxGeometry(12,5,5),new THREE.MeshStandardMaterial({color:i%2?0x334c68:0x42566b}));stand.position.set(p.x,2.4,p.z);stand.lookAt(0,2.4,0);trackGroup.add(stand)}
+  for(let i=0;i<12;i++){let t=i/12+.025,p=curve(t,-ROAD/2-10);let pole=new THREE.Group();let post=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,12,8),new THREE.MeshStandardMaterial({color:0x647080,metalness:.7}));post.position.y=6;pole.add(post);let lamp=new THREE.Mesh(new THREE.BoxGeometry(2.8,.35,.7),new THREE.MeshBasicMaterial({color:0xfff1c4}));lamp.position.y=12;pole.add(lamp);pole.position.set(p.x,0,p.z);trackGroup.add(pole)}
+  let gantry=new THREE.Group();let beam=new THREE.Mesh(new THREE.BoxGeometry(ROAD+8,.7,1),new THREE.MeshStandardMaterial({color:0x151d29,metalness:.5}));beam.position.y=10;gantry.add(beam);
+  for(let x of [-ROAD/2-3,ROAD/2+3]){let post=new THREE.Mesh(new THREE.BoxGeometry(.8,10,.8),new THREE.MeshStandardMaterial({color:0x151d29}));post.position.set(x,5,0);gantry.add(post)}
+  gantry.position.set(RX+ROAD/2+2,0,0);gantry.rotation.y=Math.PI/2;trackGroup.add(gantry);
+  for(let i=0;i<30;i++){let t=i/30,p=curve(t,-ROAD/2-3.5);let board=new THREE.Mesh(new THREE.BoxGeometry(3,1.2,0.2),new THREE.MeshStandardMaterial({color:i%3===0?0x54e7ff:(i%3===1?0xffd36a:0xff4d4d)}));board.position.set(p.x,0.8,p.z);board.lookAt(0,0.8,0);trackGroup.add(board)}
 }
 
 function init3D(){
   if(renderer){renderer.dispose();$("#game").innerHTML=""}
-  scene=new THREE.Scene();
-  scene.background=new THREE.Color(0x8ab5ce);
-  scene.fog=new THREE.Fog(0x9db9c6,170,330);
+  scene=new THREE.Scene();scene.background=new THREE.Color(0x8ab5ce);scene.fog=new THREE.Fog(0x9db9c6,170,330);
   camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,800);
-  renderer=new THREE.WebGLRenderer({antialias:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-  renderer.setSize(innerWidth,innerHeight);
-  renderer.shadowMap.enabled=true;
-  $("#game").appendChild(renderer.domElement);
-
+  renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;$("#game").appendChild(renderer.domElement);
   scene.add(new THREE.HemisphereLight(0xd8efff,0x35513b,1.35));
-  let sun=new THREE.DirectionalLight(0xfff0d7,2.0);
-  sun.position.set(60,100,20);
-  sun.castShadow=true;
-  scene.add(sun);
-
+  let sun=new THREE.DirectionalLight(0xfff0d7,2.0);sun.position.set(60,100,20);sun.castShadow=true;scene.add(sun);
   addTrack();
 }
 
 function createGrid(){
   opponents=[];finishOrder=[];
   let colours=["#f5a623","#43a6ff","#f44366","#a78bfa","#e8e8e8","#36c99a","#ff7b42","#cbd5e1"];
-  for(let i=0;i<8;i++){
-    let t=-.012-i*.009,offset=(i%2?3.5:-3.5);
-    let mesh=makeCar(new THREE.Color(colours[i]),"#fff","#fff",false);
-    scene.add(mesh);
-    opponents.push({
-      mesh,t,offset,
-      speed:rand(.082,.096),
-      skill:rand(.9,1.08),
-      name:["M. Vega","L. Chen","A. Okafor","J. Silva","K. Novak","S. Patel","D. Rossi","T. Brooks"][i],
-      done:false
-    });
-  }
-  player=makeCar(new THREE.Color(state.suit),state.suit,state.helmet,true);
-  scene.add(player);
+  for(let i=0;i<8;i++){let t=-.012-i*.009,offset=(i%2?3.5:-3.5);let mesh=makeCar(new THREE.Color(colours[i]),"#fff","#fff",false);scene.add(mesh);opponents.push({mesh,t,offset,speed:rand(.082,.096),skill:rand(.9,1.08),name:["M. Vega","L. Chen","A. Okafor","J. Silva","K. Novak","S. Patel","D. Rossi","T. Brooks"][i],done:false})}
+  player=makeCar(new THREE.Color(state.suit),state.suit,state.helmet,true);scene.add(player);
 }
 
-function placeCar(obj,t,offset){
-  let p=curve(t,offset),tan=tangent(t);
-  obj.position.set(p.x,.1,p.z);
-  obj.rotation.y=Math.atan2(-tan.x,-tan.z);
-}
+function placeCar(obj,t,offset){let p=curve(t,offset),tan=tangent(t);obj.position.set(p.x,.1,p.z);obj.rotation.y=Math.atan2(-tan.x,-tan.z)}
 
 function updateBoard(){
   let standings=[{name:state.name,t:progress,me:true},...opponents.map(o=>({name:o.name,t:o.t,me:false}))].sort((a,b)=>b.t-a.t);
@@ -504,209 +310,66 @@ function updateBoard(){
   $("#position").textContent=(standings.findIndex(x=>x.me)+1)+" / 9";
 }
 
-// ==================== RACE FLOW ====================
 function start(){
-  state.name=$("#driverName").value.trim()||state.name;
-  state.suit=$("#suitColor").value;
-  state.helmet=$("#helmetColor").value;
-  state.laps=+$("#laps").value;
-  save();
-
-  init3D();createGrid();
-  progress=0;speed=0;lap=1;boostEnergy=100;steer=0;finished=false;running=true;
-  raceStart=performance.now();clock=new THREE.Clock();
-
-  opponents.forEach((o,i)=>placeCar(o.mesh,o.t,o.offset));
-  placeCar(player,0,0);
-
-  $("#hud").style.display="block";
-  show("menu");
-  document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));
-
-  $("#lap").textContent="1 / "+state.laps;
-  $("#speed").innerHTML='0 <small style="font-size:.7rem">KM/H</small>';
-  $("#raceProgress").style.width="0%";
-  $("#boostFill").style.width="100%";
-  updateBoard();
+  state.name=$("#driverName").value.trim()||state.name;state.suit=$("#suitColor").value;state.helmet=$("#helmetColor").value;state.laps=+$("#laps").value;save();
+  init3D();createGrid();progress=0;speed=0;lap=1;boostEnergy=100;steer=0;finished=false;running=true;raceStart=performance.now();clock=new THREE.Clock();
+  opponents.forEach((o,i)=>placeCar(o.mesh,o.t,o.offset));placeCar(player,0,0);
+  $("#hud").style.display="block";show("menu");document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));
+  $("#lap").textContent="1 / "+state.laps;$("#speed").innerHTML='0 <small style="font-size:.7rem">KM/H</small>';$("#raceProgress").style.width="0%";$("#boostFill").style.width="100%";updateBoard();
   countdown();
 }
 
-function countdown(){
-  let n=3;
-  $("#countdown").style.display="grid";
-  $("#countdown").textContent=n;
-  let timer=setInterval(()=>{
-    n--;
-    $("#countdown").textContent=n>0?n:"GO!";
-    if(n<0){clearInterval(timer);$("#countdown").style.display="none";raceStart=performance.now()}
-  },850);
-}
+function countdown(){let n=3;$("#countdown").style.display="grid";$("#countdown").textContent=n;let timer=setInterval(()=>{n--;$("#countdown").textContent=n>0?n:"GO!";if(n<0){clearInterval(timer);$("#countdown").style.display="none";raceStart=performance.now()}},850)}
 
 function finishRace(){
-  if(finished)return;
-  finished=true;running=false;
-  $("#hud").style.display="none";
-
+  if(finished)return;finished=true;running=false;$("#hud").style.display="none";
   let rows=[{name:state.name,t:progress,me:true},...opponents.map(o=>({name:o.name,t:o.t,me:false}))].sort((a,b)=>b.t-a.t);
   let rank=rows.findIndex(x=>x.me)+1;
-  let pts=[25,18,15,12,10,8,6,4,2][rank-1]||0;
-  state.points+=pts;
-  let reward=[500,350,250,180,140,110,90,70,50][rank-1]||40;
-  state.credits+=reward;
-  state.raceNo++;
-  save();
-
+  let pts=[25,18,15,12,10,8,6,4,2][rank-1]||0;state.points+=pts;
+  let reward=[500,350,250,180,140,110,90,70,50][rank-1]||40;state.credits+=reward;state.raceNo++;save();
   $("#resultTitle").textContent=rank===1?"GRAND PRIX WINNER!":"RACE CLASSIFIED";
   $("#resultSummary").textContent=`${state.name}, you finished P${rank}. You earned ${pts} championship points and ${reward} garage credits.`;
   $("#resultRows").innerHTML=rows.map((r,i)=>`<div class="result"><b>P${i+1}</b><span>${r.name}${r.me?" (YOU)":""}</span><b>${i===0?"25 PTS":([25,18,15,12,10,8,6,4,2][i]||0)+" PTS"}</b></div>`).join("");
-  $("#champPoints").textContent=state.points;
-  $("#resultCredits").textContent=state.credits;
-  show("results");
+  $("#champPoints").textContent=state.points;$("#resultCredits").textContent=state.credits;show("results");
 }
 
 function update(dt){
   if(!running||finished)return;
-
-  let accel=42+(state.engine-1)*3.2;
-  let top=cars[state.car].top+(state.engine-1)*4;
-  let throttle=(keys.ArrowUp||keys.KeyW||keys.gas)?1:0;
-  let brake=(keys.ArrowDown||keys.KeyS)?1:0;
+  let accel=42+(state.engine-1)*3.2,top=cars[state.car].top+(state.engine-1)*4;
+  let throttle=(keys.ArrowUp||keys.KeyW||keys.gas)?1:0,brake=(keys.ArrowDown||keys.KeyS)?1:0;
   let boosting=(keys.ShiftLeft||keys.ShiftRight||keys.Space||keys.boost)&&boostEnergy>0&&throttle;
-
-  if(throttle)speed+=accel*dt;
-  else speed-=14*dt;
-  if(brake)speed-=48*dt;
-
-  if(boosting){speed+=38*dt;boostEnergy-=20*dt}
-  else boostEnergy=Math.min(100,boostEnergy+(9+(state.boost-1)*2)*dt);
-
+  if(throttle)speed+=accel*dt;else speed-=14*dt;if(brake)speed-=48*dt;
+  if(boosting){speed+=38*dt;boostEnergy-=20*dt}else boostEnergy=Math.min(100,boostEnergy+(9+(state.boost-1)*2)*dt);
   speed=clamp(speed,0,top+(boosting?18+(state.boost-1)*2:0));
-
   let steering=(keys.ArrowLeft||keys.KeyA?-1:0)+(keys.ArrowRight||keys.KeyD?1:0);
   steer+=(steering-steer)*Math.min(1,dt*8);
-
   let grip=state.grip*.12+cars[state.car].grip*.16;
   let speedFactor=.42+speed/100;
   let delta=dt*(speed/5)/(Math.PI*2*Math.sqrt(RX*RZ)/2);
   progress+=delta;
-
-  let p=curve(progress,steer*ROAD*.28*speedFactor*grip);
   placeCar(player,progress,steer*ROAD*.28*speedFactor*grip);
-
-  for(let o of opponents){
-    if(!o.done){
-      o.t+=dt*o.speed*o.skill*(speed>75?.98:1);
-      placeCar(o.mesh,o.t,o.offset+Math.sin(o.t*8)*.35);
-      if(o.t>=state.laps){o.done=true;finishOrder.push(o)}
-    }
-  }
-
-  let newLap=Math.floor(progress)+1;
-  if(newLap!==lap&&newLap<=state.laps){lap=newLap;toast("LAP "+lap)}
-
+  for(let o of opponents){if(!o.done){o.t+=dt*o.speed*o.skill*(speed>75?.98:1);placeCar(o.mesh,o.t,o.offset+Math.sin(o.t*8)*.35);if(o.t>=state.laps){o.done=true;finishOrder.push(o)}}}
+  let newLap=Math.floor(progress)+1;if(newLap!==lap&&newLap<=state.laps){lap=newLap;toast("LAP "+lap)}
   $("#lap").textContent=Math.min(lap,state.laps)+" / "+state.laps;
   $("#speed").innerHTML=Math.round(speed*3.1)+' <small style="font-size:.7rem">KM/H</small>';
   $("#raceProgress").style.width=(clamp(progress/state.laps,0,1)*100)+"%";
-  $("#boostFill").style.width=boostEnergy+"%";
-  updateBoard();
-
-  let tan=tangent(progress);
-  let camPos=player.position.clone().add(new THREE.Vector3(tan.x*-13,8,tan.z*-13));
-  camera.position.lerp(camPos,1-Math.pow(.001,dt));
-  let look=player.position.clone().add(new THREE.Vector3(tan.x*9,1.5,tan.z*9));
-  camera.lookAt(look);
-
+  $("#boostFill").style.width=boostEnergy+"%";updateBoard();
+  let tan=tangent(progress),camPos=player.position.clone().add(new THREE.Vector3(tan.x*-13,8,tan.z*-13));
+  camera.position.lerp(camPos,1-Math.pow(.001,dt));let look=player.position.clone().add(new THREE.Vector3(tan.x*9,1.5,tan.z*9));camera.lookAt(look);
   if(progress>=state.laps)finishRace();
   renderer.render(scene,camera);
 }
 
-function loop(){
-  requestAnimationFrame(loop);
-  if(renderer&&running){let dt=Math.min(clock.getDelta(),.04);update(dt)}
-  else if(renderer&&!finished){renderer.render(scene,camera)}
-}
+function loop(){requestAnimationFrame(loop);if(renderer&&running){let dt=Math.min(clock.getDelta(),.04);update(dt)}else if(renderer&&!finished){renderer.render(scene,camera)}}
 
-// ==================== PHONE SYSTEM ====================
+// Phone System
 const conversations={
-  engineer:{
-    name:"Race Engineer",
-    messages:[
-      {from:"engineer",text:"Hey champ, how are you feeling for the race?"},
-      {from:"player",text:"Ready to go! What's the strategy?"},
-      {from:"engineer",text:"We're planning a one-stop. Push hard early, manage tyres."}
-    ],
-    responses:{
-      "strategy":["We're thinking one-stop, soft to hard.","Let's go aggressive — two-stop might work with the safety car.","Keep it simple: one stop, manage the tyres."],
-      "tyres":["The softs are holding up well. Push when you can.","Tyres look good. Watch the rear left through turn 3.","Manage the degradation — we need them to last."],
-      "weather":["Forecast says dry for now. Stay sharp.","Could be rain later — be ready to adapt.","It's going to be a dry race. Focus on pace."],
-      "default":["Copy that. Keep pushing.","Understood. Let's bring it home.","Good. Focus on your marks.","We're behind you. Push now!"]
-    }
-  },
-  manager:{
-    name:"Team Manager",
-    messages:[
-      {from:"manager",text:"Good performance last race. Keep it up!"},
-      {from:"player",text:"Thanks, I'm pushing hard."},
-      {from:"manager",text:"Contract talks are progressing well. We'll discuss soon."}
-    ],
-    responses:{
-      "contract":["We're preparing a new deal. Expect something soon.","The board is impressed. We want you long-term.","Let's talk numbers after the next race."],
-      "performance":["You're exceeding expectations. Keep it up.","Solid results. The team is pleased.","We need more consistency. Focus on finishing."],
-      "default":["Keep up the good work.","The team appreciates your effort.","Let's keep this momentum going.","We're watching closely. Impress us."]
-    }
-  },
-  principal:{
-    name:"Team Principal",
-    messages:[
-      {from:"principal",text:"We expect a podium finish this weekend."},
-      {from:"player",text:"I'll do my best for the team."},
-      {from:"principal",text:"That's what I like to hear. Good luck."}
-    ],
-    responses:{
-      "podium":["A podium is the minimum. Deliver it.","We need points. Bring the car home in the top three.","The board expects results. Show them."],
-      "pressure":["There's pressure, but I believe in you.","Focus on your race. Block out the noise.","Deliver when it counts."],
-      "default":["Good. Now go prove it.","The team is behind you.","Show us what you've got.","Results matter. Focus."]
-    }
-  },
-  teammate:{
-    name:"Teammate",
-    messages:[
-      {from:"teammate",text:"Good luck out there today. May the best man win!"},
-      {from:"player",text:"You too. Let's push the team forward."},
-      {from:"teammate",text:"Deal. See you on track."}
-    ],
-    responses:{
-      "rivalry":["I'm going to beat you today. Fair and square.","May the best driver win. I plan to be faster.","Let's see who's quicker. Good luck."],
-      "team":["Let's work together to get the team points.","Team first. We push together.","I've got your back. Let's bring it home."],
-      "default":["See you out there.","Let's have a good race.","Push hard.","Race you fair and square."]
-    }
-  },
-  friend:{
-    name:"Friend",
-    messages:[
-      {from:"friend",text:"Mate, you were flying last race! Let's grab dinner soon."},
-      {from:"player",text:"Thanks! I'm free after the next race."},
-      {from:"friend",text:"Perfect, I'll book a table."}
-    ],
-    responses:{
-      "dinner":["I'll book the place. You just bring your appetite!","Great, see you there. I'll order for us.","Perfect. I know a great spot."],
-      "support":["You're doing amazing. Keep going!","Proud of you, mate. Keep pushing.","You've got this. We're all behind you."],
-      "default":["Sounds good!","Let's catch up soon.","Keep crushing it!","See you soon, mate."]
-    }
-  },
-  love:{
-    name:"Love Interest",
-    messages:[
-      {from:"love",text:"I watched your race. You were amazing! 😊"},
-      {from:"player",text:"Thank you! That means a lot."},
-      {from:"love",text:"When can I see you next? I miss you."}
-    ],
-    responses:{
-      "date":["I'd love that. Let's plan something soon.","I'm free after the weekend. Dinner?","I miss you too. Let's make it happen."],
-      "support":["You're incredible. I'm so proud of you.","Keep chasing your dreams. I'm here for you.","You inspire me every day."],
-      "default":["Thinking of you. 😊","Can't wait to see you.","You make me happy.","Miss you already."]
-    }
-  }
+  engineer:{name:"Race Engineer",messages:[{from:"engineer",text:"Hey champ, how are you feeling for the race?"},{from:"player",text:"Ready to go! What's the strategy?"},{from:"engineer",text:"We're planning a one-stop. Push hard early, manage tyres."}],responses:{strategy:["We're thinking one-stop, soft to hard.","Let's go aggressive — two-stop might work with the safety car.","Keep it simple: one stop, manage the tyres."],tyres:["The softs are holding up well. Push when you can.","Tyres look good. Watch the rear left through turn 3.","Manage the degradation — we need them to last."],weather:["Forecast says dry for now. Stay sharp.","Could be rain later — be ready to adapt.","It's going to be a dry race. Focus on pace."],default:["Copy that. Keep pushing.","Understood. Let's bring it home.","Good. Focus on your marks.","We're behind you. Push now!"]}},
+  manager:{name:"Team Manager",messages:[{from:"manager",text:"Good performance last race. Keep it up!"},{from:"player",text:"Thanks, I'm pushing hard."},{from:"manager",text:"Contract talks are progressing well. We'll discuss soon."}],responses:{contract:["We're preparing a new deal. Expect something soon.","The board is impressed. We want you long-term.","Let's talk numbers after the next race."],performance:["You're exceeding expectations. Keep it up.","Solid results. The team is pleased.","We need more consistency. Focus on finishing."],default:["Keep up the good work.","The team appreciates your effort.","Let's keep this momentum going.","We're watching closely. Impress us."]}},
+  principal:{name:"Team Principal",messages:[{from:"principal",text:"We expect a podium finish this weekend."},{from:"player",text:"I'll do my best for the team."},{from:"principal",text:"That's what I like to hear. Good luck."}],responses:{podium:["A podium is the minimum. Deliver it.","We need points. Bring the car home in the top three.","The board expects results. Show them."],pressure:["There's pressure, but I believe in you.","Focus on your race. Block out the noise.","Deliver when it counts."],default:["Good. Now go prove it.","The team is behind you.","Show us what you've got.","Results matter. Focus."]}},
+  teammate:{name:"Teammate",messages:[{from:"teammate",text:"Good luck out there today. May the best man win!"},{from:"player",text:"You too. Let's push the team forward."},{from:"teammate",text:"Deal. See you on track."}],responses:{rivalry:["I'm going to beat you today. Fair and square.","May the best driver win. I plan to be faster.","Let's see who's quicker. Good luck."],team:["Let's work together to get the team points.","Team first. We push together.","I've got your back. Let's bring it home."],default:["See you out there.","Let's have a good race.","Push hard.","Race you fair and square."]}},
+  friend:{name:"Friend",messages:[{from:"friend",text:"Mate, you were flying last race! Let's grab dinner soon."},{from:"player",text:"Thanks! I'm free after the next race."},{from:"friend",text:"Perfect, I'll book a table."}],responses:{dinner:["I'll book the place. You just bring your appetite!","Great, see you there. I'll order for us.","Perfect. I know a great spot."],support:["You're doing amazing. Keep going!","Proud of you, mate. Keep pushing.","You've got this. We're all behind you."],default:["Sounds good!","Let's catch up soon.","Keep crushing it!","See you soon, mate."]}},
+  love:{name:"Love Interest",messages:[{from:"love",text:"I watched your race. You were amazing! 😊"},{from:"player",text:"Thank you! That means a lot."},{from:"love",text:"When can I see you next? I miss you."}],responses:{date:["I'd love that. Let's plan something soon.","I'm free after the weekend. Dinner?","I miss you too. Let's make it happen."],support:["You're incredible. I'm so proud of you.","Keep chasing your dreams. I'm here for you.","You inspire me every day."],default:["Thinking of you. 😊","Can't wait to see you.","You make me happy.","Miss you already."]}}
 };
 
 function openPhone(){
@@ -717,210 +380,89 @@ function openPhone(){
 }
 
 function renderContacts(){
-  const content=$("#phoneContent");
-  content.innerHTML="";
+  const content=$("#phoneContent");content.innerHTML="";
   Object.keys(conversations).forEach(key=>{
-    const conv=conversations[key];
-    const displayName=state.contactNames[key]||conv.name;
-    const item=document.createElement("div");
-    item.className="contact-item";
-    item.dataset.contact=key;
-    item.innerHTML=`
-      <div class="avatar">${displayName.substring(0,2).toUpperCase()}</div>
-      <div class="name">${displayName}</div>
-      <button class="rename-btn" data-rename="${key}">✏️</button>
-    `;
-    item.onclick=(e)=>{
-      if(e.target.classList.contains("rename-btn"))return;
-      openConversation(key);
-    };
+    const conv=conversations[key];const displayName=state.contactNames[key]||conv.name;
+    const item=document.createElement("div");item.className="contact-item";item.dataset.contact=key;
+    item.innerHTML=`<div class="avatar">${displayName.substring(0,2).toUpperCase()}</div><div class="name">${displayName}</div><button class="rename-btn" data-rename="${key}">✏️</button>`;
+    item.onclick=(e)=>{if(e.target.classList.contains("rename-btn"))return;openConversation(key)};
     content.appendChild(item);
   });
-
-  // Rename buttons
   content.querySelectorAll(".rename-btn").forEach(btn=>{
     btn.onclick=(e)=>{
-      e.stopPropagation();
-      const key=btn.dataset.rename;
+      e.stopPropagation();const key=btn.dataset.rename;
       const current=state.contactNames[key]||conversations[key].name;
       const newName=prompt("Enter new contact name:",current);
-      if(newName&&newName.trim()){
-        state.contactNames[key]=newName.trim();
-        save();
-        renderContacts();
-      }
+      if(newName&&newName.trim()){state.contactNames[key]=newName.trim();save();renderContacts()}
     };
   });
 }
 
 function openConversation(contact){
-  const conv=conversations[contact];
-  const displayName=state.contactNames[contact]||conv.name;
-  $("#phoneContent").style.display="none";
-  $("#phoneConversation").style.display="flex";
-
-  const msgDiv=$("#conversationMessages");
-  msgDiv.innerHTML="";
-
-  conv.messages.forEach(msg=>{
-    const bubble=document.createElement("div");
-    bubble.className=`message-bubble ${msg.from==="player"?"sent":""}`;
-    bubble.textContent=msg.text;
-    msgDiv.appendChild(bubble);
-  });
-  msgDiv.scrollTop=msgDiv.scrollHeight;
-
-  // Store active contact
-  window._activeContact=contact;
+  const conv=conversations[contact];const displayName=state.contactNames[contact]||conv.name;
+  $("#phoneContent").style.display="none";$("#phoneConversation").style.display="flex";
+  const msgDiv=$("#conversationMessages");msgDiv.innerHTML="";
+  conv.messages.forEach(msg=>{const bubble=document.createElement("div");bubble.className=`message-bubble ${msg.from==="player"?"sent":""}`;bubble.textContent=msg.text;msgDiv.appendChild(bubble)});
+  msgDiv.scrollTop=msgDiv.scrollHeight;window._activeContact=contact;
 }
 
 function sendMessage(){
-  const input=$("#phoneMessageInput");
-  const text=input.value.trim();
-  if(!text)return;
-
-  const contact=window._activeContact;
-  if(!contact)return;
-
-  const conv=conversations[contact];
-  conv.messages.push({from:"player",text:text});
-
-  const msgDiv=$("#conversationMessages");
-  const bubble=document.createElement("div");
-  bubble.className="message-bubble sent";
-  bubble.textContent=text;
-  msgDiv.appendChild(bubble);
-  input.value="";
-  msgDiv.scrollTop=msgDiv.scrollHeight;
-
-  // Smart AI reply
+  const input=$("#phoneMessageInput");const text=input.value.trim();if(!text)return;
+  const contact=window._activeContact;if(!contact)return;
+  const conv=conversations[contact];conv.messages.push({from:"player",text:text});
+  const msgDiv=$("#conversationMessages");const bubble=document.createElement("div");bubble.className="message-bubble sent";bubble.textContent=text;msgDiv.appendChild(bubble);
+  input.value="";msgDiv.scrollTop=msgDiv.scrollHeight;
   setTimeout(()=>{
-    const lowerText=text.toLowerCase();
-    let response;
-
-    // Check response categories
-    const responses=conv.responses;
-    if(lowerText.includes("strategy")&&responses.strategy){
-      response=responses.strategy[Math.floor(Math.random()*responses.strategy.length)];
-    }else if(lowerText.includes("tyre")||lowerText.includes("tire")&&responses.tyres){
-      response=responses.tyres[Math.floor(Math.random()*responses.tyres.length)];
-    }else if((lowerText.includes("weather")||lowerText.includes("rain"))&&responses.weather){
-      response=responses.weather[Math.floor(Math.random()*responses.weather.length)];
-    }else if((lowerText.includes("contract")||lowerText.includes("deal")||lowerText.includes("renew"))&&responses.contract){
-      response=responses.contract[Math.floor(Math.random()*responses.contract.length)];
-    }else if((lowerText.includes("perform")||lowerText.includes("result"))&&responses.performance){
-      response=responses.performance[Math.floor(Math.random()*responses.performance.length)];
-    }else if((lowerText.includes("podium")||lowerText.includes("win"))&&responses.podium){
-      response=responses.podium[Math.floor(Math.random()*responses.podium.length)];
-    }else if((lowerText.includes("pressure")||lowerText.includes("nervous"))&&responses.pressure){
-      response=responses.pressure[Math.floor(Math.random()*responses.pressure.length)];
-    }else if((lowerText.includes("rival")||lowerText.includes("beat"))&&responses.rivalry){
-      response=responses.rivalry[Math.floor(Math.random()*responses.rivalry.length)];
-    }else if((lowerText.includes("team")||lowerText.includes("together"))&&responses.team){
-      response=responses.team[Math.floor(Math.random()*responses.team.length)];
-    }else if((lowerText.includes("dinner")||lowerText.includes("eat")||lowerText.includes("food"))&&responses.dinner){
-      response=responses.dinner[Math.floor(Math.random()*responses.dinner.length)];
-    }else if((lowerText.includes("date")||lowerText.includes("see you")||lowerText.includes("miss"))&&responses.date){
-      response=responses.date[Math.floor(Math.random()*responses.date.length)];
-    }else if((lowerText.includes("support")||lowerText.includes("proud")||lowerText.includes("believe"))&&responses.support){
-      response=responses.support[Math.floor(Math.random()*responses.support.length)];
-    }else{
-      // Default responses based on contact personality
-      const defaults=responses.default;
-      response=defaults[Math.floor(Math.random()*defaults.length)];
-    }
-
+    const lowerText=text.toLowerCase();let response;const responses=conv.responses;
+    if(lowerText.includes("strategy")&&responses.strategy)response=responses.strategy[Math.floor(Math.random()*responses.strategy.length)];
+    else if((lowerText.includes("tyre")||lowerText.includes("tire"))&&responses.tyres)response=responses.tyres[Math.floor(Math.random()*responses.tyres.length)];
+    else if((lowerText.includes("weather")||lowerText.includes("rain"))&&responses.weather)response=responses.weather[Math.floor(Math.random()*responses.weather.length)];
+    else if((lowerText.includes("contract")||lowerText.includes("deal")||lowerText.includes("renew"))&&responses.contract)response=responses.contract[Math.floor(Math.random()*responses.contract.length)];
+    else if((lowerText.includes("perform")||lowerText.includes("result"))&&responses.performance)response=responses.performance[Math.floor(Math.random()*responses.performance.length)];
+    else if((lowerText.includes("podium")||lowerText.includes("win"))&&responses.podium)response=responses.podium[Math.floor(Math.random()*responses.podium.length)];
+    else if((lowerText.includes("pressure")||lowerText.includes("nervous"))&&responses.pressure)response=responses.pressure[Math.floor(Math.random()*responses.pressure.length)];
+    else if((lowerText.includes("rival")||lowerText.includes("beat"))&&responses.rivalry)response=responses.rivalry[Math.floor(Math.random()*responses.rivalry.length)];
+    else if((lowerText.includes("team")||lowerText.includes("together"))&&responses.team)response=responses.team[Math.floor(Math.random()*responses.team.length)];
+    else if((lowerText.includes("dinner")||lowerText.includes("eat")||lowerText.includes("food"))&&responses.dinner)response=responses.dinner[Math.floor(Math.random()*responses.dinner.length)];
+    else if((lowerText.includes("date")||lowerText.includes("see you")||lowerText.includes("miss"))&&responses.date)response=responses.date[Math.floor(Math.random()*responses.date.length)];
+    else if((lowerText.includes("support")||lowerText.includes("proud")||lowerText.includes("believe"))&&responses.support)response=responses.support[Math.floor(Math.random()*responses.support.length)];
+    else response=responses.default[Math.floor(Math.random()*responses.default.length)];
     conv.messages.push({from:contact,text:response});
-
-    const replyBubble=document.createElement("div");
-    replyBubble.className="message-bubble";
-    replyBubble.textContent=response;
-    msgDiv.appendChild(replyBubble);
+    const replyBubble=document.createElement("div");replyBubble.className="message-bubble";replyBubble.textContent=response;msgDiv.appendChild(replyBubble);
     msgDiv.scrollTop=msgDiv.scrollHeight;
   },800+Math.random()*600);
 }
 
-// ==================== EVENT LISTENERS ====================
+// Event Listeners
 $("#toGarage").onclick=()=>{renderCars();show("garage")};
 $("#backMenu").onclick=()=>show("menu");
-$("#toTune").onclick=()=>{
-  state.name=$("#driverName").value.trim()||"Rookie Racer";
-  state.suit=$("#suitColor").value;
-  state.helmet=$("#helmetColor").value;
-  state.laps=+$("#laps").value;
-  updateTune();
-  show("tuning");
-  // Initialize preview after screen is visible
-  setTimeout(()=>{initPreview();updatePreviewCar()},100);
-};
+$("#toTune").onclick=()=>{state.name=$("#driverName").value.trim()||"Rookie Racer";state.suit=$("#suitColor").value;state.helmet=$("#helmetColor").value;state.laps=+$("#laps").value;updateTune();show("tuning");setTimeout(()=>{initPreview();updatePreviewCar()},100)};
 $("#backGarage").onclick=()=>show("garage");
-
-["engine","grip","boost"].forEach(k=>$("#"+k).oninput=()=>{
-  state[k]=+$("#"+k).value;
-  updateTune();
-});
-
-$("#buyUpgrades").onclick=()=>{
-  let cost=state.selectedCost;
-  if(cost>state.credits){toast("Not enough credits");return}
-  state.credits-=cost;
-  toast("Upgrades purchased");
-  updateTune();
-  save();
-  updatePreviewCar();
-};
-
+["engine","grip","boost"].forEach(k=>$("#"+k).oninput=()=>{state[k]=+$("#"+k).value;updateTune()});
+$("#buyUpgrades").onclick=()=>{let cost=state.selectedCost;if(cost>state.credits){toast("Not enough credits");return}state.credits-=cost;toast("Upgrades purchased");updateTune();save();updatePreviewCar()};
 $("#resultGarage").onclick=()=>{renderCars();show("garage")};
-$("#startRace").onclick=start;
-$("#nextRace").onclick=()=>{renderCars();show("garage")};
+$("#startRace").onclick=start;$("#nextRace").onclick=()=>{renderCars();show("garage")};
+$("#openPhoneBtn").onclick=openPhone;$("#resultPhone").onclick=openPhone;
 
-// Mobile controls
-$("#gasBtn").onpointerdown=()=>keys.gas=true;
-$("#gasBtn").onpointerup=$("#gasBtn").onpointercancel=()=>keys.gas=false;
-$("#boostBtn").onpointerdown=()=>keys.boost=true;
-$("#boostBtn").onpointerup=$("#boostBtn").onpointercancel=()=>keys.boost=false;
-$("#leftBtn").onpointerdown=()=>keys.ArrowLeft=true;
-$("#leftBtn").onpointerup=$("#leftBtn").onpointercancel=()=>keys.ArrowLeft=false;
-$("#rightBtn").onpointerdown=()=>keys.ArrowRight=true;
-$("#rightBtn").onpointerup=$("#rightBtn").onpointercancel=()=>keys.ArrowRight=false;
+// Mobile
+$("#gasBtn").onpointerdown=()=>keys.gas=true;$("#gasBtn").onpointerup=$("#gasBtn").onpointercancel=()=>keys.gas=false;
+$("#boostBtn").onpointerdown=()=>keys.boost=true;$("#boostBtn").onpointerup=$("#boostBtn").onpointercancel=()=>keys.boost=false;
+$("#leftBtn").onpointerdown=()=>keys.ArrowLeft=true;$("#leftBtn").onpointerup=$("#leftBtn").onpointercancel=()=>keys.ArrowLeft=false;
+$("#rightBtn").onpointerdown=()=>keys.ArrowRight=true;$("#rightBtn").onpointerup=$("#rightBtn").onpointercancel=()=>keys.ArrowRight=false;
 
 // Keyboard
-addEventListener("keydown",e=>{
-  keys[e.code]=true;
-  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();
-});
+addEventListener("keydown",e=>{keys[e.code]=true;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault()});
 addEventListener("keyup",e=>keys[e.code]=false);
-
-// Resize
-addEventListener("resize",()=>{
-  if(camera&&renderer){
-    camera.aspect=innerWidth/innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(innerWidth,innerHeight);
-  }
-});
+addEventListener("resize",()=>{if(camera&&renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}});
 
 // Phone controls
 $("#closePhone").onclick=()=>{$("#phoneOverlay").classList.remove("active")};
-$("#backToContacts").onclick=()=>{
-  $("#phoneContent").style.display="block";
-  $("#phoneConversation").style.display="none";
-  renderContacts();
-};
+$("#backToContacts").onclick=()=>{$("#phoneContent").style.display="block";$("#phoneConversation").style.display="none";renderContacts()};
 $("#sendMessageBtn").onclick=sendMessage;
 $("#phoneMessageInput").onkeydown=(e)=>{if(e.key==="Enter")sendMessage()};
+document.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="p"&&!$("#phoneOverlay").classList.contains("active")){openPhone()}});
 
-// Make phone accessible from tuning screen too
-document.addEventListener("keydown",e=>{
-  if(e.key.toLowerCase()==="p"&&!$("#phoneOverlay").classList.contains("active")){
-    openPhone();
-  }
-});
-
-// Initialize
-renderCars();
-updateTune();
-loop();
+renderCars();updateTune();loop();
 })();
 </script>
 </body>
