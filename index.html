@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>APEX GRAND PRIX – Ultimate F1 Driver Career</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: 'Segoe UI', 'Arial Black', sans-serif;
+      background: #0a0a0a;
+      color: white;
+      user-select: none;
+    }
+    #game-container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    /* UI overlays */
+    .ui-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+    .ui-panel {
+      pointer-events: auto;
+      background: rgba(10, 20, 30, 0.9);
+      backdrop-filter: blur(10px);
+      border: 2px solid #ffcc00;
+      border-radius: 20px;
+      padding: 20px 30px;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(255, 204, 0, 0.3);
+      max-width: 90vw;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    h1 {
+      font-size: 3rem;
+      margin: 0;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      color: #ffcc00;
+      text-shadow: 0 0 20px #ffaa00;
+    }
+    h2 {
+      font-size: 1.8rem;
+      color: #00aaff;
+      margin: 10px 0;
+    }
+    .btn {
+      background: linear-gradient(145deg, #ffcc00, #ff8800);
+      border: none;
+      padding: 12px 28px;
+      margin: 8px;
+      border-radius: 40px;
+      font-weight: bold;
+      font-size: 1.2rem;
+      color: #1a1a1a;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 10px rgba(255, 200, 0, 0.4);
+    }
+    .btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 20px rgba(255, 200, 0, 0.8);
+    }
+    .btn-secondary {
+      background: #222;
+      color: #ffcc00;
+      border: 1px solid #ffcc00;
+      box-shadow: none;
+    }
+    .btn-secondary:hover {
+      background: #333;
+    }
+    .hud {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+      color: white;
+      text-shadow: 2px 2px 4px black;
+      font-weight: bold;
+    }
+    .hud-box {
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      padding: 8px 18px;
+      border-radius: 12px;
+      border-left: 5px solid #ffcc00;
+      font-size: 1.2rem;
+    }
+    #mobile-controls {
+      position: absolute;
+      bottom: 20px;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 20px;
+      box-sizing: border-box;
+      pointer-events: none;
+      z-index: 20;
+    }
+    .control-group {
+      display: flex;
+      gap: 10px;
+      pointer-events: auto;
+    }
+    .ctrl-btn {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: rgba(30, 40, 60, 0.8);
+      border: 2px solid #ffcc00;
+      color: #ffcc00;
+      font-size: 1.8rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      backdrop-filter: blur(4px);
+      transition: 0.1s;
+    }
+    .ctrl-btn:active {
+      background: #ffcc00;
+      color: #000;
+      transform: scale(0.95);
+    }
+    #phone-overlay {
+      position: absolute;
+      bottom: 100px;
+      right: 30px;
+      width: 300px;
+      background: #111;
+      border-radius: 30px;
+      border: 3px solid #444;
+      padding: 15px;
+      pointer-events: auto;
+      display: none;
+      flex-direction: column;
+      z-index: 30;
+    }
+    #phone-overlay .screen {
+      background: #0a1a2a;
+      border-radius: 20px;
+      padding: 15px;
+      min-height: 200px;
+      color: #fff;
+    }
+    #phone-toggle {
+      position: absolute;
+      bottom: 100px;
+      right: 30px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #ffcc00;
+      color: #000;
+      font-size: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 20px #ffcc00;
+      z-index: 29;
+      pointer-events: auto;
+    }
+    .hidden {
+      display: none !important;
+    }
+    .small-text {
+      font-size: 0.9rem;
+      color: #aaa;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+    .team-card {
+      background: #1a1a2a;
+      border-radius: 12px;
+      padding: 15px;
+      border: 2px solid #ffcc00;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .team-card:hover {
+      background: #2a2a4a;
+    }
+    .flag {
+      display: inline-block;
+      width: 20px;
+      height: 14px;
+      background: #f00;
+      margin-right: 5px;
+    }
+    #podium-screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .podium-list {
+      display: flex;
+      gap: 40px;
+      margin-top: 30px;
+    }
+    .podium-driver {
+      text-align: center;
+    }
+    .podium-driver .name {
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+    .podium-driver .pos {
+      font-size: 2rem;
+      color: gold;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <!-- HUD -->
+  <div class="hud" id="hud" style="display: none;">
+    <div class="hud-box" id="hud-position">P1</div>
+    <div class="hud-box" id="hud-lap">LAP 1/20</div>
+    <div class="hud-box" id="hud-speed">0 km/h</div>
+    <div class="hud-box" id="hud-ers">ERS 100%</div>
+  </div>
+
+  <!-- Mobile controls -->
+  <div id="mobile-controls" style="display: none;">
+    <div class="control-group">
+      <div class="ctrl-btn" id="ctrl-left">◀</div>
+      <div class="ctrl-btn" id="ctrl-right">▶</div>
+    </div>
+    <div class="control-group">
+      <div class="ctrl-btn" id="ctrl-brake">⬇</div>
+      <div class="ctrl-btn" id="ctrl-accel">⬆</div>
+    </div>
+  </div>
+
+  <!-- Phone toggle -->
+  <div id="phone-toggle" style="display: none;">📱</div>
+  <div id="phone-overlay">
+    <div class="screen" id="phone-screen">
+      <h3 style="color:#ffcc00;">Messages</h3>
+      <div id="phone-messages"></div>
+      <div style="margin-top:10px;">
+        <button class="btn btn-secondary" style="font-size:0.8rem; padding:6px 12px;" onclick="closePhone()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Podium screen -->
+  <div id="podium-screen" class="hidden">
+    <h1>🏆 PODIUM 🏆</h1>
+    <div class="podium-list" id="podium-list"></div>
+    <button class="btn" onclick="finishRace()">Continue</button>
+  </div>
+
+  <!-- Main menu -->
+  <div class="ui-overlay" id="menu-overlay">
+    <div class="ui-panel">
+      <h1>APEX GRAND PRIX</h1>
+      <p style="color:#ccc; letter-spacing:2px;">ULTIMATE F1 DRIVER CAREER</p>
+      <div style="margin-top:20px;">
+        <button class="btn" id="btn-start-career">START CAREER</button>
+      </div>
+      <div style="margin-top:10px;">
+        <button class="btn btn-secondary" id="btn-load-career">LOAD CAREER</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Driver creation overlay -->
+  <div class="ui-overlay hidden" id="create-overlay">
+    <div class="ui-panel">
+      <h2>CREATE YOUR DRIVER</h2>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <input type="text" id="driver-name" placeholder="Driver Name" style="padding:10px; border-radius:8px; border:1px solid #ffcc00; background:#111; color:white; text-align:center; font-size:1.2rem;">
+        <input type="text" id="driver-nationality" placeholder="Nationality" style="padding:10px; border-radius:8px; border:1px solid #ffcc00; background:#111; color:white; text-align:center; font-size:1.2rem;">
+        <input type="number" id="driver-number" placeholder="Racing Number" min="1" max="99" value="44" style="padding:10px; border-radius:8px; border:1px solid #ffcc00; background:#111; color:white; text-align:center; font-size:1.2rem;">
+        <label style="color:#ccc;">Helmet Color:</label>
+        <input type="color" id="helmet-color" value="#ffcc00" style="height:40px;">
+        <button class="btn" id="btn-create-driver">NEXT: CHOOSE TEAM</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Team selection overlay -->
+  <div class="ui-overlay hidden" id="team-overlay">
+    <div class="ui-panel">
+      <h2>CHOOSE YOUR TEAM</h2>
+      <div class="grid-2" id="team-list"></div>
+      <button class="btn btn-secondary" style="margin-top:15px;" onclick="backToCreate()">BACK</button>
+    </div>
+  </div>
+
+  <!-- Career dashboard overlay -->
+  <div class="ui-overlay hidden" id="career-overlay">
+    <div class="ui-panel" style="max-width:800px;">
+      <h1>CAREER DASHBOARD</h1>
+      <div id="career-info" style="margin:20px 0; font-size:1.2rem;"></div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
+        <button class="btn" id="btn-race-weekend">RACE WEEKEND</button>
+        <button class="btn btn-secondary" id="btn-garage">GARAGE</button>
+        <button class="btn btn-secondary" id="btn-standings">STANDINGS</button>
+        <button class="btn btn-secondary" id="btn-challenges">CHALLENGES</button>
+        <button class="btn btn-secondary" id="btn-save">SAVE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Garage overlay -->
+  <div class="ui-overlay hidden" id="garage-overlay">
+    <div class="ui-panel">
+      <h2>GARAGE</h2>
+      <p>Car Development & Upgrades</p>
+      <div id="upgrade-list" style="display:flex; flex-direction:column; gap:10px; margin:20px 0;"></div>
+      <button class="btn btn-secondary" onclick="closeGarage()">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- Standings overlay -->
+  <div class="ui-overlay hidden" id="standings-overlay">
+    <div class="ui-panel" style="max-width:700px;">
+      <h2>CHAMPIONSHIP STANDINGS</h2>
+      <div id="standings-content" style="margin:20px 0;"></div>
+      <button class="btn btn-secondary" onclick="closeStandings()">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- Race weekend overlay -->
+  <div class="ui-overlay hidden" id="race-weekend-overlay">
+    <div class="ui-panel">
+      <h2>RACE WEEKEND</h2>
+      <p id="race-track-name">Circuit: Monaco</p>
+      <div style="display:flex; flex-direction:column; gap:10px; margin:20px 0;">
+        <button class="btn" id="btn-practice">PRACTICE</button>
+        <button class="btn" id="btn-qualifying">QUALIFYING</button>
+        <button class="btn" id="btn-race">GRAND PRIX</button>
+      </div>
+      <button class="btn btn-secondary" onclick="closeRaceWeekend()">BACK</button>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.128.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'https://unpkg.com/three@0.128.0/examples/jsm/controls/OrbitControls.js';
+
+    // --- GAME STATE ---
+    const state = {
+      driver: {
+        name: 'Max Speed',
+        nationality: 'British',
+        number: 44,
+        helmetColor: '#ffcc00',
+        team: null,
+      },
+      career: {
+        season: 1,
+        credits: 5000,
+        reputation: 50,
+        points: 0,
+        teamPoints: 0,
+        racesCompleted: 0,
+        championships: 0,
+        upgrades: {
+          engine: 0,
+          aero: 0,
+          suspension: 0,
+          brakes: 0,
+          tyres: 0,
+        },
+        relationships: {
+          engineer: 70,
+          manager: 60,
+          owner: 50,
+          teammate: 40,
+          friends: 80,
+          loveInterest: 0,
+        },
+        currentCircuit: 'monaco',
+        raceLaps: 20,
+        practiceDone: false,
+        qualifyingDone: false,
+        raceDone: false,
+      },
+      gameMode: 'menu', // menu, career, race
+    };
+
+    // Teams data
+    const teams = [
+      { name: 'Scuderia Apex', color: '#e10600', principal: 'Marco Rossi', engineer: 'Luca Bianchi', teammate: 'Charles Leclerc', performance: 0.95, logo: '🔴' },
+      { name: 'Silver Arrows', color: '#00d2be', principal: 'Toto Wolff', engineer: 'James Allison', teammate: 'Lewis Hamilton', performance: 0.98, logo: '⚪' },
+      { name: 'Red Bull Racing', color: '#1e41ff', principal: 'Christian Horner', engineer: 'Adrian Newey', teammate: 'Max Verstappen', performance: 0.97, logo: '🔵' },
+      { name: 'McLaren', color: '#ff8000', principal: 'Zak Brown', engineer: 'Andrea Stella', teammate: 'Lando Norris', performance: 0.92, logo: '🟠' },
+      { name: 'Aston Martin', color: '#006f62', principal: 'Lawrence Stroll', engineer: 'Dan Fallows', teammate: 'Fernando Alonso', performance: 0.88, logo: '🟢' },
+      { name: 'Alpine', color: '#0090ff', principal: 'Bruno Famin', engineer: 'Pat Fry', teammate: 'Pierre Gasly', performance: 0.85, logo: '🔵' },
+      { name: 'Williams', color: '#005aff', principal: 'James Vowles', engineer: 'Dave Robson', teammate: 'Alex Albon', performance: 0.82, logo: '🔵' },
+      { name: 'AlphaTauri', color: '#2b4562', principal: 'Franz Tost', engineer: 'Jody Egginton', teammate: 'Yuki Tsunoda', performance: 0.80, logo: '⚫' },
+      { name: 'Alfa Romeo', color: '#900000', principal: 'Alessandro Alunni Bravi', engineer: 'Jan Monchaux', teammate: 'Valtteri Bottas', performance: 0.78, logo: '🔴' },
+      { name: 'Haas', color: '#b6babd', principal: 'Guenther Steiner', engineer: 'Simone Resta', teammate: 'Kevin Magnussen', performance: 0.76, logo: '⚪' },
+    ];
+
+    // Circuits data (simplified for 3D)
+    const circuits = {
+      monaco: { name: 'Monaco', length: 3.337, laps: 20, color: 0x2a4a6a, bg: 0x1a2a3a },
+      singapore: { name: 'Singapore', length: 5.063, laps: 18, color: 0x1a3a2a, bg: 0x0a1a0a },
+      london: { name: 'London', length: 5.891, laps: 16, color: 0x3a3a4a, bg: 0x1a1a2a },
+      tokyo: { name: 'Tokyo', length: 4.563, laps: 18, color: 0x4a2a2a, bg: 0x2a0a0a },
+      dubai: { name: 'Dubai', length: 5.281, laps: 17, color: 0x4a3a1a, bg: 0x2a1a0a },
+      rio: { name: 'Rio', length: 4.309, laps: 20, color: 0x2a4a2a, bg: 0x0a2a0a },
+      lasvegas: { name: 'Las Vegas', length: 6.201, laps: 15, color: 0x3a1a4a, bg: 0x1a0a2a },
+    };
+
+    // --- THREE.JS SETUP ---
+    let scene, camera, renderer, clock;
+    let carMesh, trackMesh, buildings = [], grandstands = [];
+    let controls;
+    let raceActive = false;
+    let speed = 0;
+    let maxSpeed = 320;
+    let acceleration = 0;
+    let steering = 0;
+    let position = 0; // track progress
+    let lap = 1;
+    let totalLaps = 20;
+    let raceTime = 0;
+    let aiCars = [];
+    let playerCar;
+    let keys = { left: false, right: false, accel: false, brake: false };
+
+    // Sound (simple Web Audio)
+    let audioCtx;
+    let engineOsc;
+
+    function initAudio() {
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        engineOsc = audioCtx.createOscillator();
+        let gain = audioCtx.createGain();
+        engineOsc.type = 'sawtooth';
+        engineOsc.frequency.value = 100;
+        gain.gain.value = 0.05;
+        engineOsc.connect(gain);
+        gain.connect(audioCtx.destination);
+        engineOsc.start();
+      } catch(e) { console.warn('Audio not supported'); }
+    }
+
+    function updateEngineSound(speedFactor) {
+      if (engineOsc && audioCtx) {
+        engineOsc.frequency.value = 80 + speedFactor * 400;
+      }
+    }
+
+    // --- INIT 3D SCENE ---
+    function initScene() {
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0a1a2a);
+      scene.fog = new THREE.Fog(0x0a1a2a, 50, 300);
+
+      camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.set(0, 8, 20);
+      camera.lookAt(0, 0, 0);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      document.getElementById('game-container').appendChild(renderer.domElement);
+
+      // Lights
+      const ambient = new THREE.AmbientLight(0x404060);
+      scene.add(ambient);
+      const dirLight = new THREE.DirectionalLight(0xffeedd, 1.2);
+      dirLight.position.set(20, 40, 20);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 1024;
+      dirLight.shadow.mapSize.height = 1024;
+      scene.add(dirLight);
+
+      // Ground
+      const groundGeo = new THREE.PlaneGeometry(500, 500);
+      const groundMat = new THREE.MeshStandardMaterial({ color: 0x1a2a1a, roughness: 0.9 });
+      const ground = new THREE.Mesh(groundGeo, groundMat);
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = -0.1;
+      ground.receiveShadow = true;
+      scene.add(ground);
+
+      // Track (simple ring)
+      const trackRadius = 40;
+      const trackWidth = 8;
+      const trackGeo = new THREE.TorusGeometry(trackRadius, trackWidth, 16, 64);
+      const trackMat = new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 0.7, metalness: 0.1 });
+      trackMesh = new THREE.Mesh(trackGeo, trackMat);
+      trackMesh.rotation.x = Math.PI / 2;
+      trackMesh.position.y = 0.1;
+      trackMesh.receiveShadow = true;
+      scene.add(trackMesh);
+
+      // Add some buildings
+      for (let i = 0; i < 30; i++) {
+        const angle = (i / 30) * Math.PI * 2;
+        const r = trackRadius + 15 + Math.random() * 20;
+        const x = Math.cos(angle) * r;
+        const z = Math.sin(angle) * r;
+        const height = 5 + Math.random() * 15;
+        const geo = new THREE.BoxGeometry(3 + Math.random()*4, height, 3 + Math.random()*4);
+        const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(0.6 + Math.random()*0.2, 0.5, 0.3) });
+        const building = new THREE.Mesh(geo, mat);
+        building.position.set(x, height/2, z);
+        building.castShadow = true;
+        building.receiveShadow = true;
+        scene.add(building);
+        buildings.push(building);
+      }
+
+      // Grandstands
+      for (let i = 0; i < 8; i++) {
+        const angle = (i / 8) * Math.PI * 2;
+        const r = trackRadius + 10;
+        const x = Math.cos(angle) * r;
+        const z = Math.sin(angle) * r;
+        const geo = new THREE.BoxGeometry(8, 3, 4);
+        const mat = new THREE.MeshStandardMaterial({ color: 0x888888 });
+        const stand = new THREE.Mesh(geo, mat);
+        stand.position.set(x, 1.5, z);
+        stand.lookAt(0, 1.5, 0);
+        stand.castShadow = true;
+        stand.receiveShadow = true;
+        scene.add(stand);
+        grandstands.push(stand);
+      }
+
+      // Create player car
+      playerCar = createCar(0xffcc00, 0x222222);
+      scene.add(playerCar);
+
+      // Create AI cars
+      for (let i = 0; i < 5; i++) {
+        const color = new THREE.Color().setHSL(Math.random(), 0.8, 0.5);
+        const aiCar = createCar(color.getHex(), 0x333333);
+        aiCars.push({ mesh: aiCar, angle: Math.random() * Math.PI * 2, speed: 0.2 + Math.random() * 0.3 });
+        scene.add(aiCar);
+      }
+
+      // Position player on track
+      playerCar.position.set(trackRadius, 0.5, 0);
+
+      // Resize handler
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      clock = new THREE.Clock();
+    }
+
+    function createCar(bodyColor, wheelColor) {
+      const group = new THREE.Group();
+      
+      // Body
+      const bodyGeo = new THREE.BoxGeometry(2.2, 0.8, 4.5);
+      const bodyMat = new THREE.MeshStandardMaterial({ color: bodyColor, metalness: 0.6, roughness: 0.3 });
+      const body = new THREE.Mesh(bodyGeo, bodyMat);
+      body.position.y = 0.6;
+      body.castShadow = true;
+      body.receiveShadow = true;
+      group.add(body);
+
+      // Cockpit
+      const cockpitGeo = new THREE.BoxGeometry(1.0, 0.6, 1.5);
+      const cockpitMat = new THREE.MeshStandardMaterial({ color: 0x111111 });
+      const cockpit = new THREE.Mesh(cockpitGeo, cockpitMat);
+      cockpit.position.set(0, 1.0, -0.2);
+      cockpit.castShadow = true;
+      group.add(cockpit);
+
+      // Wheels
+      const wheelGeo = new THREE.CylinderGeometry(0.4, 0.4, 0.3, 16);
+      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.9 });
+      const positions = [
+        [-1.0, 0.4, 1.5], [1.0, 0.4, 1.5],
+        [-1.0, 0.4, -1.5], [1.0, 0.4, -1.5]
+      ];
+      positions.forEach(pos => {
+        const wheel = new THREE.Mesh(wheelGeo, wheelMat);
+        wheel.rotation.z = Math.PI / 2;
+        wheel.position.set(pos[0], pos[1], pos[2]);
+        wheel.castShadow = true;
+        group.add(wheel);
+      });
+
+      // Rear wing
+      const wingGeo = new THREE.BoxGeometry(2.0, 0.1, 0.6);
+      const wingMat = new THREE.MeshStandardMaterial({ color: bodyColor });
+      const wing = new THREE.Mesh(wingGeo, wingMat);
+      wing.position.set(0, 1.3, -2.2);
+      wing.castShadow = true;
+      group.add(wing);
+
+      // Front wing
+      const fwing = new THREE.Mesh(wingGeo, wingMat);
+      fwing.position.set(0, 0.3, 2.2);
+      fwing.castShadow = true;
+      group.add(fwing);
+
+      return group;
+    }
+
+    // --- RACE LOGIC ---
+    function startRace() {
+      raceActive = true;
+      state.gameMode = 'race';
+      position = 0;
+      lap = 1;
+      totalLaps = circuits[state.career.currentCircuit]?.laps || 20;
+      raceTime = 0;
+      speed = 0;
+
+      // Hide UI overlays
+      document.getElementById('menu-overlay').classList.add('hidden');
+      document.getElementById('career-overlay').classList.add('hidden');
+      document.getElementById('race-weekend-overlay').classList.add('hidden');
+      document.getElementById('hud').style.display = 'flex';
+      document.getElementById('mobile-controls').style.display = 'flex';
+      document.getElementById('phone-toggle').style.display = 'block';
+
+      // Reset AI
+      aiCars.forEach((ai, i) => {
+        ai.angle = Math.random() * Math.PI * 2;
+        ai.speed = 0.2 + Math.random() * 0.3;
+      });
+
+      // Set track color
+      const trackColor = circuits[state.career.currentCircuit]?.color || 0x333333;
+      trackMesh.material.color.setHex(trackColor);
+      scene.background.setHex(circuits[state.career.currentCircuit]?.bg || 0x0a1a2a);
+    }
+
+    function updateRace(delta) {
+      if (!raceActive) return;
+
+      // Player controls
+      if (keys.accel) {
+        speed = Math.min(maxSpeed, speed + 60 * delta);
+      } else if (keys.brake) {
+        speed = Math.max(0, speed - 100 * delta);
+      } else {
+        speed = Math.max(0, speed - 20 * delta);
+      }
+
+      if (keys.left) steering = Math.min(1, steering + 2 * delta);
+      else if (keys.right) steering = Math.max(-1, steering - 2 * delta);
+      else steering *= 0.95;
+
+      // Move car along track
+      const trackRadius = 40;
+      const angularSpeed = (speed / 300) * 0.3;
+      playerCar.position.x = Math.cos(position) * trackRadius;
+      playerCar.position.z = Math.sin(position) * trackRadius;
+      playerCar.rotation.y = -position + Math.PI/2 + steering * 0.3;
+
+      // Update position
+      position += angularSpeed * delta * 2;
+      if (position > Math.PI * 2) {
+        position = 0;
+        lap++;
+        if (lap > totalLaps) {
+          finishRace();
+          return;
+        }
+      }
+
+      // Update AI cars
+      aiCars.forEach((ai) => {
+        ai.angle += ai.speed * delta * 0.5;
+        const r = trackRadius + Math.sin(ai.angle * 3) * 2;
+        ai.mesh.position.x = Math.cos(ai.angle) * r;
+        ai.mesh.position.z = Math.sin(ai.angle) * r;
+        ai.mesh.rotation.y = -ai.angle + Math.PI/2;
+        ai.mesh.position.y = 0.5;
+      });
+
+      // Camera follow
+      const camOffset = new THREE.Vector3(0, 5, 12);
+      camOffset.applyQuaternion(playerCar.quaternion);
+      camera.position.lerp(playerCar.position.clone().add(camOffset), 0.1);
+      camera.lookAt(playerCar.position);
+
+      // Update HUD
+      document.getElementById('hud-speed').textContent = Math.round(speed) + ' km/h';
+      document.getElementById('hud-lap').textContent = `LAP ${Math.min(lap, totalLaps)}/${totalLaps}`;
+      document.getElementById('hud-position').textContent = `P${Math.floor(Math.random() * 10) + 1}`;
+      document.getElementById('hud-ers').textContent = `ERS ${Math.round(50 + Math.sin(raceTime) * 30)}%`;
+
+      // Engine sound
+      updateEngineSound(speed / maxSpeed);
+
+      raceTime += delta;
+    }
+
+    function finishRace() {
+      raceActive = false;
+      state.gameMode = 'career';
+      state.career.racesCompleted++;
+      state.career.raceDone = true;
+
+      // Calculate results
+      const playerPos = Math.floor(Math.random() * 3) + 1;
+      let points = 0;
+      if (playerPos === 1) points = 25;
+      else if (playerPos === 2) points = 18;
+      else if (playerPos === 3) points = 15;
+      else if (playerPos <= 10) points = 10 - playerPos + 1;
+
+      state.career.points += points;
+      state.career.credits += 1000;
+
+      // Show podium
+      document.getElementById('hud').style.display = 'none';
+      document.getElementById('mobile-controls').style.display = 'none';
+      document.getElementById('phone-toggle').style.display = 'none';
+      
+      const podiumScreen = document.getElementById('podium-screen');
+      podiumScreen.classList.remove('hidden');
+      const podiumList = document.getElementById('podium-list');
+      podiumList.innerHTML = `
+        <div class="podium-driver">
+          <div class="pos">🥇</div>
+          <div class="name">${state.driver.name}</div>
+          <div class="small-text">${state.driver.team?.name || 'Team'}</div>
+          <div class="small-text">+${points} pts</div>
+        </div>
+        <div class="podium-driver">
+          <div class="pos">🥈</div>
+          <div class="name">AI Driver 2</div>
+          <div class="small-text">+18 pts</div>
+        </div>
+        <div class="podium-driver">
+          <div class="pos">🥉</div>
+          <div class="name">AI Driver 3</div>
+          <div class="small-text">+15 pts</div>
+        </div>
+      `;
+    }
+
+    // --- UI FUNCTIONS ---
+    function showMenu() {
+      document.getElementById('menu-overlay').classList.remove('hidden');
+      document.getElementById('create-overlay').classList.add('hidden');
+      document.getElementById('team-overlay').classList.add('hidden');
+      document.getElementById('career-overlay').classList.add('hidden');
+    }
+
+    function showCreate() {
+      document.getElementById('menu-overlay').classList.add('hidden');
+      document.getElementById('create-overlay').classList.remove('hidden');
+    }
+
+    function showTeamSelection() {
+      document.getElementById('create-overlay').classList.add('hidden');
+      document.getElementById('team-overlay').classList.remove('hidden');
+      const teamList = document.getElementById('team-list');
+      teamList.innerHTML = '';
+      teams.forEach((team, index) => {
+        const card = document.createElement('div');
+        card.className = 'team-card';
+        card.innerHTML = `
+          <div style="font-size:2rem;">${team.logo}</div>
+          <h3 style="color:${team.color};">${team.name}</h3>
+          <p class="small-text">Principal: ${team.principal}</p>
+          <p class="small-text">Engineer: ${team.engineer}</p>
+          <p class="small-text">Teammate: ${team.teammate}</p>
+          <p class="small-text">Performance: ${(team.performance * 100).toFixed(0)}%</p>
+        `;
+        card.onclick = () => selectTeam(team);
+        teamList.appendChild(card);
+      });
+    }
+
+    function selectTeam(team) {
+      state.driver.team = team;
+      state.career.credits = 5000;
+      state.career.reputation = 50;
+      document.getElementById('team-overlay').classList.add('hidden');
+      document.getElementById('career-overlay').classList.remove('hidden');
+      updateCareerDashboard();
+      saveCareer();
+    }
+
+    function backToCreate() {
+      document.getElementById('team-overlay').classList.add('hidden');
+      document.getElementById('create-overlay').classList.remove('hidden');
+    }
+
+    function updateCareerDashboard() {
+      const info = document.getElementById('career-info');
+      info.innerHTML = `
+        <p><strong>Driver:</strong> ${state.driver.name} (#${state.driver.number})</p>
+        <p><strong>Team:</strong> ${state.driver.team?.name || 'None'}</p>
+        <p><strong>Season:</strong> ${state.career.season}</p>
+        <p><strong>Points:</strong> ${state.career.points}</p>
+        <p><strong>Credits:</strong> $${state.career.credits}</p>
+        <p><strong>Reputation:</strong> ${state.career.reputation}%</p>
+        <p><strong>Races Completed:</strong> ${state.career.racesCompleted}</p>
+      `;
+    }
+
+    function openGarage() {
+      document.getElementById('career-overlay').classList.add('hidden');
+      document.getElementById('garage-overlay').classList.remove('hidden');
+      updateUpgradeList();
+    }
+
+    function closeGarage() {
+      document.getElementById('garage-overlay').classList.add('hidden');
+      document.getElementById('career-overlay').classList.remove('hidden');
+    }
+
+    function updateUpgradeList() {
+      const list = document.getElementById('upgrade-list');
+      const upgrades = state.career.upgrades;
+      const names = {
+        engine: 'Engine',
+        aero: 'Aerodynamics',
+        suspension: 'Suspension',
+        brakes: 'Brakes',
+        tyres: 'Tyres'
+      };
+      list.innerHTML = '';
+      Object.keys(upgrades).forEach(key => {
+        const level = upgrades[key];
+        const cost = 500 * (level + 1);
+        const div = document.createElement('div');
+        div.style.display = 'flex';
+        div.style.justifyContent = 'space-between';
+        div.style.alignItems = 'center';
+        div.style.padding = '10px';
+        div.style.background = '#1a1a2a';
+        div.style.borderRadius = '8px';
+        div.innerHTML = `
+          <span>${names[key]} Lv.${level}</span>
+          <button class="btn btn-secondary" style="font-size:0.9rem; padding:6px 15px;" ${state.career.credits < cost ? 'disabled' : ''} onclick="upgradePart('${key}')">Upgrade ($${cost})</button>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    window.upgradePart = function(part) {
+      const level = state.career.upgrades[part];
+      const cost = 500 * (level + 1);
+      if (state.career.credits >= cost) {
+        state.career.credits -= cost;
+        state.career.upgrades[part]++;
+        updateUpgradeList();
+        updateCareerDashboard();
+        saveCareer();
+      }
+    };
+
+    function openStandings() {
+      document.getElementById('career-overlay').classList.add('hidden');
+      document.getElementById('standings-overlay').classList.remove('hidden');
+      const content = document.getElementById('standings-content');
+      content.innerHTML = `
+        <h3>Drivers' Championship</h3>
+        <div style="text-align:left; margin:10px 0;">
+          <p>1. ${state.driver.name} - ${state.career.points} pts</p>
+          <p>2. AI Driver 2 - ${Math.max(0, state.career.points - 15)} pts</p>
+          <p>3. AI Driver 3 - ${Math.max(0, state.career.points - 30)} pts</p>
+        </div>
+        <h3>Constructors' Championship</h3>
+        <div style="text-align:left; margin:10px 0;">
+          <p>1. ${state.driver.team?.name || 'Team'} - ${state.career.points} pts</p>
+          <p>2. Other Team - ${Math.max(0, state.career.points - 20)} pts</p>
+        </div>
+      `;
+    }
+
+    function closeStandings() {
+      document.getElementById('standings-overlay').classList.add('hidden');
+      document.getElementById('career-overlay').classList.remove('hidden');
+    }
+
+    function openRaceWeekend() {
+      document.getElementById('career-overlay').classList.add('hidden');
+      document.getElementById('race-weekend-overlay').classList.remove('hidden');
+      document.getElementById('race-track-name').textContent = `Circuit: ${circuits[state.career.currentCircuit].name}`;
+    }
+
+    function closeRaceWeekend() {
+      document.getElementById('race-weekend-overlay').classList.add('hidden');
+      document.getElementById('career-overlay').classList.remove('hidden');
+    }
+
+    function saveCareer() {
+      localStorage.setItem('apexGrandPrixCareer', JSON.stringify(state));
+      alert('Career saved!');
+    }
+
+    function loadCareer() {
+      const saved = localStorage.getItem('apexGrandPrixCareer');
+      if (saved) {
+        const data = JSON.parse(saved);
+        Object.assign(state, data);
+        if (state.driver.team) {
+          document.getElementById('menu-overlay').classList.add('hidden');
+          document.getElementById('career-overlay').classList.remove('hidden');
+          updateCareerDashboard();
+        }
+      } else {
+        alert('No saved career found.');
+      }
+    }
+
+    function closePhone() {
+      document.getElementById('phone-overlay').style.display = 'none';
+    }
+
+    window.closePhone = closePhone;
+
+    function finishRace() {
+      document.getElementById('podium-screen').classList.add('hidden');
+      document.getElementById('career-overlay').classList.remove('hidden');
+      updateCareerDashboard();
+      saveCareer();
+    }
+
+    window.finishRace = finishRace;
+
+    // --- EVENT LISTENERS ---
+    document.getElementById('btn-start-career').onclick = showCreate;
+    document.getElementById('btn-load-career').onclick = loadCareer;
+    document.getElementById('btn-create-driver').onclick = () => {
+      state.driver.name = document.getElementById('driver-name').value || 'Max Speed';
+      state.driver.nationality = document.getElementById('driver-nationality').value || 'British';
+      state.driver.number = parseInt(document.getElementById('driver-number').value) || 44;
+      state.driver.helmetColor = document.getElementById('helmet-color').value;
+      showTeamSelection();
+    };
+
+    document.getElementById('btn-race-weekend').onclick = openRaceWeekend;
+    document.getElementById('btn-garage').onclick = openGarage;
+    document.getElementById('btn-standings').onclick = openStandings;
+    document.getElementById('btn-challenges').onclick = () => alert('Challenges: Beat teammate, Win race, Fastest lap!');
+    document.getElementById('btn-save').onclick = saveCareer;
+
+    document.getElementById('btn-practice').onclick = () => {
+      closeRaceWeekend();
+      startRace();
+    };
+    document.getElementById('btn-qualifying').onclick = () => {
+      closeRaceWeekend();
+      startRace();
+    };
+    document.getElementById('btn-race').onclick = () => {
+      closeRaceWeekend();
+      startRace();
+    };
+
+    // Phone toggle
+    document.getElementById('phone-toggle').onclick = () => {
+      const overlay = document.getElementById('phone-overlay');
+      if (overlay.style.display === 'flex') {
+        overlay.style.display = 'none';
+      } else {
+        overlay.style.display = 'flex';
+        // Populate messages
+        const msgDiv = document.getElementById('phone-messages');
+        msgDiv.innerHTML = `
+          <p><strong>Race Engineer:</strong> Good luck out there!</p>
+          <p><strong>Team Manager:</strong> Remember to save tyres.</p>
+          <p><strong>Teammate:</strong> See you on track!</p>
+        `;
+      }
+    };
+
+    // Keyboard controls
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd') keys.right = true;
+      if (e.key === 'ArrowUp' || e.key === 'w') keys.accel = true;
+      if (e.key === 'ArrowDown' || e.key === 's') keys.brake = true;
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd') keys.right = false;
+      if (e.key === 'ArrowUp' || e.key === 'w') keys.accel = false;
+      if (e.key === 'ArrowDown' || e.key === 's') keys.brake = false;
+    });
+
+    // Mobile touch controls
+    document.getElementById('ctrl-left').addEventListener('touchstart', (e) => { e.preventDefault(); keys.left = true; });
+    document.getElementById('ctrl-left').addEventListener('touchend', (e) => { e.preventDefault(); keys.left = false; });
+    document.getElementById('ctrl-right').addEventListener('touchstart', (e) => { e.preventDefault(); keys.right = true; });
+    document.getElementById('ctrl-right').addEventListener('touchend', (e) => { e.preventDefault(); keys.right = false; });
+    document.getElementById('ctrl-accel').addEventListener('touchstart', (e) => { e.preventDefault(); keys.accel = true; });
+    document.getElementById('ctrl-accel').addEventListener('touchend', (e) => { e.preventDefault(); keys.accel = false; });
+    document.getElementById('ctrl-brake').addEventListener('touchstart', (e) => { e.preventDefault(); keys.brake = true; });
+    document.getElementById('ctrl-brake').addEventListener('touchend', (e) => { e.preventDefault(); keys.brake = false; });
+
+    // --- ANIMATION LOOP ---
+    function animate() {
+      requestAnimationFrame(animate);
+      const delta = clock.getDelta();
+      if (state.gameMode === 'race') {
+        updateRace(delta);
+      }
+      renderer.render(scene, camera);
+    }
+
+    // --- START ---
+    initAudio();
+    initScene();
+    animate();
+    showMenu();
+
+    // Expose for debugging
+    window.state = state;
+  </script>
+</body>
+</html>
