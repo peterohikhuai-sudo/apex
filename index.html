@@ -182,19 +182,9 @@
             padding: 4px 0;
         }
 
-        .log-lap {
-            color: #f7c948;
-            font-weight: 600;
-        }
-
-        .log-crash {
-            color: #ff5e5e;
-            font-weight: 700;
-        }
-
-        .log-weather {
-            color: #5fcbff;
-        }
+        .log-lap { color: #f7c948; font-weight: 600; }
+        .log-crash { color: #ff5e5e; font-weight: 700; }
+        .log-weather { color: #5fcbff; }
 
         .strategy-buttons {
             display: flex;
@@ -297,23 +287,9 @@
             pointer-events: none;
         }
 
-        .action-name {
-            font-weight: 700;
-            font-size: 15px;
-            color: #d0e0ff;
-        }
-
-        .action-desc {
-            font-size: 12px;
-            color: #8f9bb3;
-        }
-
-        .action-cost {
-            font-family: monospace;
-            font-size: 13px;
-            color: #f7c948;
-            margin-top: 4px;
-        }
+        .action-name { font-weight: 700; font-size: 15px; color: #d0e0ff; }
+        .action-desc { font-size: 12px; color: #8f9bb3; }
+        .action-cost { font-family: monospace; font-size: 13px; color: #f7c948; margin-top: 4px; }
 
         /* PADDOCK */
         .paddock-info {
@@ -330,16 +306,8 @@
             border-bottom: 1px solid #242b36;
         }
 
-        .paddock-label {
-            color: #8f9bb3;
-            font-size: 13px;
-        }
-
-        .paddock-value {
-            font-weight: 700;
-            color: #e0e8ff;
-            font-family: monospace;
-        }
+        .paddock-label { color: #8f9bb3; font-size: 13px; }
+        .paddock-value { font-weight: 700; color: #e0e8ff; font-family: monospace; }
 
         /* MEDIA FEED */
         .media-feed {
@@ -381,7 +349,6 @@
             margin-top: 12px;
         }
 
-        /* UTILITY */
         .text-red { color: #ff3b5c; }
         .text-cyan { color: #2ad4ff; }
         .text-gold { color: #f7c948; }
@@ -392,7 +359,6 @@
         .gap-2 { gap: 8px; }
         .items-center { align-items: center; }
 
-        /* SCROLLBAR */
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: #0f1219; }
         ::-webkit-scrollbar-thumb { background: #2f3a4a; border-radius: 10px; }
@@ -515,9 +481,7 @@
                     <div>Scouts are watching your karting results closely...</div>
                 </div>
             </div>
-            <div class="media-dialogue" id="mediaDialogue">
-                <!-- Populated after race -->
-            </div>
+            <div class="media-dialogue" id="mediaDialogue"></div>
         </div>
     </div>
 
@@ -532,8 +496,8 @@
 <script>
     // ========== GAME STATE ==========
     const CATEGORIES = ['Karting', 'F4', 'F3', 'F2', 'F1'];
-    const CATEGORY_POINTS = [0, 5, 12, 25, 40]; // Super license points required to advance
-    const CATEGORY_SALARIES = [0, 25000, 80000, 250000, 1500000]; // Base salary per category
+    const CATEGORY_POINTS = [0, 5, 12, 25, 40];
+    const CATEGORY_SALARIES = [0, 25000, 80000, 250000, 1500000];
     const TEAM_NAMES = {
         'Karting': 'Family Karting',
         'F4': 'Van Amersfoort',
@@ -654,7 +618,6 @@
 
     // ========== RENDER ==========
     function renderAll() {
-        // HUD
         hudSeason.textContent = state.season;
         hudCategory.textContent = CATEGORIES[state.categoryIndex];
         hudAge.textContent = state.age;
@@ -662,7 +625,6 @@
         hudSL.textContent = state.slPoints + ' / 40';
         hudTeam.textContent = state.team;
 
-        // Stats
         statPaceVal.textContent = Math.round(state.pace);
         statPaceBar.style.width = clamp(state.pace, 0, 100) + '%';
         statFitVal.textContent = Math.round(state.fitness);
@@ -672,14 +634,12 @@
         statMediaVal.textContent = Math.round(state.mediaRep);
         statMediaBar.style.width = clamp(state.mediaRep, 0, 100) + '%';
 
-        // Paddock
         paddockTeammate.textContent = TEAMMATE_NAMES[CATEGORIES[state.categoryIndex]] || 'TBD';
         paddockRivalry.textContent = state.teammateRivalry < 30 ? 'Low' : (state.teammateRivalry < 70 ? 'Medium' : 'High');
         paddockStatus.textContent = state.driverStatus;
         paddockContract.textContent = formatMoney(state.contractOffer) + ' / yr';
         paddockScout.textContent = state.academyScout;
 
-        // Race buttons
         const raceActive = state.raceInProgress && !state.raceFinished;
         btnPush.disabled = !raceActive;
         btnConserve.disabled = !raceActive;
@@ -687,7 +647,6 @@
         btnTeamOrders.disabled = !raceActive;
         btnStartRace.disabled = raceActive;
 
-        // Actions
         actionsRemainingSpan.textContent = state.actionsRemaining;
         document.querySelectorAll('.action-card').forEach(card => {
             const action = card.dataset.action;
@@ -721,7 +680,6 @@
         addLogEntry(`🏁 Race start! Weather: ${state.raceWeather}. Laps: ${state.totalLaps}`, 'log-weather');
         addLogEntry(`Starting position: P${state.racePosition}`);
         renderAll();
-        // Disable actions during race
         btnStartRace.disabled = true;
     }
 
@@ -734,7 +692,7 @@
 
         if (action === 'push') {
             crashChance = 0.12;
-            positionChange = Math.random() < 0.7 ? -1 : 1; // -1 means gain position
+            positionChange = Math.random() < 0.7 ? -1 : 1;
             lapLog += 'Pushing hard! ';
         } else if (action === 'conserve') {
             crashChance = 0.02;
@@ -751,13 +709,11 @@
             lapLog += 'Following team orders. ';
         }
 
-        // Weather effect
         if (state.raceWeather === 'Wet') {
             crashChance += 0.08;
             lapLog += 'Wet conditions. ';
         }
 
-        // Crash check
         const crashed = Math.random() < crashChance;
         if (crashed) {
             state.raceCrashed = true;
@@ -774,7 +730,6 @@
             return;
         }
 
-        // Position update
         if (positionChange < 0) {
             state.racePosition = Math.max(1, state.racePosition - 1);
             lapLog += `Gained position! P${state.racePosition}.`;
@@ -785,7 +740,6 @@
             lapLog += `Holding P${state.racePosition}.`;
         }
 
-        // Fitness drain
         state.fitness = clamp(state.fitness - 1, 0, 100);
         if (state.fitness < 30) {
             lapLog += ' Fatigue setting in.';
@@ -795,7 +749,6 @@
         currentLapDisplay.textContent = state.currentLap;
         currentPosDisplay.textContent = state.racePosition;
 
-        // Check finish
         if (state.currentLap >= state.totalLaps) {
             state.raceFinished = true;
             state.raceInProgress = false;
@@ -806,7 +759,6 @@
     }
 
     function finishRaceEffects() {
-        // Points and rewards
         let pointsEarned = 0;
         let prizeMoney = 0;
         if (!state.raceCrashed) {
@@ -827,11 +779,10 @@
             addLogEntry(`Earned ${pointsEarned} Super License points and ${formatMoney(prizeMoney)}.`);
         }
 
-        // Check category progression
         const requiredPoints = CATEGORY_POINTS[state.categoryIndex];
         if (state.slPoints >= requiredPoints && state.categoryIndex < 4) {
             state.categoryIndex++;
-            state.slPoints = 0; // Reset for next category
+            state.slPoints = 0;
             state.team = TEAM_NAMES[CATEGORIES[state.categoryIndex]] || 'New Team';
             state.age++;
             state.season++;
@@ -842,7 +793,6 @@
             addMediaItem('F1 Champion!', `You've reached the pinnacle of motorsport.`);
         }
 
-        // Media question
         state.pendingMediaQuestion = generateMediaQuestion();
         renderMediaDialogue();
     }
@@ -1072,7 +1022,6 @@
 
     // ========== INIT ==========
     renderAll();
-    // Initial media feed
     addMediaItem('Welcome', 'You are 16 and ready to climb the motorsport ladder.');
 </script>
 </body>
