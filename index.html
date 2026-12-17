@@ -1,1223 +1,927 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>APEX GRAND PRIX – Ultimate F1 Driver Career</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            user-select: none;
-        }
-        body {
-            background: #0a0c0f;
-            color: #ffffff;
-            overflow: hidden;
-            width: 100vw;
-            height: 100vh;
-        }
-        #game-container {
-            position: relative;
-            width: 100%;
-            height: 100%;
-        }
-        canvas {
-            display: block;
-        }
-        .overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            background: rgba(10, 12, 15, 0.92);
-            z-index: 10;
-            padding: 20px;
-            box-sizing: border-box;
-            overflow-y: auto;
-        }
-        .hidden {
-            display: none !important;
-        }
-        .panel {
-            background: linear-gradient(145deg, #1a1e24, #0f1116);
-            border: 1px solid #2e3b4e;
-            border-radius: 20px;
-            padding: 25px;
-            max-width: 900px;
-            width: 100%;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
-            margin: 10px;
-        }
-        h1 {
-            font-size: 3rem;
-            font-weight: 800;
-            letter-spacing: 4px;
-            text-transform: uppercase;
-            background: linear-gradient(45deg, #ff4d4d, #ffb347);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 10px;
-            text-align: center;
-        }
-        h2 {
-            font-size: 1.8rem;
-            font-weight: 600;
-            color: #e0e7ff;
-            margin-bottom: 15px;
-        }
-        h3 {
-            font-size: 1.3rem;
-            font-weight: 500;
-            color: #b0c4de;
-            margin-bottom: 10px;
-        }
-        button {
-            background: linear-gradient(145deg, #2a3a4e, #1c2632);
-            border: 1px solid #3e5a7a;
-            color: white;
-            padding: 12px 28px;
-            border-radius: 40px;
-            font-weight: 600;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            margin: 5px;
-        }
-        button:hover {
-            background: linear-gradient(145deg, #3a506e, #2a3a4e);
-            border-color: #6a8cbe;
-            transform: scale(1.03);
-            box-shadow: 0 0 20px rgba(100, 150, 255, 0.3);
-        }
-        button.primary {
-            background: linear-gradient(145deg, #ff4d4d, #cc2e2e);
-            border-color: #ff6b6b;
-            font-weight: 700;
-        }
-        button.primary:hover {
-            background: linear-gradient(145deg, #ff6b6b, #cc2e2e);
-            box-shadow: 0 0 25px rgba(255, 70, 70, 0.5);
-        }
-        input, select {
-            background: #0f131a;
-            border: 1px solid #2e3b4e;
-            color: white;
-            padding: 12px 18px;
-            border-radius: 30px;
-            margin: 8px 0;
-            width: 100%;
-            font-size: 1rem;
-        }
-        input:focus, select:focus {
-            outline: none;
-            border-color: #ff4d4d;
-            box-shadow: 0 0 15px rgba(255, 77, 77, 0.3);
-        }
-        .row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            justify-content: center;
-        }
-        .team-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-            gap: 12px;
-            margin-top: 15px;
-        }
-        .team-card {
-            background: #1a1e24;
-            border: 2px solid #2e3b4e;
-            border-radius: 12px;
-            padding: 12px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .team-card:hover {
-            border-color: #ff4d4d;
-            transform: translateY(-4px);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
-        }
-        .team-card.selected {
-            border-color: #ff4d4d;
-            background: #252f3d;
-            box-shadow: 0 0 20px rgba(255, 77, 77, 0.3);
-        }
-        .team-logo {
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            margin: 0 auto 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            font-size: 1.2rem;
-            color: white;
-            text-shadow: 0 0 10px rgba(0,0,0,0.5);
-        }
-        #hud {
-            position: absolute;
-            bottom: 20px;
-            left: 20px;
-            right: 20px;
-            display: flex;
-            justify-content: space-between;
-            pointer-events: none;
-            z-index: 5;
-        }
-        .hud-item {
-            background: rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(6px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 12px;
-            padding: 10px 20px;
-            color: white;
-            font-weight: 700;
-            font-size: 1.2rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        #phone-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.85);
-            backdrop-filter: blur(8px);
-            z-index: 20;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        .phone-frame {
-            background: #111;
-            border-radius: 40px;
-            padding: 15px;
-            width: 320px;
-            height: 600px;
-            box-shadow: 0 30px 60px rgba(0,0,0,0.8), 0 0 0 2px #333;
-            display: flex;
-            flex-direction: column;
-        }
-        .phone-screen {
-            background: #0a0c0f;
-            border-radius: 30px;
-            flex: 1;
-            overflow-y: auto;
-            padding: 15px;
-            display: flex;
-            flex-direction: column;
-            border: 1px solid #2e3b4e;
-        }
-        .phone-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #2e3b4e;
-            margin-bottom: 10px;
-        }
-        .contact-item {
-            padding: 10px;
-            border-bottom: 1px solid #1e2630;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .contact-item:hover {
-            background: #1a1e24;
-        }
-        .avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: #2e3b4e;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-        }
-        .message-bubble {
-            background: #1e2630;
-            border-radius: 12px;
-            padding: 10px 15px;
-            margin: 5px 0;
-            max-width: 80%;
-        }
-        .message-bubble.sent {
-            background: #ff4d4d;
-            align-self: flex-end;
-        }
-        #race-hud {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            right: 20px;
-            display: flex;
-            justify-content: space-between;
-            pointer-events: none;
-            z-index: 5;
-        }
-        .race-info {
-            background: rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(6px);
-            border-radius: 12px;
-            padding: 8px 16px;
-            border-left: 4px solid #ff4d4d;
-        }
-        #position-hud {
-            font-size: 1.5rem;
-            font-weight: 800;
-        }
-        #lap-hud {
-            font-size: 1rem;
-        }
-        @media (max-width: 700px) {
-            h1 { font-size: 2rem; }
-            .panel { padding: 15px; }
-            .phone-frame { width: 280px; height: 500px; }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>APEX GRAND PRIX — Racing Championship</title>
+<style>
+:root{--cyan:#54e7ff;--gold:#ffd36a;--panel:rgba(8,15,27,.88);--line:rgba(255,255,255,.15)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07101b;color:#f5f8ff;font-family:Inter,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0;font-weight:900;letter-spacing:.04em}
+#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+.screen{position:fixed;inset:0;display:none;overflow:auto;background:linear-gradient(120deg,rgba(4,10,20,.93),rgba(5,16,28,.72));padding:24px}
+.screen.active{display:flex;align-items:center;justify-content:center}
+.panel{width:min(100%,1050px);max-height:94vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,34px);box-shadow:0 24px 90px #0009;backdrop-filter:blur(14px)}
+.eyebrow{color:var(--cyan);font-size:.75rem;font-weight:1000;letter-spacing:.24em;text-transform:uppercase}
+h1{font-size:clamp(2.8rem,8vw,6.5rem);line-height:.88;margin:12px 0;text-transform:uppercase;font-style:italic;letter-spacing:-.06em}
+h1 span{color:var(--gold)}h2{margin:8px 0 18px;font-size:clamp(1.5rem,4vw,2.5rem);text-transform:uppercase;font-style:italic}
+p{color:#b8c5d6;line-height:1.55}.muted{color:#93a4b9;font-size:.9rem}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:18px 0}
+.field{display:flex;flex-direction:column;gap:7px;min-width:180px;flex:1}.field label{font-size:.75rem;color:#9db0c6;font-weight:900;text-transform:uppercase;letter-spacing:.1em}
+input,select{width:100%;padding:13px 14px;border-radius:10px;border:1px solid #ffffff24;background:#0b1727;color:#fff;outline:none}
+input[type=color]{height:48px;padding:5px}
+.primary{padding:15px 23px;border-radius:11px;color:#08111b;background:linear-gradient(110deg,var(--cyan),#a5f7ff);box-shadow:0 8px 28px #54e7ff33}
+.secondary{padding:14px 20px;border-radius:11px;color:#fff;background:#ffffff13;border:1px solid #ffffff25}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:15px 0}
+.carcard{padding:14px;border:1px solid #ffffff24;border-radius:14px;background:#ffffff08;text-align:left;color:#fff}
+.carcard.selected{border-color:var(--cyan);background:#54e7ff15;box-shadow:inset 0 0 0 1px var(--cyan)}
+.car-swatch{height:62px;border-radius:9px;margin-bottom:10px;position:relative;overflow:hidden;background:linear-gradient(130deg,var(--car),#101722)}
+.car-swatch:after{content:"";position:absolute;left:15%;right:15%;top:27px;height:9px;background:#ffffffb8;transform:skewX(-28deg)}
+.statline{display:flex;justify-content:space-between;gap:10px;font-size:.83rem;color:#b7c6d7;margin-top:7px}
+.meter{height:5px;background:#ffffff1a;border-radius:8px;overflow:hidden;margin-top:4px}.meter i{display:block;height:100%;background:var(--cyan)}
+#hud{display:none;position:fixed;inset:0;pointer-events:none;padding:18px}
+.hudtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.hudbox{background:#07111dcc;border:1px solid #ffffff26;border-radius:12px;padding:10px 14px;backdrop-filter:blur(8px);min-width:100px}
+.hudbig{font-size:1.7rem;font-weight:1000;font-style:italic}.hudlabel{font-size:.65rem;color:#9db0c6;letter-spacing:.13em;font-weight:900}
+#speed{font-size:2.1rem;color:var(--cyan)}#lap{color:var(--gold)}
+#racebar{position:fixed;top:18px;left:50%;transform:translateX(-50%);width:min(42vw,430px);height:7px;background:#ffffff2a;border-radius:10px;overflow:hidden}
+#racebar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--gold))}
+#leaderboard{position:fixed;right:18px;top:100px;width:190px;background:#07111dcc;border:1px solid #ffffff25;border-radius:12px;padding:10px;font-size:.78rem}
+.lbrow{display:flex;justify-content:space-between;padding:5px 2px;color:#c4d0df}.lbrow.me{color:var(--gold);font-weight:1000}
+#boostWrap{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);width:min(330px,60vw);text-align:center}
+#boostBar{height:10px;border-radius:10px;background:#ffffff2a;overflow:hidden;margin-top:6px}#boostFill{height:100%;width:100%;background:linear-gradient(90deg,#f5a742,#fff08b)}
+#countdown{position:fixed;inset:0;display:none;place-items:center;font-size:clamp(5rem,20vw,13rem);font-weight:1000;font-style:italic;text-shadow:0 8px 40px #000}
+#toast{position:fixed;top:22%;left:50%;transform:translateX(-50%);font-weight:1000;font-size:clamp(1.5rem,5vw,3rem);font-style:italic;text-shadow:0 4px 20px #000;pointer-events:none}
+#mobile{display:none;position:fixed;bottom:22px;left:14px;right:14px;justify-content:space-between;pointer-events:none}
+.touch{pointer-events:auto;width:64px;height:64px;border-radius:50%;background:#07111dcc;border:1px solid #ffffff55;color:white;font-size:1.3rem}
+#resultRows{margin:16px 0}.result{display:grid;grid-template-columns:45px 1fr 90px;gap:10px;padding:11px;border-bottom:1px solid #ffffff17}.result:first-child{color:var(--gold);font-weight:1000}
+/* Phone Styles */
+#phoneOverlay{position:fixed;inset:0;display:none;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);z-index:100;justify-content:center;align-items:center}
+#phoneOverlay.active{display:flex}
+.phone-frame{background:#111;border-radius:40px;padding:15px;width:320px;height:600px;box-shadow:0 30px 60px rgba(0,0,0,.8),0 0 0 2px #333;display:flex;flex-direction:column}
+.phone-screen{background:#0a0c0f;border-radius:30px;flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;border:1px solid #2e3b4e}
+.phone-header{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid #2e3b4e;margin-bottom:10px}
+.phone-header span{font-weight:900;font-size:1.1rem}
+.contact-item{padding:10px;border-bottom:1px solid #1e2630;cursor:pointer;display:flex;align-items:center;gap:10px;transition:background .2s}
+.contact-item:hover{background:#1a1e24}
+.contact-item .avatar{width:40px;height:40px;border-radius:50%;background:#2e3b4e;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem}
+.contact-item .name{font-weight:600}
+.contact-item .rename-btn{margin-left:auto;background:none;border:none;color:#6a8cbe;font-size:.7rem;cursor:pointer;padding:4px 8px;border-radius:6px}
+.contact-item .rename-btn:hover{background:#2e3b4e;color:#fff}
+.message-bubble{background:#1e2630;border-radius:12px;padding:10px 15px;margin:5px 0;max-width:80%;align-self:flex-start;line-height:1.4}
+.message-bubble.sent{background:#54e7ff;color:#08111b;align-self:flex-end;font-weight:500}
+#phoneContent{flex:1;overflow-y:auto}
+#phoneConversation{flex:1;display:none;flex-direction:column}
+#conversationMessages{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column}
+#phoneInputRow{display:flex;gap:5px;padding:10px}
+#phoneInputRow input{flex:1;padding:10px;border-radius:10px;border:1px solid #2e3b4e;background:#0f131a;color:#fff}
+#phoneInputRow button{padding:10px 20px;border-radius:10px;background:#54e7ff;color:#08111b;font-weight:900;border:none;cursor:pointer}
+.phone-back-btn{background:none;border:none;color:var(--cyan);font-size:.85rem;cursor:pointer;padding:4px 8px;margin-bottom:8px;align-self:flex-start}
+.phone-back-btn:hover{text-decoration:underline}
+#carPreviewWrap{height:220px;background:linear-gradient(180deg,#0f131a,#1a2535);border-radius:12px;margin-bottom:20px;position:relative;overflow:hidden;border:1px solid #2e3b4e}
+#carPreviewWrap canvas{width:100%;height:100%}
+#carPreviewLabel{position:absolute;bottom:8px;left:12px;font-size:.75rem;color:#9db0c6;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+@media(max-width:700px){.screen{padding:10px}.panel{padding:18px;border-radius:16px}.hudbox{padding:8px}.hudbig{font-size:1.2rem}#leaderboard{top:95px;width:145px;font-size:.68rem}#mobile{display:flex}#boostWrap{bottom:100px}.phone-frame{width:280px;height:500px}}
+</style>
 </head>
 <body>
-    <div id="game-container"></div>
-
-    <div id="main-menu" class="overlay">
-        <div class="panel">
-            <h1>APEX GRAND PRIX</h1>
-            <p style="text-align: center; color: #b0c4de; margin-bottom: 30px;">Ultimate F1 Driver Career</p>
-            <div class="row">
-                <button id="btn-new-career" class="primary">New Career</button>
-                <button id="btn-load-career">Load Career</button>
-            </div>
-            <div style="margin-top: 30px; text-align: center; color: #6a8cbe; font-size: 0.9rem;">
-                <p>WASD / Arrow Keys to Drive · Space for ERS Boost · B for DRS</p>
-            </div>
-        </div>
-    </div>
-
-    <div id="driver-creation" class="overlay hidden">
-        <div class="panel">
-            <h2>Create Your Driver</h2>
-            <input type="text" id="driver-name" placeholder="Driver Name" value="Alex Speed">
-            <input type="text" id="driver-nationality" placeholder="Nationality" value="British">
-            <input type="number" id="driver-number" placeholder="Racing Number" value="7">
-            <div style="margin: 15px 0;">
-                <label>Helmet Color:</label>
-                <input type="color" id="helmet-color" value="#ff4d4d">
-            </div>
-            <div style="margin: 15px 0;">
-                <label>Suit Color:</label>
-                <input type="color" id="suit-color" value="#1a2a6c">
-            </div>
-            <button id="btn-driver-next" class="primary">Next: Choose Team</button>
-        </div>
-    </div>
-
-    <div id="team-selection" class="overlay hidden">
-        <div class="panel">
-            <h2>Choose Your Team</h2>
-            <div class="team-grid" id="team-grid"></div>
-            <button id="btn-team-confirm" class="primary" style="margin-top: 20px;">Confirm Team & Start Career</button>
-        </div>
-    </div>
-
-    <div id="career-dashboard" class="overlay hidden">
-        <div class="panel">
-            <h2 id="dashboard-title">Career Dashboard</h2>
-            <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
-                <div>
-                    <h3 id="driver-info-name">Driver</h3>
-                    <p id="driver-info-team">Team</p>
-                </div>
-                <div style="text-align: right;">
-                    <p>Credits: <span id="credits-display">0</span></p>
-                    <p>Reputation: <span id="reputation-display">0</span></p>
-                </div>
-            </div>
-            <div class="row">
-                <button id="btn-go-race" class="primary">Go to Race Weekend</button>
-                <button id="btn-open-phone">Smartphone</button>
-                <button id="btn-open-garage">Garage</button>
-                <button id="btn-save-career">Save Career</button>
-                <button id="btn-back-menu">Main Menu</button>
-            </div>
-            <div id="race-calendar-info" style="margin-top: 20px;">
-                <h3>Next Race</h3>
-                <p id="next-race-name">Monaco Grand Prix</p>
-            </div>
-        </div>
-    </div>
-
-    <div id="garage-overlay" class="overlay hidden">
-        <div class="panel">
-            <h2>Garage</h2>
-            <div id="garage-car-view" style="height: 200px; background: #0f131a; border-radius: 12px; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; color: #6a8cbe;">
-                [3D Car Preview]
-            </div>
-            <div class="row">
-                <button id="btn-upgrade-engine">Upgrade Engine (500 cr)</button>
-                <button id="btn-upgrade-aero">Upgrade Aero (500 cr)</button>
-                <button id="btn-upgrade-tyres">Upgrade Tyres (500 cr)</button>
-                <button id="btn-close-garage" class="primary">Close</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="phone-overlay" class="overlay hidden">
-        <div class="phone-frame">
-            <div class="phone-screen">
-                <div class="phone-header">
-                    <span>Contacts</span>
-                    <button id="btn-close-phone" style="padding: 5px 12px; font-size: 0.8rem;">✕</button>
-                </div>
-                <div id="phone-content">
-                    <div class="contact-item" data-contact="engineer">
-                        <div class="avatar">RE</div>
-                        <div>Race Engineer</div>
-                    </div>
-                    <div class="contact-item" data-contact="manager">
-                        <div class="avatar">TM</div>
-                        <div>Team Manager</div>
-                    </div>
-                    <div class="contact-item" data-contact="principal">
-                        <div class="avatar">TP</div>
-                        <div>Team Principal</div>
-                    </div>
-                    <div class="contact-item" data-contact="teammate">
-                        <div class="avatar">TM</div>
-                        <div>Teammate</div>
-                    </div>
-                    <div class="contact-item" data-contact="friend">
-                        <div class="avatar">FR</div>
-                        <div>Friend</div>
-                    </div>
-                    <div class="contact-item" data-contact="love">
-                        <div class="avatar">LI</div>
-                        <div>Love Interest</div>
-                    </div>
-                </div>
-                <div id="phone-conversation" class="hidden" style="flex: 1; display: flex; flex-direction: column;">
-                    <div id="conversation-messages" style="flex: 1; overflow-y: auto; padding: 10px;"></div>
-                    <div style="display: flex; gap: 5px; padding: 10px;">
-                        <input type="text" id="phone-message-input" placeholder="Type a message..." style="flex: 1;">
-                        <button id="btn-send-message" style="padding: 10px 20px;">Send</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div id="race-hud" class="hidden">
-        <div class="race-info">
-            <div id="position-hud">P1</div>
-            <div id="lap-hud">Lap 1/5</div>
-        </div>
-        <div class="race-info">
-            <div id="speed-hud" class="hud-item" style="background: transparent; border: none; padding: 0;">
-                <span id="speed-display" style="font-size: 2rem;">0</span> km/h
-            </div>
-        </div>
-        <div class="race-info">
-            <div>ERS: <span id="ers-display">100%</span></div>
-            <div>Tyres: <span id="tyre-display">100%</span></div>
-        </div>
-    </div>
-
-    <div id="results-overlay" class="overlay hidden">
-        <div class="panel">
-            <h2 id="results-title">Race Results</h2>
-            <div id="podium-display" style="text-align: center; margin: 20px 0;">
-                <h3>🏆 Podium 🏆</h3>
-                <div id="podium-list"></div>
-            </div>
-            <div id="race-stats"></div>
-            <button id="btn-results-continue" class="primary">Continue to Career</button>
-        </div>
-    </div>
-
-    <script type="importmap">
-        {
-            "imports": {
-                "three": "https://unpkg.com/three@0.128.0/build/three.module.js"
-            }
-        }
-    </script>
-
-    <script type="module">
-        import * as THREE from 'three';
-
-        // ==================== GAME STATE ====================
-        const gameState = {
-            driver: {
-                name: 'Alex Speed',
-                nationality: 'British',
-                number: 7,
-                helmetColor: '#ff4d4d',
-                suitColor: '#1a2a6c',
-                team: null,
-                credits: 1000,
-                reputation: 0,
-                upgrades: { engine: 0, aero: 0, tyres: 0 }
-            },
-            career: {
-                season: 1,
-                raceIndex: 0,
-                points: 0,
-                races: [
-                    { name: 'Monaco Grand Prix', laps: 5, city: 'Monaco' },
-                    { name: 'Singapore Grand Prix', laps: 5, city: 'Singapore' },
-                    { name: 'London Grand Prix', laps: 5, city: 'London' },
-                    { name: 'Tokyo Grand Prix', laps: 5, city: 'Tokyo' }
-                ]
-            },
-            phone: {
-                activeConversation: null,
-                messages: {}
-            }
-        };
-
-        const teams = [
-            { name: 'Apex Racing', color: '#ff4d4d', logo: 'AR', principal: 'Christian Horner', engineer: 'Adrian Newey', teammate: 'Max Verstappen', performance: 0.95 },
-            { name: 'Velocity Motorsport', color: '#00b4d8', logo: 'VM', principal: 'Toto Wolff', engineer: 'James Allison', teammate: 'Lewis Hamilton', performance: 0.92 },
-            { name: 'Falcon GP', color: '#f4a261', logo: 'FG', principal: 'Mattia Binotto', engineer: 'Enrico Cardile', teammate: 'Charles Leclerc', performance: 0.88 },
-            { name: 'Titan Motors', color: '#2a9d8f', logo: 'TM', principal: 'Otmar Szafnauer', engineer: 'Andrew Green', teammate: 'Fernando Alonso', performance: 0.85 },
-            { name: 'Starlight Racing', color: '#e9c46a', logo: 'SR', principal: 'Guenther Steiner', engineer: 'Simone Resta', teammate: 'Kevin Magnussen', performance: 0.80 }
-        ];
-
-        // ==================== THREE.JS ====================
-        let scene, camera, renderer;
-        let playerCar, aiCars = [];
-        let trackCurve, trackMesh;
-        let raceActive = false;
-        let raceLap = 1;
-        let totalLaps = 5;
-        let playerPosition = 1;
-        let speed = 0;
-        let maxSpeed = 320;
-        let acceleration = 0.8;
-        let braking = 1.2;
-        let steering = 0;
-        let playerProgress = 0;
-        let aiProgress = [0, 0, 0, 0, 0, 0, 0];
-        let raceFinished = false;
-
-        const keys = { w: false, a: false, s: false, d: false, space: false, b: false };
-
-        function initThree() {
-            const container = document.getElementById('game-container');
-            scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x0a0c0f);
-            scene.fog = new THREE.Fog(0x0a0c0f, 40, 120);
-
-            camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 1000);
-            camera.position.set(0, 5, 12);
-
-            renderer = new THREE.WebGLRenderer({ antialias: true });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.shadowMap.enabled = true;
-            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            container.appendChild(renderer.domElement);
-
-            const ambientLight = new THREE.AmbientLight(0x404060);
-            scene.add(ambientLight);
-            const dirLight = new THREE.DirectionalLight(0xffffff, 1);
-            dirLight.position.set(20, 40, 20);
-            dirLight.castShadow = true;
-            dirLight.shadow.mapSize.width = 1024;
-            dirLight.shadow.mapSize.height = 1024;
-            scene.add(dirLight);
-
-            const groundGeo = new THREE.PlaneGeometry(300, 300);
-            const groundMat = new THREE.MeshStandardMaterial({ color: 0x1a1e24, roughness: 0.9 });
-            const ground = new THREE.Mesh(groundGeo, groundMat);
-            ground.rotation.x = -Math.PI / 2;
-            ground.position.y = -0.01;
-            ground.receiveShadow = true;
-            scene.add(ground);
-
-            createTrack();
-            createPlayerCar();
-            createAICars();
-
-            window.addEventListener('resize', onWindowResize);
-            animate();
-        }
-
-        function createTrack() {
-            const points = [];
-            const radius = 35;
-            for (let i = 0; i <= 64; i++) {
-                const angle = (i / 64) * Math.PI * 2;
-                const x = Math.cos(angle) * radius;
-                const z = Math.sin(angle) * radius * 0.7;
-                points.push(new THREE.Vector3(x, 0.1, z));
-            }
-            trackCurve = new THREE.CatmullRomCurve3(points, true);
-
-            const tubeGeo = new THREE.TubeGeometry(trackCurve, 200, 2.5, 8, true);
-            const tubeMat = new THREE.MeshStandardMaterial({ color: 0x2a3a4e, roughness: 0.7, metalness: 0.2 });
-            trackMesh = new THREE.Mesh(tubeGeo, tubeMat);
-            trackMesh.receiveShadow = true;
-            trackMesh.castShadow = true;
-            scene.add(trackMesh);
-
-            // Start/finish line
-            const lineGeo = new THREE.BoxGeometry(8, 0.3, 1.5);
-            const lineMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
-            const startLine = new THREE.Mesh(lineGeo, lineMat);
-            startLine.position.set(35, 0.2, 0);
-            startLine.rotation.y = Math.PI / 2;
-            scene.add(startLine);
-
-            // Buildings
-            for (let i = 0; i < 50; i++) {
-                const angle = Math.random() * Math.PI * 2;
-                const dist = 50 + Math.random() * 40;
-                const height = 5 + Math.random() * 25;
-                const buildingGeo = new THREE.BoxGeometry(4, height, 4);
-                const buildingMat = new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(Math.random(), 0.4, 0.15) });
-                const building = new THREE.Mesh(buildingGeo, buildingMat);
-                building.position.set(Math.cos(angle) * dist, height / 2, Math.sin(angle) * dist * 0.7);
-                building.castShadow = true;
-                building.receiveShadow = true;
-                scene.add(building);
-            }
-
-            // Grandstands
-            for (let i = 0; i < 6; i++) {
-                const angle = (i / 6) * Math.PI * 2;
-                const dist = 45;
-                const standGeo = new THREE.BoxGeometry(12, 4, 6);
-                const standMat = new THREE.MeshStandardMaterial({ color: 0x3e5a7a });
-                const stand = new THREE.Mesh(standGeo, standMat);
-                stand.position.set(Math.cos(angle) * dist, 2, Math.sin(angle) * dist * 0.7);
-                stand.castShadow = true;
-                scene.add(stand);
-            }
-        }
-
-        function createPlayerCar() {
-            const carGroup = new THREE.Group();
-            const carColor = gameState.driver.team ? gameState.driver.team.color : 0xff4d4d;
-            
-            const bodyGeo = new THREE.BoxGeometry(2, 0.8, 4);
-            const bodyMat = new THREE.MeshStandardMaterial({ color: carColor, metalness: 0.6, roughness: 0.3 });
-            const body = new THREE.Mesh(bodyGeo, bodyMat);
-            body.position.y = 0.6;
-            body.castShadow = true;
-            body.receiveShadow = true;
-            carGroup.add(body);
-
-            const cockpitGeo = new THREE.BoxGeometry(1.2, 0.5, 1.5);
-            const cockpitMat = new THREE.MeshStandardMaterial({ color: 0x111111 });
-            const cockpit = new THREE.Mesh(cockpitGeo, cockpitMat);
-            cockpit.position.set(0, 1.1, 0.3);
-            cockpit.castShadow = true;
-            carGroup.add(cockpit);
-
-            const wheelGeo = new THREE.CylinderGeometry(0.4, 0.4, 0.3, 16);
-            const wheelMat = new THREE.MeshStandardMaterial({ color: 0x222222 });
-            const positions = [
-                [-1.1, 0.4, 1.2], [1.1, 0.4, 1.2],
-                [-1.1, 0.4, -1.2], [1.1, 0.4, -1.2]
-            ];
-            positions.forEach(pos => {
-                const wheel = new THREE.Mesh(wheelGeo, wheelMat);
-                wheel.rotation.z = Math.PI / 2;
-                wheel.position.set(pos[0], pos[1], pos[2]);
-                wheel.castShadow = true;
-                carGroup.add(wheel);
-            });
-
-            const wingGeo = new THREE.BoxGeometry(2.4, 0.1, 0.6);
-            const wingMat = new THREE.MeshStandardMaterial({ color: 0x111111 });
-            const frontWing = new THREE.Mesh(wingGeo, wingMat);
-            frontWing.position.set(0, 0.3, 2.2);
-            carGroup.add(frontWing);
-
-            const rearWing = new THREE.Mesh(wingGeo, wingMat);
-            rearWing.position.set(0, 1.2, -2.2);
-            carGroup.add(rearWing);
-
-            playerCar = carGroup;
-            playerCar.position.set(35, 0.2, 0);
-            playerCar.rotation.y = -Math.PI / 2;
-            scene.add(playerCar);
-        }
-
-        function createAICars() {
-            const aiColors = [0x00b4d8, 0xf4a261, 0x2a9d8f, 0xe9c46a, 0x9b5de5, 0xf15bb5];
-            for (let i = 0; i < 6; i++) {
-                const carGroup = new THREE.Group();
-                const bodyGeo = new THREE.BoxGeometry(2, 0.8, 4);
-                const bodyMat = new THREE.MeshStandardMaterial({ color: aiColors[i], metalness: 0.6, roughness: 0.3 });
-                const body = new THREE.Mesh(bodyGeo, bodyMat);
-                body.position.y = 0.6;
-                body.castShadow = true;
-                carGroup.add(body);
-
-                const cockpitGeo = new THREE.BoxGeometry(1.2, 0.5, 1.5);
-                const cockpitMat = new THREE.MeshStandardMaterial({ color: 0x111111 });
-                const cockpit = new THREE.Mesh(cockpitGeo, cockpitMat);
-                cockpit.position.set(0, 1.1, 0.3);
-                carGroup.add(cockpit);
-
-                const wheelGeo = new THREE.CylinderGeometry(0.4, 0.4, 0.3, 16);
-                const wheelMat = new THREE.MeshStandardMaterial({ color: 0x222222 });
-                const positions = [
-                    [-1.1, 0.4, 1.2], [1.1, 0.4, 1.2],
-                    [-1.1, 0.4, -1.2], [1.1, 0.4, -1.2]
-                ];
-                positions.forEach(pos => {
-                    const wheel = new THREE.Mesh(wheelGeo, wheelMat);
-                    wheel.rotation.z = Math.PI / 2;
-                    wheel.position.set(pos[0], pos[1], pos[2]);
-                    carGroup.add(wheel);
-                });
-
-                const startAngle = (i + 1) * (Math.PI * 2 / 8);
-                const x = Math.cos(startAngle) * 35;
-                const z = Math.sin(startAngle) * 35 * 0.7;
-                carGroup.position.set(x, 0.2, z);
-                carGroup.rotation.y = startAngle + Math.PI / 2;
-
-                carGroup.userData = {
-                    angle: startAngle,
-                    speed: 0.6 + Math.random() * 0.3,
-                    lap: 1,
-                    name: `AI Driver ${i + 1}`,
-                    progress: 0
-                };
-
-                aiCars.push(carGroup);
-                scene.add(carGroup);
-            }
-        }
-
-        function onWindowResize() {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        }
-
-        function animate() {
-            requestAnimationFrame(animate);
-
-            if (raceActive && !raceFinished) {
-                updateRace();
-            }
-
-            renderer.render(scene, camera);
-        }
-
-        function updateRace() {
-            if (playerCar) {
-                // ERS boost
-                const ersBoost = keys.space ? 1.5 : 1;
-                
-                if (keys.w) {
-                    speed += acceleration * 0.6 * ersBoost;
-                } else if (keys.s) {
-                    speed -= braking * 0.9;
-                } else {
-                    speed *= 0.985;
-                }
-                speed = Math.max(0, Math.min(maxSpeed, speed));
-
-                if (keys.a) steering = 0.035;
-                else if (keys.d) steering = -0.035;
-                else steering *= 0.92;
-
-                playerCar.rotation.y += steering * (speed / maxSpeed) * 0.6;
-
-                const forward = new THREE.Vector3(0, 0, -1).applyEuler(playerCar.rotation);
-                playerCar.position.add(forward.multiplyScalar(speed * 0.025));
-
-                // Camera follow
-                const camOffset = new THREE.Vector3(0, 6, 14).applyEuler(playerCar.rotation);
-                camera.position.lerp(playerCar.position.clone().add(camOffset), 0.12);
-                camera.lookAt(playerCar.position);
-
-                // HUD updates
-                document.getElementById('speed-display').textContent = Math.floor(speed * 10);
-                document.getElementById('ers-display').textContent = keys.space ? 'BOOST' : '100%';
-                document.getElementById('tyre-display').textContent = Math.max(0, 100 - Math.floor(raceLap * 5)) + '%';
-
-                // Lap progress tracking (simplified: distance from start line)
-                const startPos = new THREE.Vector3(35, 0.2, 0);
-                const distFromStart = playerCar.position.distanceTo(startPos);
-                
-                // Simple lap counting based on crossing start line
-                if (distFromStart < 8 && speed > 30 && !playerCar.userData.crossing) {
-                    playerCar.userData.crossing = true;
-                    raceLap++;
-                    if (raceLap > totalLaps) {
-                        finishRace();
-                    } else {
-                        document.getElementById('lap-hud').textContent = `Lap ${raceLap}/${totalLaps}`;
-                    }
-                } else if (distFromStart > 15) {
-                    playerCar.userData.crossing = false;
-                }
-            }
-
-            // Update AI cars
-            aiCars.forEach((car, index) => {
-                const data = car.userData;
-                data.angle += data.speed * 0.012;
-                const x = Math.cos(data.angle) * 35;
-                const z = Math.sin(data.angle) * 35 * 0.7;
-                car.position.set(x, 0.2, z);
-                car.rotation.y = data.angle + Math.PI / 2;
-
-                // AI lap progress
-                data.progress += data.speed * 0.012;
-                if (data.progress > Math.PI * 2) {
-                    data.progress -= Math.PI * 2;
-                    data.lap++;
-                }
-            });
-
-            // Update position (simplified: compare player progress vs AI)
-            if (playerCar) {
-                const playerAngle = Math.atan2(playerCar.position.z, playerCar.position.x);
-                let playerDist = 0;
-                if (playerAngle < 0) playerDist = playerAngle + Math.PI * 2;
-                else playerDist = playerAngle;
-                
-                playerProgress = playerDist + (raceLap - 1) * Math.PI * 2;
-                
-                let position = 1;
-                aiCars.forEach((car, i) => {
-                    const aiTotalProgress = car.userData.progress + (car.userData.lap - 1) * Math.PI * 2;
-                    if (aiTotalProgress > playerProgress) {
-                        position++;
-                    }
-                });
-                playerPosition = position;
-                document.getElementById('position-hud').textContent = `P${position}`;
-            }
-        }
-
-        function finishRace() {
-            raceFinished = true;
-            raceActive = false;
-            
-            // Calculate results
-            const results = [];
-            results.push({ name: gameState.driver.name, position: playerPosition, isPlayer: true });
-            
-            aiCars.forEach((car, i) => {
-                const aiTotalProgress = car.userData.progress + (car.userData.lap - 1) * Math.PI * 2;
-                results.push({ name: car.userData.name, position: i + 2, progress: aiTotalProgress });
-            });
-            
-            // Sort AI by progress and assign positions
-            const aiResults = results.filter(r => !r.isPlayer).sort((a, b) => b.progress - a.progress);
-            let pos = 1;
-            aiResults.forEach(r => {
-                r.position = pos++;
-            });
-            
-            // Combine and sort
-            const finalResults = [
-                { name: gameState.driver.name, position: playerPosition, isPlayer: true },
-                ...aiResults
-            ].sort((a, b) => a.position - b.position);
-
-            showResults(finalResults);
-        }
-
-        function showResults(results) {
-            document.getElementById('race-hud').classList.add('hidden');
-            document.getElementById('results-overlay').classList.remove('hidden');
-            
-            const podiumList = document.getElementById('podium-list');
-            podiumList.innerHTML = '';
-            
-            const medals = ['🥇', '🥈', '🥉'];
-            results.slice(0, 3).forEach((r, i) => {
-                podiumList.innerHTML += `<div style="font-size: 1.2rem; margin: 8px 0;">${medals[i]} ${r.name} - P${r.position}</div>`;
-            });
-
-            // Award credits and reputation
-            const playerResult = results.find(r => r.isPlayer);
-            const creditsEarned = (10 - playerResult.position) * 100;
-            const repEarned = (10 - playerResult.position) * 5;
-            
-            gameState.driver.credits += creditsEarned;
-            gameState.driver.reputation += repEarned;
-            
-            document.getElementById('race-stats').innerHTML = `
-                <p>Credits Earned: +${creditsEarned}</p>
-                <p>Reputation Earned: +${repEarned}</p>
-                <p>Current Position: P${playerResult.position}</p>
-            `;
-        }
-
-        // ==================== UI LOGIC ====================
-        document.addEventListener('DOMContentLoaded', () => {
-            initThree();
-            setupUI();
-        });
-
-        function setupUI() {
-            document.getElementById('btn-new-career').addEventListener('click', () => {
-                document.getElementById('main-menu').classList.add('hidden');
-                document.getElementById('driver-creation').classList.remove('hidden');
-            });
-
-            document.getElementById('btn-load-career').addEventListener('click', loadCareer);
-
-            document.getElementById('btn-driver-next').addEventListener('click', () => {
-                gameState.driver.name = document.getElementById('driver-name').value || 'Alex Speed';
-                gameState.driver.nationality = document.getElementById('driver-nationality').value || 'British';
-                gameState.driver.number = parseInt(document.getElementById('driver-number').value) || 7;
-                gameState.driver.helmetColor = document.getElementById('helmet-color').value;
-                gameState.driver.suitColor = document.getElementById('suit-color').value;
-                
-                document.getElementById('driver-creation').classList.add('hidden');
-                document.getElementById('team-selection').classList.remove('hidden');
-                renderTeams();
-            });
-
-            document.getElementById('btn-team-confirm').addEventListener('click', () => {
-                if (!gameState.driver.team) {
-                    alert('Please select a team first!');
-                    return;
-                }
-                document.getElementById('team-selection').classList.add('hidden');
-                document.getElementById('career-dashboard').classList.remove('hidden');
-                updateDashboard();
-                
-                // Update car color
-                if (playerCar) {
-                    const color = new THREE.Color(gameState.driver.team.color);
-                    playerCar.children[0].material.color = color;
-                }
-            });
-
-            document.getElementById('btn-go-race').addEventListener('click', startRace);
-            document.getElementById('btn-open-phone').addEventListener('click', openPhone);
-            document.getElementById('btn-open-garage').addEventListener('click', openGarage);
-            document.getElementById('btn-save-career').addEventListener('click', saveCareer);
-            document.getElementById('btn-back-menu').addEventListener('click', () => {
-                document.getElementById('career-dashboard').classList.add('hidden');
-                document.getElementById('main-menu').classList.remove('hidden');
-            });
-
-            document.getElementById('btn-upgrade-engine').addEventListener('click', () => upgradeCar('engine'));
-            document.getElementById('btn-upgrade-aero').addEventListener('click', () => upgradeCar('aero'));
-            document.getElementById('btn-upgrade-tyres').addEventListener('click', () => upgradeCar('tyres'));
-            document.getElementById('btn-close-garage').addEventListener('click', () => {
-                document.getElementById('garage-overlay').classList.add('hidden');
-                document.getElementById('career-dashboard').classList.remove('hidden');
-            });
-
-            document.getElementById('btn-close-phone').addEventListener('click', () => {
-                document.getElementById('phone-overlay').classList.add('hidden');
-                document.getElementById('career-dashboard').classList.remove('hidden');
-            });
-
-            document.getElementById('btn-results-continue').addEventListener('click', () => {
-                document.getElementById('results-overlay').classList.add('hidden');
-                document.getElementById('career-dashboard').classList.remove('hidden');
-                updateDashboard();
-            });
-
-            // Phone contacts
-            document.querySelectorAll('.contact-item').forEach(item => {
-                item.addEventListener('click', () => {
-                    const contact = item.dataset.contact;
-                    openConversation(contact);
-                });
-            });
-
-            document.getElementById('btn-send-message').addEventListener('click', sendMessage);
-
-            // Keyboard input
-            window.addEventListener('keydown', (e) => {
-                switch(e.key.toLowerCase()) {
-                    case 'w': case 'arrowup': keys.w = true; break;
-                    case 'a': case 'arrowleft': keys.a = true; break;
-                    case 's': case 'arrowdown': keys.s = true; break;
-                    case 'd': case 'arrowright': keys.d = true; break;
-                    case ' ': keys.space = true; e.preventDefault(); break;
-                    case 'b': keys.b = true; break;
-                }
-            });
-
-            window.addEventListener('keyup', (e) => {
-                switch(e.key.toLowerCase()) {
-                    case 'w': case 'arrowup': keys.w = false; break;
-                    case 'a': case 'arrowleft': keys.a = false; break;
-                    case 's': case 'arrowdown': keys.s = false; break;
-                    case 'd': case 'arrowright': keys.d = false; break;
-                    case ' ': keys.space = false; break;
-                    case 'b': keys.b = false; break;
-                }
-            });
-        }
-
-        function renderTeams() {
-            const grid = document.getElementById('team-grid');
-            grid.innerHTML = '';
-            
-            teams.forEach((team, index) => {
-                const card = document.createElement('div');
-                card.className = 'team-card';
-                card.innerHTML = `
-                    <div class="team-logo" style="background: ${team.color};">${team.logo}</div>
-                    <h4>${team.name}</h4>
-                    <p style="font-size: 0.8rem; color: #6a8cbe;">Principal: ${team.principal}</p>
-                    <p style="font-size: 0.8rem; color: #6a8cbe;">Teammate: ${team.teammate}</p>
-                    <div class="stats-bar"><div class="stats-fill" style="width: ${team.performance * 100}%; background: ${team.color};"></div></div>
-                    <p style="font-size: 0.7rem; color: #6a8cbe;">Performance</p>
-                `;
-                card.addEventListener('click', () => {
-                    document.querySelectorAll('.team-card').forEach(c => c.classList.remove('selected'));
-                    card.classList.add('selected');
-                    gameState.driver.team = team;
-                });
-                grid.appendChild(card);
-            });
-        }
-
-        function updateDashboard() {
-            document.getElementById('driver-info-name').textContent = `${gameState.driver.name} #${gameState.driver.number}`;
-            document.getElementById('driver-info-team').textContent = gameState.driver.team ? gameState.driver.team.name : 'No Team';
-            document.getElementById('credits-display').textContent = gameState.driver.credits;
-            document.getElementById('reputation-display').textContent = gameState.driver.reputation;
-            
-            const nextRace = gameState.career.races[gameState.career.raceIndex % gameState.career.races.length];
-            document.getElementById('next-race-name').textContent = nextRace ? nextRace.name : 'Season Complete';
-        }
-
-        function startRace() {
-            document.getElementById('career-dashboard').classList.add('hidden');
-            document.getElementById('race-hud').classList.remove('hidden');
-            
-            raceActive = true;
-            raceFinished = false;
-            raceLap = 1;
-            speed = 0;
-            playerProgress = 0;
-            
-            const race = gameState.career.races[gameState.career.raceIndex % gameState.career.races.length];
-            totalLaps = race ? race.laps : 5;
-            
-            document.getElementById('lap-hud').textContent = `Lap 1/${totalLaps}`;
-            document.getElementById('position-hud').textContent = 'P1';
-            
-            // Reset car position
-            if (playerCar) {
-                playerCar.position.set(35, 0.2, 0);
-                playerCar.rotation.y = -Math.PI / 2;
-                playerCar.userData.crossing = false;
-            }
-            
-            // Reset AI positions
-            aiCars.forEach((car, i) => {
-                const startAngle = (i + 1) * (Math.PI * 2 / 8);
-                car.position.set(Math.cos(startAngle) * 35, 0.2, Math.sin(startAngle) * 35 * 0.7);
-                car.rotation.y = startAngle + Math.PI / 2;
-                car.userData.angle = startAngle;
-                car.userData.lap = 1;
-                car.userData.progress = 0;
-            });
-            
-            // Hide all overlays
-            document.querySelectorAll('.overlay').forEach(o => o.classList.add('hidden'));
-            
-            // Show race HUD
-            document.getElementById('race-hud').classList.remove('hidden');
-        }
-
-        function openPhone() {
-            document.getElementById('career-dashboard').classList.add('hidden');
-            document.getElementById('phone-overlay').classList.remove('hidden');
-            document.getElementById('phone-conversation').classList.add('hidden');
-            document.getElementById('phone-content').classList.remove('hidden');
-        }
-
-        function openGarage() {
-            document.getElementById('career-dashboard').classList.add('hidden');
-            document.getElementById('garage-overlay').classList.remove('hidden');
-        }
-
-        function upgradeCar(part) {
-            const cost = 500;
-            if (gameState.driver.credits >= cost) {
-                gameState.driver.credits -= cost;
-                gameState.driver.upgrades[part]++;
-                
-                if (part === 'engine') maxSpeed += 10;
-                if (part === 'aero') acceleration += 0.05;
-                if (part === 'tyres') braking += 0.1;
-                
-                updateDashboard();
-                alert(`${part.toUpperCase()} upgraded! Credits: ${gameState.driver.credits}`);
-            } else {
-                alert('Not enough credits!');
-            }
-        }
-
-        // ==================== PHONE SYSTEM ====================
-        const conversations = {
-            engineer: {
-                name: 'Race Engineer',
-                messages: [
-                    { from: 'engineer', text: 'Hey champ, how are you feeling for the race?' },
-                    { from: 'player', text: 'Ready to go! What\'s the strategy?' },
-                    { from: 'engineer', text: 'We\'re planning a one-stop. Push hard early, manage tyres.' }
-                ]
-            },
-            manager: {
-                name: 'Team Manager',
-                messages: [
-                    { from: 'manager', text: 'Good performance last race. Keep it up!' },
-                    { from: 'player', text: 'Thanks, I\'m pushing hard.' },
-                    { from: 'manager', text: 'Contract talks are progressing well. We\'ll discuss soon.' }
-                ]
-            },
-            principal: {
-                name: 'Team Principal',
-                messages: [
-                    { from: 'principal', text: 'We expect a podium finish this weekend.' },
-                    { from: 'player', text: 'I\'ll do my best for the team.' },
-                    { from: 'principal', text: 'That\'s what I like to hear. Good luck.' }
-                ]
-            },
-            teammate: {
-                name: 'Teammate',
-                messages: [
-                    { from: 'teammate', text: 'Good luck out there today. May the best man win!' },
-                    { from: 'player', text: 'You too. Let\'s push the team forward.' },
-                    { from: 'teammate', text: 'Deal. See you on track.' }
-                ]
-            },
-            friend: {
-                name: 'Friend',
-                messages: [
-                    { from: 'friend', text: 'Mate, you were flying last race! Let\'s grab dinner soon.' },
-                    { from: 'player', text: 'Thanks! I\'m free after the next race.' },
-                    { from: 'friend', text: 'Perfect, I\'ll book a table.' }
-                ]
-            },
-            love: {
-                name: 'Love Interest',
-                messages: [
-                    { from: 'love', text: 'I watched your race. You were amazing! 😊' },
-                    { from: 'player', text: 'Thank you! That means a lot.' },
-                    { from: 'love', text: 'When can I see you next? I miss you.' }
-                ]
-            }
-        };
-
-        function openConversation(contact) {
-            document.getElementById('phone-content').classList.add('hidden');
-            document.getElementById('phone-conversation').classList.remove('hidden');
-            gameState.phone.activeConversation = contact;
-            
-            const conv = conversations[contact];
-            const messagesDiv = document.getElementById('conversation-messages');
-            messagesDiv.innerHTML = '';
-            
-            conv.messages.forEach(msg => {
-                const bubble = document.createElement('div');
-                bubble.className = `message-bubble ${msg.from === 'player' ? 'sent' : ''}`;
-                bubble.textContent = msg.text;
-                messagesDiv.appendChild(bubble);
-            });
-            
-            messagesDiv.scrollTop = messagesDiv.scrollHeight;
-        }
-
-        function sendMessage() {
-            const input = document.getElementById('phone-message-input');
-            const text = input.value.trim();
-            if (!text) return;
-            
-            const contact = gameState.phone.activeConversation;
-            const conv = conversations[contact];
-            
-            conv.messages.push({ from: 'player', text: text });
-            
-            const messagesDiv = document.getElementById('conversation-messages');
-            const bubble = document.createElement('div');
-            bubble.className = 'message-bubble sent';
-            bubble.textContent = text;
-            messagesDiv.appendChild(bubble);
-            
-            input.value = '';
-            messagesDiv.scrollTop = messagesDiv.scrollHeight;
-            
-            // Auto-reply
-            setTimeout(() => {
-                const replies = [
-                    'Sounds good!', 'Great to hear!', 'Keep pushing!', 'I\'ll let you know.',
-                    'That\'s the spirit!', 'We\'ll talk soon.'
-                ];
-                const reply = replies[Math.floor(Math.random() * replies.length)];
-                conv.messages.push({ from: contact, text: reply });
-                
-                const replyBubble = document.createElement('div');
-                replyBubble.className = 'message-bubble';
-                replyBubble.textContent = reply;
-                messagesDiv.appendChild(replyBubble);
-                messagesDiv.scrollTop = messagesDiv.scrollHeight;
-            }, 1000);
-        }
-
-        // ==================== SAVE/LOAD ====================
-        function saveCareer() {
-            try {
-                localStorage.setItem('apexGrandPrixSave', JSON.stringify(gameState));
-                alert('Career saved successfully!');
-            } catch(e) {
-                alert('Error saving career: ' + e.message);
-            }
-        }
-
-        function loadCareer() {
-            try {
-                const saved = localStorage.getItem('apexGrandPrixSave');
-                if (saved) {
-                    const loaded = JSON.parse(saved);
-                    Object.assign(gameState.driver, loaded.driver);
-                    Object.assign(gameState.career, loaded.career);
-                    
-                    document.getElementById('main-menu').classList.add('hidden');
-                    document.getElementById('career-dashboard').classList.remove('hidden');
-                    updateDashboard();
-                    
-                    if (playerCar && gameState.driver.team) {
-                        const color = new THREE.Color(gameState.driver.team.color);
-                        playerCar.children[0].material.color = color;
-                    }
-                } else {
-                    alert('No saved career found.');
-                }
-            } catch(e) {
-                alert('Error loading career: ' + e.message);
-            }
-        }
-    </script>
+<div id="game"></div>
+<div id="menu" class="screen active"><div class="panel">
+<div class="eyebrow">A standalone racing championship</div>
+<h1>APEX <span>GRAND PRIX</span></h1>
+<p>Build your racing identity, tune your machine and take on a grid of AI drivers. Win races, earn championship points and become the season champion.</p>
+<div class="row" style="margin-top:24px">
+<button class="primary" id="toGarage">ENTER THE PADDOCK →</button>
+<div class="muted">3D arcade racing · AI grid · Championship mode</div>
+</div>
+</div></div>
+
+<div id="garage" class="screen"><div class="panel">
+<div class="eyebrow">Driver registration / garage</div><h2>Build your identity</h2>
+<div class="grid">
+<div class="field"><label>Driver name</label><input id="driverName" maxlength="18" value="Rookie Racer" placeholder="Enter driver name"></div>
+<div class="field"><label>Racing suit colour</label><input id="suitColor" type="color" value="#00bfe8"></div>
+<div class="field"><label>Helmet colour</label><input id="helmetColor" type="color" value="#f5d547"></div>
+<div class="field"><label>Race distance</label><select id="laps"><option value="3">Sprint — 3 laps</option><option value="5" selected>Grand Prix — 5 laps</option><option value="8">Endurance — 8 laps</option></select></div>
+</div>
+<h2 style="margin-top:25px">Choose your car</h2><div class="cards" id="carCards"></div>
+<div class="row" style="margin-top:20px"><button class="secondary" id="backMenu">← Main menu</button><button class="primary" id="toTune">TUNE CAR →</button></div>
+</div></div>
+
+<div id="tuning" class="screen"><div class="panel">
+<div class="eyebrow">Performance workshop</div><h2>Upgrade your machine</h2>
+<p>Spend garage credits on performance. Upgrades improve your car's acceleration, top speed and boost recovery.</p>
+<div id="carPreviewWrap"><canvas id="carPreviewCanvas"></canvas><div id="carPreviewLabel">3D Car Preview — Live</div></div>
+<div class="grid">
+<div class="field"><label>Engine power <b id="engineVal">1</b>/5</label><input id="engine" type="range" min="1" max="5" value="1"></div>
+<div class="field"><label>Tyre grip <b id="gripVal">1</b>/5</label><input id="grip" type="range" min="1" max="5" value="1"></div>
+<div class="field"><label>Boost system <b id="boostVal">1</b>/5</label><input id="boost" type="range" min="1" max="5" value="1"></div>
+</div>
+<div class="row"><div class="hudbox">Garage credits <b id="credits">1200</b></div><div class="hudbox">Upgrade cost <b id="upgradeCost">0</b></div></div>
+<div class="row" style="margin-top:20px"><button class="secondary" id="backGarage">← Car selection</button><button class="secondary" id="buyUpgrades">BUY UPGRADES</button><button class="primary" id="startRace">START GRAND PRIX →</button></div>
+</div></div>
+
+<div id="results" class="screen"><div class="panel">
+<div class="eyebrow">Race control / classified results</div><h2 id="resultTitle">Race complete</h2><p id="resultSummary"></p><div id="resultRows"></div>
+<div class="row"><div class="hudbox">Championship points <b id="champPoints">0</b></div><div class="hudbox">Garage credits <b id="resultCredits">0</b></div></div>
+<div class="row" style="margin-top:20px"><button class="secondary" id="resultGarage">GARAGE</button><button class="primary" id="nextRace">NEXT RACE →</button></div>
+</div></div>
+
+<div id="hud">
+<div class="hudtop">
+<div class="hudbox"><div class="hudlabel">LAP</div><div class="hudbig" id="lap">1 / 5</div></div>
+<div class="hudbox" style="text-align:center"><div class="hudlabel">POSITION</div><div class="hudbig" id="position">1 / 9</div></div>
+<div class="hudbox" style="text-align:right"><div class="hudlabel">SPEED</div><div class="hudbig" id="speed">0 <small style="font-size:.7rem">KM/H</small></div></div>
+</div>
+<div id="racebar"><i id="raceProgress"></i></div>
+<div id="leaderboard"></div>
+<div id="boostWrap"><div class="hudlabel">BOOST — HOLD SHIFT / SPACE</div><div id="boostBar"><div id="boostFill"></div></div></div>
+</div>
+
+<div id="countdown"></div><div id="toast"></div>
+<div id="mobile"><button class="touch" id="leftBtn">◀</button><button class="touch" id="boostBtn">⚡</button><button class="touch" id="rightBtn">▶</button><button class="touch" id="gasBtn">▲</button></div>
+
+<!-- Phone Overlay -->
+<div id="phoneOverlay">
+<div class="phone-frame">
+<div class="phone-screen">
+<div class="phone-header"><span>Contacts</span><button id="closePhone" style="padding:5px 12px;font-size:.8rem;border-radius:8px;background:#2e3b4e;color:#fff;border:none;cursor:pointer">✕</button></div>
+<div id="phoneContent">
+<div class="contact-item" data-contact="engineer"><div class="avatar">RE</div><div class="name">Race Engineer</div><button class="rename-btn" data-rename="engineer">✏️</button></div>
+<div class="contact-item" data-contact="manager"><div class="avatar">TM</div><div class="name">Team Manager</div><button class="rename-btn" data-rename="manager">✏️</button></div>
+<div class="contact-item" data-contact="principal"><div class="avatar">TP</div><div class="name">Team Principal</div><button class="rename-btn" data-rename="principal">✏️</button></div>
+<div class="contact-item" data-contact="teammate"><div class="avatar">TM</div><div class="name">Teammate</div><button class="rename-btn" data-rename="teammate">✏️</button></div>
+<div class="contact-item" data-contact="friend"><div class="avatar">FR</div><div class="name">Friend</div><button class="rename-btn" data-rename="friend">✏️</button></div>
+<div class="contact-item" data-contact="love"><div class="avatar">LI</div><div class="name">Love Interest</div><button class="rename-btn" data-rename="love">✏️</button></div>
+</div>
+<div id="phoneConversation">
+<button class="phone-back-btn" id="backToContacts">← Back to contacts</button>
+<div id="conversationMessages"></div>
+<div id="phoneInputRow"><input id="phoneMessageInput" placeholder="Type a message..."><button id="sendMessageBtn">Send</button></div>
+</div>
+</div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+"use strict";
+const $=s=>document.querySelector(s), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>a+Math.random()*(b-a);
+
+// ==================== CARS ====================
+const cars=[
+{name:"Vortex GP",colour:"#e53935",top:82,accel:27,grip:1.0,boost:1.0,price:0},
+{name:"Aero R",colour:"#1479e8",top:88,accel:25,grip:1.05,boost:1.0,price:350},
+{name:"Falcon X",colour:"#ffc928",top:92,accel:24,grip:.96,boost:1.15,price:600},
+{name:"Shadowline",colour:"#9b59d0",top:86,accel:29,grip:1.12,boost:.95,price:800},
+{name:"Titan GP",colour:"#26b88a",top:95,accel:23,grip:.93,boost:1.2,price:1100}
+];
+
+// ==================== STATE ====================
+const state={
+  name:"Rookie Racer",suit:"#00bfe8",helmet:"#f5d547",
+  car:0,laps:5,engine:1,grip:1,boost:1,
+  credits:1200,points:0,raceNo:1,selectedCost:0,
+  contactNames:{
+    engineer:"Race Engineer",
+    manager:"Team Manager",
+    principal:"Team Principal",
+    teammate:"Teammate",
+    friend:"Friend",
+    love:"Love Interest"
+  }
+};
+
+const saved=(()=>{try{return JSON.parse(localStorage.getItem("apex_gp_save")||"{}")}catch(e){return {}}})();
+Object.assign(state,saved);
+// Ensure contactNames exists
+if(!state.contactNames){state.contactNames={engineer:"Race Engineer",manager:"Team Manager",principal:"Team Principal",teammate:"Teammate",friend:"Friend",love:"Love Interest"}}
+
+function save(){try{localStorage.setItem("apex_gp_save",JSON.stringify(state))}catch(e){}}
+function show(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));$("#"+id).classList.add("active")}
+function toast(t){const el=$("#toast");el.textContent=t;clearTimeout(el._t);el._t=setTimeout(()=>{el.textContent=""},1300)}
+
+// ==================== CAR RENDERING ====================
+function renderCars(){
+  $("#carCards").innerHTML=cars.map((c,i)=>`<button class="carcard ${state.car===i?"selected":""}" data-car="${i}"><div class="car-swatch" style="--car:${c.colour}"></div><b>${c.name}</b><div class="statline"><span>Top speed</span><b>${c.top}</b></div><div class="statline"><span>Acceleration</span><b>${c.accel}</b></div><div class="statline"><span>Garage price</span><b>${c.price===0?"FREE":c.price+" credits"}</b></div></button>`).join("");
+  document.querySelectorAll("[data-car]").forEach(b=>b.onclick=()=>{
+    let i=+b.dataset.car;
+    if(cars[i].price>state.credits&&i!==state.car){toast("Not enough garage credits");return}
+    if(i!==state.car&&cars[i].price){state.credits-=cars[i].price;cars[i].price=0}
+    state.car=i;renderCars();save();
+    updatePreviewCar();
+  });
+}
+
+function updateTune(){
+  ["engine","grip","boost"].forEach(k=>$("#"+k+"Val").textContent=state[k]);
+  let cost=(state.engine-1)*180+(state.grip-1)*150+(state.boost-1)*200;
+  state.selectedCost=cost;
+  $("#upgradeCost").textContent=cost;
+  $("#credits").textContent=state.credits;
+}
+
+// ==================== 3D CAR PREVIEW ====================
+let previewScene, previewCamera, previewRenderer, previewCar;
+
+function initPreview(){
+  const canvas=document.getElementById("carPreviewCanvas");
+  if(!canvas)return;
+  const wrap=document.getElementById("carPreviewWrap");
+  const w=wrap.clientWidth,h=wrap.clientHeight;
+  if(w===0||h===0)return;
+
+  previewScene=new THREE.Scene();
+  previewScene.background=new THREE.Color(0x0f131a);
+
+  previewCamera=new THREE.PerspectiveCamera(45,w/h,0.1,100);
+  previewCamera.position.set(4,3,6);
+  previewCamera.lookAt(0,0.7,0);
+
+  previewRenderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
+  previewRenderer.setSize(w,h,false);
+  previewRenderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+
+  // Lights
+  const amb=new THREE.AmbientLight(0xffffff,0.7);
+  previewScene.add(amb);
+  const dir=new THREE.DirectionalLight(0xffffff,1.2);
+  dir.position.set(5,10,7);
+  previewScene.add(dir);
+  const rim=new THREE.DirectionalLight(0x54e7ff,0.6);
+  rim.position.set(-5,3,-5);
+  previewScene.add(rim);
+
+  // Floor
+  const floorGeo=new THREE.PlaneGeometry(10,10);
+  const floorMat=new THREE.MeshStandardMaterial({color:0x1a2535,roughness:0.8,metalness:0.1});
+  const floor=new THREE.Mesh(floorGeo,floorMat);
+  floor.rotation.x=-Math.PI/2;
+  floor.position.y=-0.01;
+  previewScene.add(floor);
+
+  // Create car
+  previewCar=buildPreviewCar();
+  previewScene.add(previewCar);
+
+  // Animate
+  function animatePreview(){
+    requestAnimationFrame(animatePreview);
+    if(previewCar){previewCar.rotation.y+=0.008}
+    previewRenderer.render(previewScene,previewCamera);
+  }
+  animatePreview();
+
+  // Handle resize
+  window.addEventListener("resize",()=>{
+    const nw=wrap.clientWidth,nh=wrap.clientHeight;
+    if(nw===0||nh===0)return;
+    previewCamera.aspect=nw/nh;
+    previewCamera.updateProjectionMatrix();
+    previewRenderer.setSize(nw,nh,false);
+  });
+}
+
+function buildPreviewCar(){
+  const g=new THREE.Group();
+  const col=new THREE.Color(cars[state.car].colour);
+  const mat=new THREE.MeshStandardMaterial({color:col,metalness:0.6,roughness:0.3});
+
+  // Body
+  const body=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.6,4.2),mat);
+  body.position.y=0.6;body.castShadow=true;g.add(body);
+
+  // Nose
+  const nose=new THREE.Mesh(new THREE.BoxGeometry(1.0,0.22,1.8),mat);
+  nose.position.set(0,0.5,-2.4);g.add(nose);
+
+  // Cockpit
+  const cockpitMat=new THREE.MeshStandardMaterial({color:0x101c2b,metalness:0.7,roughness:0.2});
+  const cockpit=new THREE.Mesh(new THREE.BoxGeometry(0.95,0.6,1.1),cockpitMat);
+  cockpit.position.set(0,1.0,-0.1);g.add(cockpit);
+
+  // Halo
+  const haloMat=new THREE.MeshStandardMaterial({color:0xd8e4ee,metalness:0.85,roughness:0.2});
+  const halo=new THREE.Mesh(new THREE.TorusGeometry(0.6,0.07,8,20),haloMat);
+  halo.rotation.x=Math.PI/2;halo.position.set(0,1.25,-0.05);g.add(halo);
+
+  // Wheels
+  const wheelMat=new THREE.MeshStandardMaterial({color:0x111318,roughness:0.9});
+  for(let x of [-1.15,1.15])for(let z of [-1.3,1.3]){
+    const w=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.45,0.3,18),wheelMat);
+    w.rotation.z=Math.PI/2;w.position.set(x,0.45,z);g.add(w);
+  }
+
+  // Rear wing
+  const wingMat=new THREE.MeshStandardMaterial({color:0x161c26,metalness:0.5,roughness:0.4});
+  const wing=new THREE.Mesh(new THREE.BoxGeometry(3.0,0.15,0.5),wingMat);
+  wing.position.set(0,0.9,1.95);g.add(wing);
+
+  // Driver helmet
+  const helmetMat=new THREE.MeshStandardMaterial({color:new THREE.Color(state.helmet),metalness:0.4,roughness:0.25});
+  const helmet=new THREE.Mesh(new THREE.SphereGeometry(0.35,16,12),helmetMat);
+  helmet.position.set(0,1.45,-0.1);g.add(helmet);
+
+  // Suit torso
+  const suitMat=new THREE.MeshStandardMaterial({color:new THREE.Color(state.suit),roughness:0.6});
+  const torso=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.4,0.3),suitMat);
+  torso.position.set(0,1.15,-0.1);g.add(torso);
+
+  return g;
+}
+
+function updatePreviewCar(){
+  if(!previewScene||!previewCar)return;
+  previewScene.remove(previewCar);
+  previewCar=buildPreviewCar();
+  previewScene.add(previewCar);
+}
+
+// ==================== RACE 3D ====================
+let scene,camera,renderer,clock,trackGroup,player,opponents=[],running=false,finished=false,progress=0,speed=0,boostEnergy=100,steer=0,lap=1,keys={},raceStart=0,finishOrder=[],lastToast=0;
+const TOTAL=2*Math.PI, RX=78, RZ=49, ROAD=15;
+
+function curve(t,offset=0){
+  let a=t*TOTAL;
+  let x=RX*Math.cos(a),z=RZ*Math.sin(a);
+  let nx=Math.cos(a),nz=Math.sin(a);
+  let len=Math.hypot(nx,nz);
+  return new THREE.Vector3(x+nx/len*offset,0,z+nz/len*offset);
+}
+function tangent(t){
+  let a=t*TOTAL;
+  return new THREE.Vector3(-RX*Math.sin(a),0,RZ*Math.cos(a)).normalize();
+}
+
+function makeCar(col,suit,helmet,isPlayer=false){
+  let g=new THREE.Group();
+  let body=new THREE.Mesh(new THREE.BoxGeometry(2.5,.65,4.8),new THREE.MeshStandardMaterial({color:col,metalness:.5,roughness:.3}));
+  body.position.y=.75;g.add(body);
+  let nose=new THREE.Mesh(new THREE.BoxGeometry(1.15,.25,2.1),new THREE.MeshStandardMaterial({color:col,metalness:.45,roughness:.28}));
+  nose.position.set(0,.58,-2.8);g.add(nose);
+  let cockpit=new THREE.Mesh(new THREE.BoxGeometry(1.1,.7,1.25),new THREE.MeshStandardMaterial({color:0x101c2b,metalness:.65,roughness:.18}));
+  cockpit.position.set(0,1.25,-.15);g.add(cockpit);
+  let halo=new THREE.Mesh(new THREE.TorusGeometry(.7,.09,8,24),new THREE.MeshStandardMaterial({color:0xd8e4ee,metalness:.8}));
+  halo.rotation.x=Math.PI/2;halo.position.set(0,1.5,-.1);g.add(halo);
+  for(let x of [-1.35,1.35])for(let z of [-1.5,1.5]){
+    let w=new THREE.Mesh(new THREE.CylinderGeometry(.53,.53,.34,16),new THREE.MeshStandardMaterial({color:0x111318,roughness:.85}));
+    w.rotation.z=Math.PI/2;w.position.set(x,.53,z);g.add(w);
+  }
+  let wing=new THREE.Mesh(new THREE.BoxGeometry(3.4,.18,.55),new THREE.MeshStandardMaterial({color:0x161c26,metalness:.4}));
+  wing.position.set(0,1.05,2.25);g.add(wing);
+  if(isPlayer){
+    let driver=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),new THREE.MeshStandardMaterial({color:0xffc9a1}));
+    driver.position.set(0,1.55,-.1);g.add(driver);
+    let helmetMesh=new THREE.Mesh(new THREE.SphereGeometry(.42,16,12),new THREE.MeshStandardMaterial({color:helmet,metalness:.35,roughness:.25}));
+    helmetMesh.position.set(0,1.78,-.1);g.add(helmetMesh);
+  }
+  g.userData={body};
+  return g;
+}
+
+function addTrack(){
+  trackGroup=new THREE.Group();scene.add(trackGroup);
+
+  // Main track surface (ring)
+  let shape=new THREE.Shape();
+  shape.absellipse(0,0,RX+ROAD/2,RZ+ROAD/2,0,Math.PI*2,false,0);
+  let hole=new THREE.Path();
+  hole.absellipse(0,0,RX-ROAD/2,RZ-ROAD/2,0,Math.PI*2,true,0);
+  shape.holes.push(hole);
+  let geom=new THREE.ShapeGeometry(shape,100);
+  let mesh=new THREE.Mesh(geom,new THREE.MeshStandardMaterial({color:0x303944,roughness:.92}));
+  mesh.rotation.x=-Math.PI/2;mesh.position.y=.05;trackGroup.add(mesh);
+
+  // Grass
+  let grass=new THREE.Mesh(new THREE.PlaneGeometry(500,350),new THREE.MeshStandardMaterial({color:0x27633d,roughness:1}));
+  grass.rotation.x=-Math.PI/2;grass.position.y=-.12;trackGroup.add(grass);
+
+  // Track edge lines
+  for(let edge of [-1,1]){
+    let pts=[];
+    for(let i=0;i<=240;i++){
+      let p=curve(i/240,edge*(ROAD/2+.8));
+      pts.push(new THREE.Vector3(p.x,.45,p.z));
+    }
+    let line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:edge===1?0xffffff:0xffd33f}));
+    trackGroup.add(line);
+  }
+
+  // Kerbs
+  for(let i=0;i<80;i++){
+    let t=i/80;
+    let p=curve(t,ROAD/2+2.1);
+    let b=new THREE.Mesh(new THREE.BoxGeometry(2.1,.65,1.1),new THREE.MeshStandardMaterial({color:i%2?0xe83d48:0xf2f2f2}));
+    b.position.set(p.x,.35,p.z);
+    b.lookAt(p.x+tangent(t).x,.35,p.z+tangent(t).z);
+    trackGroup.add(b);
+  }
+
+  // Grandstands
+  for(let i=0;i<16;i++){
+    let t=i/16,p=curve(t,ROAD/2+12);
+    let stand=new THREE.Mesh(new THREE.BoxGeometry(12,5,5),new THREE.MeshStandardMaterial({color:i%2?0x334c68:0x42566b}));
+    stand.position.set(p.x,2.4,p.z);
+    stand.lookAt(0,2.4,0);
+    trackGroup.add(stand);
+  }
+
+  // Floodlights
+  for(let i=0;i<12;i++){
+    let t=i/12+.025,p=curve(t,-ROAD/2-10);
+    let pole=new THREE.Group();
+    let post=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,12,8),new THREE.MeshStandardMaterial({color:0x647080,metalness:.7}));
+    post.position.y=6;pole.add(post);
+    let lamp=new THREE.Mesh(new THREE.BoxGeometry(2.8,.35,.7),new THREE.MeshBasicMaterial({color:0xfff1c4}));
+    lamp.position.y=12;pole.add(lamp);
+    pole.position.set(p.x,0,p.z);
+    trackGroup.add(pole);
+  }
+
+  // Start/finish gantry
+  let gantry=new THREE.Group();
+  let beam=new THREE.Mesh(new THREE.BoxGeometry(ROAD+8,.7,1),new THREE.MeshStandardMaterial({color:0x151d29,metalness:.5}));
+  beam.position.y=10;gantry.add(beam);
+  for(let x of [-ROAD/2-3,ROAD/2+3]){
+    let post=new THREE.Mesh(new THREE.BoxGeometry(.8,10,.8),new THREE.MeshStandardMaterial({color:0x151d29}));
+    post.position.set(x,5,0);gantry.add(post);
+  }
+  gantry.position.set(RX+ROAD/2+2,0,0);
+  gantry.rotation.y=Math.PI/2;
+  trackGroup.add(gantry);
+
+  // Advertising boards around track
+  for(let i=0;i<30;i++){
+    let t=i/30;
+    let p=curve(t,-ROAD/2-3.5);
+    let board=new THREE.Mesh(new THREE.BoxGeometry(3,1.2,0.2),new THREE.MeshStandardMaterial({color:i%3===0?0x54e7ff:(i%3===1?0xffd36a:0xff4d4d)}));
+    board.position.set(p.x,0.8,p.z);
+    board.lookAt(0,0.8,0);
+    trackGroup.add(board);
+  }
+}
+
+function init3D(){
+  if(renderer){renderer.dispose();$("#game").innerHTML=""}
+  scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x8ab5ce);
+  scene.fog=new THREE.Fog(0x9db9c6,170,330);
+  camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,800);
+  renderer=new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.shadowMap.enabled=true;
+  $("#game").appendChild(renderer.domElement);
+
+  scene.add(new THREE.HemisphereLight(0xd8efff,0x35513b,1.35));
+  let sun=new THREE.DirectionalLight(0xfff0d7,2.0);
+  sun.position.set(60,100,20);
+  sun.castShadow=true;
+  scene.add(sun);
+
+  addTrack();
+}
+
+function createGrid(){
+  opponents=[];finishOrder=[];
+  let colours=["#f5a623","#43a6ff","#f44366","#a78bfa","#e8e8e8","#36c99a","#ff7b42","#cbd5e1"];
+  for(let i=0;i<8;i++){
+    let t=-.012-i*.009,offset=(i%2?3.5:-3.5);
+    let mesh=makeCar(new THREE.Color(colours[i]),"#fff","#fff",false);
+    scene.add(mesh);
+    opponents.push({
+      mesh,t,offset,
+      speed:rand(.082,.096),
+      skill:rand(.9,1.08),
+      name:["M. Vega","L. Chen","A. Okafor","J. Silva","K. Novak","S. Patel","D. Rossi","T. Brooks"][i],
+      done:false
+    });
+  }
+  player=makeCar(new THREE.Color(state.suit),state.suit,state.helmet,true);
+  scene.add(player);
+}
+
+function placeCar(obj,t,offset){
+  let p=curve(t,offset),tan=tangent(t);
+  obj.position.set(p.x,.1,p.z);
+  obj.rotation.y=Math.atan2(-tan.x,-tan.z);
+}
+
+function updateBoard(){
+  let standings=[{name:state.name,t:progress,me:true},...opponents.map(o=>({name:o.name,t:o.t,me:false}))].sort((a,b)=>b.t-a.t);
+  $("#leaderboard").innerHTML=standings.map((o,i)=>`<div class="lbrow ${o.me?"me":""}"><span>${i+1}. ${o.name}</span><b>${o.me?"YOU":""}</b></div>`).join("");
+  $("#position").textContent=(standings.findIndex(x=>x.me)+1)+" / 9";
+}
+
+// ==================== RACE FLOW ====================
+function start(){
+  state.name=$("#driverName").value.trim()||state.name;
+  state.suit=$("#suitColor").value;
+  state.helmet=$("#helmetColor").value;
+  state.laps=+$("#laps").value;
+  save();
+
+  init3D();createGrid();
+  progress=0;speed=0;lap=1;boostEnergy=100;steer=0;finished=false;running=true;
+  raceStart=performance.now();clock=new THREE.Clock();
+
+  opponents.forEach((o,i)=>placeCar(o.mesh,o.t,o.offset));
+  placeCar(player,0,0);
+
+  $("#hud").style.display="block";
+  show("menu");
+  document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));
+
+  $("#lap").textContent="1 / "+state.laps;
+  $("#speed").innerHTML='0 <small style="font-size:.7rem">KM/H</small>';
+  $("#raceProgress").style.width="0%";
+  $("#boostFill").style.width="100%";
+  updateBoard();
+  countdown();
+}
+
+function countdown(){
+  let n=3;
+  $("#countdown").style.display="grid";
+  $("#countdown").textContent=n;
+  let timer=setInterval(()=>{
+    n--;
+    $("#countdown").textContent=n>0?n:"GO!";
+    if(n<0){clearInterval(timer);$("#countdown").style.display="none";raceStart=performance.now()}
+  },850);
+}
+
+function finishRace(){
+  if(finished)return;
+  finished=true;running=false;
+  $("#hud").style.display="none";
+
+  let rows=[{name:state.name,t:progress,me:true},...opponents.map(o=>({name:o.name,t:o.t,me:false}))].sort((a,b)=>b.t-a.t);
+  let rank=rows.findIndex(x=>x.me)+1;
+  let pts=[25,18,15,12,10,8,6,4,2][rank-1]||0;
+  state.points+=pts;
+  let reward=[500,350,250,180,140,110,90,70,50][rank-1]||40;
+  state.credits+=reward;
+  state.raceNo++;
+  save();
+
+  $("#resultTitle").textContent=rank===1?"GRAND PRIX WINNER!":"RACE CLASSIFIED";
+  $("#resultSummary").textContent=`${state.name}, you finished P${rank}. You earned ${pts} championship points and ${reward} garage credits.`;
+  $("#resultRows").innerHTML=rows.map((r,i)=>`<div class="result"><b>P${i+1}</b><span>${r.name}${r.me?" (YOU)":""}</span><b>${i===0?"25 PTS":([25,18,15,12,10,8,6,4,2][i]||0)+" PTS"}</b></div>`).join("");
+  $("#champPoints").textContent=state.points;
+  $("#resultCredits").textContent=state.credits;
+  show("results");
+}
+
+function update(dt){
+  if(!running||finished)return;
+
+  let accel=42+(state.engine-1)*3.2;
+  let top=cars[state.car].top+(state.engine-1)*4;
+  let throttle=(keys.ArrowUp||keys.KeyW||keys.gas)?1:0;
+  let brake=(keys.ArrowDown||keys.KeyS)?1:0;
+  let boosting=(keys.ShiftLeft||keys.ShiftRight||keys.Space||keys.boost)&&boostEnergy>0&&throttle;
+
+  if(throttle)speed+=accel*dt;
+  else speed-=14*dt;
+  if(brake)speed-=48*dt;
+
+  if(boosting){speed+=38*dt;boostEnergy-=20*dt}
+  else boostEnergy=Math.min(100,boostEnergy+(9+(state.boost-1)*2)*dt);
+
+  speed=clamp(speed,0,top+(boosting?18+(state.boost-1)*2:0));
+
+  let steering=(keys.ArrowLeft||keys.KeyA?-1:0)+(keys.ArrowRight||keys.KeyD?1:0);
+  steer+=(steering-steer)*Math.min(1,dt*8);
+
+  let grip=state.grip*.12+cars[state.car].grip*.16;
+  let speedFactor=.42+speed/100;
+  let delta=dt*(speed/5)/(Math.PI*2*Math.sqrt(RX*RZ)/2);
+  progress+=delta;
+
+  let p=curve(progress,steer*ROAD*.28*speedFactor*grip);
+  placeCar(player,progress,steer*ROAD*.28*speedFactor*grip);
+
+  for(let o of opponents){
+    if(!o.done){
+      o.t+=dt*o.speed*o.skill*(speed>75?.98:1);
+      placeCar(o.mesh,o.t,o.offset+Math.sin(o.t*8)*.35);
+      if(o.t>=state.laps){o.done=true;finishOrder.push(o)}
+    }
+  }
+
+  let newLap=Math.floor(progress)+1;
+  if(newLap!==lap&&newLap<=state.laps){lap=newLap;toast("LAP "+lap)}
+
+  $("#lap").textContent=Math.min(lap,state.laps)+" / "+state.laps;
+  $("#speed").innerHTML=Math.round(speed*3.1)+' <small style="font-size:.7rem">KM/H</small>';
+  $("#raceProgress").style.width=(clamp(progress/state.laps,0,1)*100)+"%";
+  $("#boostFill").style.width=boostEnergy+"%";
+  updateBoard();
+
+  let tan=tangent(progress);
+  let camPos=player.position.clone().add(new THREE.Vector3(tan.x*-13,8,tan.z*-13));
+  camera.position.lerp(camPos,1-Math.pow(.001,dt));
+  let look=player.position.clone().add(new THREE.Vector3(tan.x*9,1.5,tan.z*9));
+  camera.lookAt(look);
+
+  if(progress>=state.laps)finishRace();
+  renderer.render(scene,camera);
+}
+
+function loop(){
+  requestAnimationFrame(loop);
+  if(renderer&&running){let dt=Math.min(clock.getDelta(),.04);update(dt)}
+  else if(renderer&&!finished){renderer.render(scene,camera)}
+}
+
+// ==================== PHONE SYSTEM ====================
+const conversations={
+  engineer:{
+    name:"Race Engineer",
+    messages:[
+      {from:"engineer",text:"Hey champ, how are you feeling for the race?"},
+      {from:"player",text:"Ready to go! What's the strategy?"},
+      {from:"engineer",text:"We're planning a one-stop. Push hard early, manage tyres."}
+    ],
+    responses:{
+      "strategy":["We're thinking one-stop, soft to hard.","Let's go aggressive — two-stop might work with the safety car.","Keep it simple: one stop, manage the tyres."],
+      "tyres":["The softs are holding up well. Push when you can.","Tyres look good. Watch the rear left through turn 3.","Manage the degradation — we need them to last."],
+      "weather":["Forecast says dry for now. Stay sharp.","Could be rain later — be ready to adapt.","It's going to be a dry race. Focus on pace."],
+      "default":["Copy that. Keep pushing.","Understood. Let's bring it home.","Good. Focus on your marks.","We're behind you. Push now!"]
+    }
+  },
+  manager:{
+    name:"Team Manager",
+    messages:[
+      {from:"manager",text:"Good performance last race. Keep it up!"},
+      {from:"player",text:"Thanks, I'm pushing hard."},
+      {from:"manager",text:"Contract talks are progressing well. We'll discuss soon."}
+    ],
+    responses:{
+      "contract":["We're preparing a new deal. Expect something soon.","The board is impressed. We want you long-term.","Let's talk numbers after the next race."],
+      "performance":["You're exceeding expectations. Keep it up.","Solid results. The team is pleased.","We need more consistency. Focus on finishing."],
+      "default":["Keep up the good work.","The team appreciates your effort.","Let's keep this momentum going.","We're watching closely. Impress us."]
+    }
+  },
+  principal:{
+    name:"Team Principal",
+    messages:[
+      {from:"principal",text:"We expect a podium finish this weekend."},
+      {from:"player",text:"I'll do my best for the team."},
+      {from:"principal",text:"That's what I like to hear. Good luck."}
+    ],
+    responses:{
+      "podium":["A podium is the minimum. Deliver it.","We need points. Bring the car home in the top three.","The board expects results. Show them."],
+      "pressure":["There's pressure, but I believe in you.","Focus on your race. Block out the noise.","Deliver when it counts."],
+      "default":["Good. Now go prove it.","The team is behind you.","Show us what you've got.","Results matter. Focus."]
+    }
+  },
+  teammate:{
+    name:"Teammate",
+    messages:[
+      {from:"teammate",text:"Good luck out there today. May the best man win!"},
+      {from:"player",text:"You too. Let's push the team forward."},
+      {from:"teammate",text:"Deal. See you on track."}
+    ],
+    responses:{
+      "rivalry":["I'm going to beat you today. Fair and square.","May the best driver win. I plan to be faster.","Let's see who's quicker. Good luck."],
+      "team":["Let's work together to get the team points.","Team first. We push together.","I've got your back. Let's bring it home."],
+      "default":["See you out there.","Let's have a good race.","Push hard.","Race you fair and square."]
+    }
+  },
+  friend:{
+    name:"Friend",
+    messages:[
+      {from:"friend",text:"Mate, you were flying last race! Let's grab dinner soon."},
+      {from:"player",text:"Thanks! I'm free after the next race."},
+      {from:"friend",text:"Perfect, I'll book a table."}
+    ],
+    responses:{
+      "dinner":["I'll book the place. You just bring your appetite!","Great, see you there. I'll order for us.","Perfect. I know a great spot."],
+      "support":["You're doing amazing. Keep going!","Proud of you, mate. Keep pushing.","You've got this. We're all behind you."],
+      "default":["Sounds good!","Let's catch up soon.","Keep crushing it!","See you soon, mate."]
+    }
+  },
+  love:{
+    name:"Love Interest",
+    messages:[
+      {from:"love",text:"I watched your race. You were amazing! 😊"},
+      {from:"player",text:"Thank you! That means a lot."},
+      {from:"love",text:"When can I see you next? I miss you."}
+    ],
+    responses:{
+      "date":["I'd love that. Let's plan something soon.","I'm free after the weekend. Dinner?","I miss you too. Let's make it happen."],
+      "support":["You're incredible. I'm so proud of you.","Keep chasing your dreams. I'm here for you.","You inspire me every day."],
+      "default":["Thinking of you. 😊","Can't wait to see you.","You make me happy.","Miss you already."]
+    }
+  }
+};
+
+function openPhone(){
+  $("#phoneOverlay").classList.add("active");
+  $("#phoneContent").style.display="block";
+  $("#phoneConversation").style.display="none";
+  renderContacts();
+}
+
+function renderContacts(){
+  const content=$("#phoneContent");
+  content.innerHTML="";
+  Object.keys(conversations).forEach(key=>{
+    const conv=conversations[key];
+    const displayName=state.contactNames[key]||conv.name;
+    const item=document.createElement("div");
+    item.className="contact-item";
+    item.dataset.contact=key;
+    item.innerHTML=`
+      <div class="avatar">${displayName.substring(0,2).toUpperCase()}</div>
+      <div class="name">${displayName}</div>
+      <button class="rename-btn" data-rename="${key}">✏️</button>
+    `;
+    item.onclick=(e)=>{
+      if(e.target.classList.contains("rename-btn"))return;
+      openConversation(key);
+    };
+    content.appendChild(item);
+  });
+
+  // Rename buttons
+  content.querySelectorAll(".rename-btn").forEach(btn=>{
+    btn.onclick=(e)=>{
+      e.stopPropagation();
+      const key=btn.dataset.rename;
+      const current=state.contactNames[key]||conversations[key].name;
+      const newName=prompt("Enter new contact name:",current);
+      if(newName&&newName.trim()){
+        state.contactNames[key]=newName.trim();
+        save();
+        renderContacts();
+      }
+    };
+  });
+}
+
+function openConversation(contact){
+  const conv=conversations[contact];
+  const displayName=state.contactNames[contact]||conv.name;
+  $("#phoneContent").style.display="none";
+  $("#phoneConversation").style.display="flex";
+
+  const msgDiv=$("#conversationMessages");
+  msgDiv.innerHTML="";
+
+  conv.messages.forEach(msg=>{
+    const bubble=document.createElement("div");
+    bubble.className=`message-bubble ${msg.from==="player"?"sent":""}`;
+    bubble.textContent=msg.text;
+    msgDiv.appendChild(bubble);
+  });
+  msgDiv.scrollTop=msgDiv.scrollHeight;
+
+  // Store active contact
+  window._activeContact=contact;
+}
+
+function sendMessage(){
+  const input=$("#phoneMessageInput");
+  const text=input.value.trim();
+  if(!text)return;
+
+  const contact=window._activeContact;
+  if(!contact)return;
+
+  const conv=conversations[contact];
+  conv.messages.push({from:"player",text:text});
+
+  const msgDiv=$("#conversationMessages");
+  const bubble=document.createElement("div");
+  bubble.className="message-bubble sent";
+  bubble.textContent=text;
+  msgDiv.appendChild(bubble);
+  input.value="";
+  msgDiv.scrollTop=msgDiv.scrollHeight;
+
+  // Smart AI reply
+  setTimeout(()=>{
+    const lowerText=text.toLowerCase();
+    let response;
+
+    // Check response categories
+    const responses=conv.responses;
+    if(lowerText.includes("strategy")&&responses.strategy){
+      response=responses.strategy[Math.floor(Math.random()*responses.strategy.length)];
+    }else if(lowerText.includes("tyre")||lowerText.includes("tire")&&responses.tyres){
+      response=responses.tyres[Math.floor(Math.random()*responses.tyres.length)];
+    }else if((lowerText.includes("weather")||lowerText.includes("rain"))&&responses.weather){
+      response=responses.weather[Math.floor(Math.random()*responses.weather.length)];
+    }else if((lowerText.includes("contract")||lowerText.includes("deal")||lowerText.includes("renew"))&&responses.contract){
+      response=responses.contract[Math.floor(Math.random()*responses.contract.length)];
+    }else if((lowerText.includes("perform")||lowerText.includes("result"))&&responses.performance){
+      response=responses.performance[Math.floor(Math.random()*responses.performance.length)];
+    }else if((lowerText.includes("podium")||lowerText.includes("win"))&&responses.podium){
+      response=responses.podium[Math.floor(Math.random()*responses.podium.length)];
+    }else if((lowerText.includes("pressure")||lowerText.includes("nervous"))&&responses.pressure){
+      response=responses.pressure[Math.floor(Math.random()*responses.pressure.length)];
+    }else if((lowerText.includes("rival")||lowerText.includes("beat"))&&responses.rivalry){
+      response=responses.rivalry[Math.floor(Math.random()*responses.rivalry.length)];
+    }else if((lowerText.includes("team")||lowerText.includes("together"))&&responses.team){
+      response=responses.team[Math.floor(Math.random()*responses.team.length)];
+    }else if((lowerText.includes("dinner")||lowerText.includes("eat")||lowerText.includes("food"))&&responses.dinner){
+      response=responses.dinner[Math.floor(Math.random()*responses.dinner.length)];
+    }else if((lowerText.includes("date")||lowerText.includes("see you")||lowerText.includes("miss"))&&responses.date){
+      response=responses.date[Math.floor(Math.random()*responses.date.length)];
+    }else if((lowerText.includes("support")||lowerText.includes("proud")||lowerText.includes("believe"))&&responses.support){
+      response=responses.support[Math.floor(Math.random()*responses.support.length)];
+    }else{
+      // Default responses based on contact personality
+      const defaults=responses.default;
+      response=defaults[Math.floor(Math.random()*defaults.length)];
+    }
+
+    conv.messages.push({from:contact,text:response});
+
+    const replyBubble=document.createElement("div");
+    replyBubble.className="message-bubble";
+    replyBubble.textContent=response;
+    msgDiv.appendChild(replyBubble);
+    msgDiv.scrollTop=msgDiv.scrollHeight;
+  },800+Math.random()*600);
+}
+
+// ==================== EVENT LISTENERS ====================
+$("#toGarage").onclick=()=>{renderCars();show("garage")};
+$("#backMenu").onclick=()=>show("menu");
+$("#toTune").onclick=()=>{
+  state.name=$("#driverName").value.trim()||"Rookie Racer";
+  state.suit=$("#suitColor").value;
+  state.helmet=$("#helmetColor").value;
+  state.laps=+$("#laps").value;
+  updateTune();
+  show("tuning");
+  // Initialize preview after screen is visible
+  setTimeout(()=>{initPreview();updatePreviewCar()},100);
+};
+$("#backGarage").onclick=()=>show("garage");
+
+["engine","grip","boost"].forEach(k=>$("#"+k).oninput=()=>{
+  state[k]=+$("#"+k).value;
+  updateTune();
+});
+
+$("#buyUpgrades").onclick=()=>{
+  let cost=state.selectedCost;
+  if(cost>state.credits){toast("Not enough credits");return}
+  state.credits-=cost;
+  toast("Upgrades purchased");
+  updateTune();
+  save();
+  updatePreviewCar();
+};
+
+$("#resultGarage").onclick=()=>{renderCars();show("garage")};
+$("#startRace").onclick=start;
+$("#nextRace").onclick=()=>{renderCars();show("garage")};
+
+// Mobile controls
+$("#gasBtn").onpointerdown=()=>keys.gas=true;
+$("#gasBtn").onpointerup=$("#gasBtn").onpointercancel=()=>keys.gas=false;
+$("#boostBtn").onpointerdown=()=>keys.boost=true;
+$("#boostBtn").onpointerup=$("#boostBtn").onpointercancel=()=>keys.boost=false;
+$("#leftBtn").onpointerdown=()=>keys.ArrowLeft=true;
+$("#leftBtn").onpointerup=$("#leftBtn").onpointercancel=()=>keys.ArrowLeft=false;
+$("#rightBtn").onpointerdown=()=>keys.ArrowRight=true;
+$("#rightBtn").onpointerup=$("#rightBtn").onpointercancel=()=>keys.ArrowRight=false;
+
+// Keyboard
+addEventListener("keydown",e=>{
+  keys[e.code]=true;
+  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();
+});
+addEventListener("keyup",e=>keys[e.code]=false);
+
+// Resize
+addEventListener("resize",()=>{
+  if(camera&&renderer){
+    camera.aspect=innerWidth/innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth,innerHeight);
+  }
+});
+
+// Phone controls
+$("#closePhone").onclick=()=>{$("#phoneOverlay").classList.remove("active")};
+$("#backToContacts").onclick=()=>{
+  $("#phoneContent").style.display="block";
+  $("#phoneConversation").style.display="none";
+  renderContacts();
+};
+$("#sendMessageBtn").onclick=sendMessage;
+$("#phoneMessageInput").onkeydown=(e)=>{if(e.key==="Enter")sendMessage()};
+
+// Make phone accessible from tuning screen too
+document.addEventListener("keydown",e=>{
+  if(e.key.toLowerCase()==="p"&&!$("#phoneOverlay").classList.contains("active")){
+    openPhone();
+  }
+});
+
+// Initialize
+renderCars();
+updateTune();
+loop();
+})();
+</script>
 </body>
 </html>
