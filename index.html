@@ -77,7 +77,7 @@ table.grid-table tr.me{background:#2ad4ff11;color:#2ad4ff;font-weight:700}
 #speed3d{font-size:1.7rem;color:#54e7ff}#lap3d{color:#ffd36a}#gear3d{color:#f7c948}
 #racebar{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(40vw,400px);height:5px;background:#ffffff2a;border-radius:10px;overflow:hidden}
 #racebar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#54e7ff,#ffd36a)}
-#leaderboard{position:fixed;right:14px;top:82px;width:170px;background:#07111dcc;border:1px solid #ffffff25;border-radius:10px;padding:8px;font-size:.7rem;display:none;z-index:7;max-height:60vh;overflow-y:auto}
+#leaderboard{position:fixed;right:14px;top:82px;width:180px;background:#07111dcc;border:1px solid #ffffff25;border-radius:10px;padding:8px;font-size:.7rem;display:none;z-index:7;max-height:60vh;overflow-y:auto}
 .lbrow{display:flex;justify-content:space-between;padding:3px 2px;color:#c4d0df}
 .lbrow.me{color:#ffd36a;font-weight:1000}
 #boostWrap{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);width:min(300px,56vw);text-align:center;display:none;z-index:7}
@@ -102,7 +102,6 @@ table.grid-table tr.me{background:#2ad4ff11;color:#2ad4ff;font-weight:700}
 #pauseOverlay button{width:100%;margin-bottom:10px;padding:12px}
 .dialogue-box{background:#0b0e14;border:1px solid #2a3140;border-radius:12px;padding:14px;margin-bottom:10px;font-size:12px;line-height:1.5}
 .dialogue-speaker{font-weight:800;color:#f7c948;font-size:11px;text-transform:uppercase;margin-bottom:4px}
-.dialogue-answer{color:#2ad4ff}
 textarea{width:100%;background:#0b0e14;border:1px solid #2a3140;border-radius:10px;padding:10px;color:#fff;font-family:inherit;font-size:12px;resize:vertical;min-height:60px}
 </style>
 </head>
@@ -152,7 +151,7 @@ textarea{width:100%;background:#0b0e14;border:1px solid #2a3140;border-radius:10
                     <button class="btn btn-small" id="btnQuickSim">QUICK SIM</button>
                 </div>
                 <div class="mt-2" style="color:#8f9bb3;font-size:11px;">
-                    <b>↑/W</b> throttle · <b>←→/A D</b> steer · <b>Shift/Space</b> boost · <b>B</b> brake · <b>C</b> camera · <b>Esc</b> pause
+                    <b>↑/W</b> throttle · <b>←→/A D</b> steer · <b>Shift/Space</b> boost · <b>↓/S</b> brake · <b>C</b> camera · <b>Esc</b> pause
                 </div>
             </div>
             <div class="panel">
@@ -341,7 +340,6 @@ textarea{width:100%;background:#0b0e14;border:1px solid #2a3140;border-radius:10
     <button class="touch" id="rightBtn">▶</button>
     <button class="touch" id="gasBtn">▲</button>
 </div>
-
 <div id="pauseHud"><button id="pauseBtn">⏸</button></div>
 <div id="overlay"><div class="overlay-box" id="overlayBox"></div></div>
 
@@ -355,6 +353,21 @@ const $=s=>document.querySelector(s), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), 
 const CATEGORIES=['Karting','F4','F3','F2','F1'];
 const CATEGORY_POINTS=[0,5,12,25,40];
 const CATEGORY_SALARIES=[0,25000,80000,250000,1500000];
+const LOWER_TEAMS={
+  'Karting':'Family Karting','F4':'Van Amersfoort','F3':'Prema Racing','F2':'Virtuosi Racing'
+};
+const TEAM_COLORS={
+  'Mercedes':'#00d2be','Ferrari':'#e53935','Red Bull Racing':'#1e41ff','McLaren':'#ff8700',
+  'Racing Bulls':'#6692ff','Alpine':'#0090ff','Haas F1 Team':'#ffffff','Audi':'#bb0a30',
+  'Williams':'#64c4ff','Aston Martin':'#006f62','Cadillac':'#c9a227',
+  'Family Karting':'#e53935','Van Amersfoort':'#1479e8','Prema Racing':'#ffc928','Virtuosi Racing':'#9b59d0'
+};
+const TEAMMATE_NAMES={
+  'Family Karting':'J. Müller','Van Amersfoort':'K. Lindblad','Prema Racing':'A. Antonelli','Virtuosi Racing':'O. Bearman',
+  'Mercedes':'Kimi Antonelli','Ferrari':'Lewis Hamilton','Red Bull Racing':'Isack Hadjar','McLaren':'Oscar Piastri',
+  'Racing Bulls':'Arvid Lindblad','Alpine':'Franco Colapinto','Haas F1 Team':'Rafael Camara','Audi':'Gabriel Bortoleto',
+  'Williams':'Alexander Albon','Aston Martin':'Lance Stroll','Cadillac':'Valtteri Bottas'
+};
 
 const CALENDAR=[
   {gp:'Australian GP',city:'Melbourne',country:'Australia',venue:'Albert Park Circuit',laps:6,rx:82,rz:52,road:15,overtaking:0.8,rain:0.15},
@@ -383,62 +396,45 @@ const CALENDAR=[
 ];
 
 const F1_GRID=[
-  {pos:1,name:'George Russell',team:'Mercedes',pts:736},
-  {pos:2,name:'Kimi Antonelli',team:'Mercedes',pts:0},
-  {pos:3,name:'Charles Leclerc',team:'Ferrari',pts:545},
-  {pos:4,name:'Lewis Hamilton',team:'Ferrari',pts:0},
-  {pos:5,name:'Max Verstappen',team:'Red Bull Racing',pts:485},
-  {pos:6,name:'Isack Hadjar',team:'Red Bull Racing',pts:0},
-  {pos:7,name:'Lando Norris',team:'McLaren',pts:484},
-  {pos:8,name:'Oscar Piastri',team:'McLaren',pts:0},
-  {pos:9,name:'Liam Lawson',team:'Racing Bulls',pts:116},
-  {pos:10,name:'Arvid Lindblad',team:'Racing Bulls',pts:0},
-  {pos:11,name:'Pierre Gasly',team:'Alpine',pts:89},
-  {pos:12,name:'Franco Colapinto',team:'Alpine',pts:0},
-  {pos:13,name:'Oliver Bearman',team:'Haas F1 Team',pts:32},
-  {pos:14,name:'Rafael Camara',team:'Haas F1 Team',pts:0},
-  {pos:15,name:'Nico Hulkenberg',team:'Audi',pts:29},
-  {pos:16,name:'Gabriel Bortoleto',team:'Audi',pts:0},
-  {pos:17,name:'Carlos Sainz',team:'Williams',pts:16},
-  {pos:18,name:'Alexander Albon',team:'Williams',pts:0},
-  {pos:19,name:'Fernando Alonso',team:'Aston Martin',pts:7},
-  {pos:20,name:'Lance Stroll',team:'Aston Martin',pts:0},
-  {pos:21,name:'Sergio Perez',team:'Cadillac',pts:0},
-  {pos:22,name:'Valtteri Bottas',team:'Cadillac',pts:0}
+  {name:'George Russell',team:'Mercedes'},
+  {name:'Kimi Antonelli',team:'Mercedes'},
+  {name:'Charles Leclerc',team:'Ferrari'},
+  {name:'Lewis Hamilton',team:'Ferrari'},
+  {name:'Max Verstappen',team:'Red Bull Racing'},
+  {name:'Isack Hadjar',team:'Red Bull Racing'},
+  {name:'Lando Norris',team:'McLaren'},
+  {name:'Oscar Piastri',team:'McLaren'},
+  {name:'Liam Lawson',team:'Racing Bulls'},
+  {name:'Arvid Lindblad',team:'Racing Bulls'},
+  {name:'Pierre Gasly',team:'Alpine'},
+  {name:'Franco Colapinto',team:'Alpine'},
+  {name:'Oliver Bearman',team:'Haas F1 Team'},
+  {name:'Rafael Camara',team:'Haas F1 Team'},
+  {name:'Nico Hulkenberg',team:'Audi'},
+  {name:'Gabriel Bortoleto',team:'Audi'},
+  {name:'Carlos Sainz',team:'Williams'},
+  {name:'Alexander Albon',team:'Williams'},
+  {name:'Fernando Alonso',team:'Aston Martin'},
+  {name:'Lance Stroll',team:'Aston Martin'},
+  {name:'Sergio Perez',team:'Cadillac'},
+  {name:'Valtteri Bottas',team:'Cadillac'}
 ];
 const CONSTRUCTORS=[
-  {pos:1,team:'Mercedes',pts:736,drivers:'George Russell, Kimi Antonelli'},
-  {pos:2,team:'Ferrari',pts:545,drivers:'Charles Leclerc, Lewis Hamilton'},
-  {pos:3,team:'Red Bull Racing',pts:485,drivers:'Max Verstappen, Isack Hadjar'},
-  {pos:4,team:'McLaren',pts:484,drivers:'Lando Norris, Oscar Piastri'},
-  {pos:5,team:'Racing Bulls',pts:116,drivers:'Liam Lawson, Arvid Lindblad'},
-  {pos:6,team:'Alpine',pts:89,drivers:'Pierre Gasly, Franco Colapinto'},
-  {pos:7,team:'Haas F1 Team',pts:32,drivers:'Oliver Bearman, Rafael Camara'},
-  {pos:8,team:'Audi',pts:29,drivers:'Nico Hulkenberg, Gabriel Bortoleto'},
-  {pos:9,team:'Williams',pts:16,drivers:'Carlos Sainz, Alexander Albon'},
-  {pos:10,team:'Aston Martin',pts:7,drivers:'Fernando Alonso, Lance Stroll'},
-  {pos:11,team:'Cadillac',pts:0,drivers:'Sergio Perez, Valtteri Bottas'}
+  {team:'Mercedes',drivers:'George Russell, Kimi Antonelli'},
+  {team:'Ferrari',drivers:'Charles Leclerc, Lewis Hamilton'},
+  {team:'Red Bull Racing',drivers:'Max Verstappen, Isack Hadjar'},
+  {team:'McLaren',drivers:'Lando Norris, Oscar Piastri'},
+  {team:'Racing Bulls',drivers:'Liam Lawson, Arvid Lindblad'},
+  {team:'Alpine',drivers:'Pierre Gasly, Franco Colapinto'},
+  {team:'Haas F1 Team',drivers:'Oliver Bearman, Rafael Camara'},
+  {team:'Audi',drivers:'Nico Hulkenberg, Gabriel Bortoleto'},
+  {team:'Williams',drivers:'Carlos Sainz, Alexander Albon'},
+  {team:'Aston Martin',drivers:'Fernando Alonso, Lance Stroll'},
+  {team:'Cadillac',drivers:'Sergio Perez, Valtteri Bottas'}
 ];
 
-const TEAM_COLORS={
-  'Mercedes':'#00d2be','Ferrari':'#e53935','Red Bull Racing':'#1e41ff','McLaren':'#ff8700',
-  'Racing Bulls':'#6692ff','Alpine':'#0090ff','Haas F1 Team':'#ffffff','Audi':'#bb0a30',
-  'Williams':'#64c4ff','Aston Martin':'#006f62','Cadillac':'#c9a227',
-  'Family Karting':'#e53935','Van Amersfoort':'#1479e8','Prema Racing':'#ffc928','Virtuosi Racing':'#9b59d0'
-};
-const LOWER_NAMES={
-  'Karting':'Family Karting','F4':'Van Amersfoort','F3':'Prema Racing','F2':'Virtuosi Racing','F1':'—'
-};
 const AI_DIFFICULTIES=['Rookie','Pro','Legend'];
 const CAMERAS=['Chase','Cockpit','T-Cam','Trackside'];
-const SPONSORS=[
-  {name:'Red Bull',income:50000,minMedia:60},
-  {name:'Rolex',income:30000,minMedia:50},
-  {name:'Petronas',income:25000,minMedia:40},
-  {name:'DHL',income:20000,minMedia:30},
-  {name:'Pirelli',income:15000,minMedia:20},
-  {name:'Local Dealer',income:8000,minMedia:0}
-];
 
 /* ===== STATE ===== */
 let state={
@@ -449,7 +445,7 @@ let state={
   pendingMediaQuestion:null,teammateRivalry:20,contractOffer:120000,
   driverStatus:'#2 Driver',
   tireCompound:'medium',tireWear:0,fuelLoad:100,pitStops:0,weather:'Dry',
-  safetyCar:false,qualifyingDone:false,practiceDone:false,gridPosition:8,
+  qualifyingDone:false,practiceDone:false,gridPosition:8,
   devAero:1,devEngine:1,devReliability:1,costCap:0,
   statRaces:0,statWins:0,statPodiums:0,statPoles:0,statFastest:0,statChampionships:0,
   hofBestSeason:0,hofMostWins:0,hofLegacy:0,
@@ -460,29 +456,36 @@ let state={
   lastLapTime:0,bestLapTime:0,
   seasonPoints:0,seasonWins:0,
   f1Standings:null,
-  transferOffers:[],
-  activeTeamIdx:0,
-  currentGridOverride:null
+  playerName:'YOU'
 };
 function initStandings(){
   if(!state.f1Standings){
     state.f1Standings={};
-    F1_GRID.forEach(d=>{state.f1Standings[d.name]={pts:d.pts,team:d.team}});
+    F1_GRID.forEach(d=>{state.f1Standings[d.name]={pts:0,team:d.team}});
+    // Insert player as a 23rd entry on a lower team until they reach F1
+    state.f1Standings[state.playerName]={pts:0,team:'—'};
   }
 }
 initStandings();
-
 const saved=(()=>{try{return JSON.parse(localStorage.getItem('f1Sim2026')||'{}')}catch(e){return {}}})();
-if(Object.keys(saved).length){Object.assign(state,saved);if(state.f1Standings){ /* keep */ }else{state.f1Standings=null}}
+if(Object.keys(saved).length){
+  Object.assign(state,saved);
+  if(!state.f1Standings)initStandings();
+  if(!state.f1Standings[state.playerName])state.f1Standings[state.playerName]={pts:0,team:'—'};
+  // ensure all F1 grid names exist
+  F1_GRID.forEach(d=>{if(!state.f1Standings[d.name])state.f1Standings[d.name]={pts:0,team:d.team}});
+}
 function save(){try{localStorage.setItem('f1Sim2026',JSON.stringify(state))}catch(e){}}
 
 /* ===== HELPERS ===== */
 function fmtMoney(a){return '$'+Math.round(a).toLocaleString('en-US')}
 function fmtFans(n){return n>=1000000?(n/1000000).toFixed(1)+'M':n>=1000?(n/1000).toFixed(1)+'K':n}
 function currentGP(){return CALENDAR[state.round%CALENDAR.length]}
-function currentTeamName(){return state.categoryIndex===4?state.team:LOWER_NAMES[CATEGORIES[state.categoryIndex]]}
+function currentTeamName(){
+  if(state.categoryIndex===4)return state.team;
+  return LOWER_TEAMS[CATEGORIES[state.categoryIndex]]||'Family Karting';
+}
 function teamColor(t){return TEAM_COLORS[t]||'#e53935'}
-
 function addLog(t,c=''){const e=document.createElement('div');e.className='log-entry '+c;e.innerHTML=t;const tl=$('#telemetryLog');tl.appendChild(e);tl.scrollTop=tl.scrollHeight}
 function addMedia(h,c){const e=document.createElement('div');e.className='media-item';e.innerHTML=`<div class="media-headline">${h}</div><div>${c}</div>`;const mf=$('#mediaFeed');mf.appendChild(e);mf.scrollTop=mf.scrollHeight}
 
@@ -510,7 +513,8 @@ function renderAll(){
   $('#fuelLoad').textContent=Math.round(state.fuelLoad)+'%';
   $('#pitStops').textContent=state.pitStops;
   $('#raceWeather').textContent=state.weather;
-  $('#paddockTeammate').textContent=state.categoryIndex===4?findTeammate():'—';
+  const myTeam=currentTeamName();
+  $('#paddockTeammate').textContent=TEAMMATE_NAMES[myTeam]||'—';
   $('#paddockRivalry').textContent=state.teammateRivalry<30?'Low':(state.teammateRivalry<70?'Medium':'High');
   $('#paddockStatus').textContent=state.driverStatus;
   $('#paddockContract').textContent=fmtMoney(state.contractOffer)+' / yr';
@@ -542,31 +546,21 @@ function renderAll(){
   $('#btnQualify').disabled=!state.practiceDone||state.qualifyingDone||state.raceInProgress;
   $('#btnStart3D').disabled=!state.qualifyingDone||state.raceInProgress;
   $('#btnQuickSim').disabled=!state.qualifyingDone||state.raceInProgress;
-  renderGridTable();renderConstructorsTable();renderTransferInfo();
-}
-function findTeammate(){
-  if(state.categoryIndex===4){
-    // teammate = other driver on same team
-    const me=state.f1Standings[state.playerName||'YOU'];
-    const team=me?me.team:state.team;
-    const mates=F1_GRID.filter(d=>d.team===team&&d.name!==state.playerName);
-    return mates.length?mates[0].name:'—';
-  }
-  return '—';
+  // Transfer info
+  const teams=availableTeams();
+  $('#transferTeams').textContent=teams.length?teams.slice(0,4).join(', '):'None';
+  $('#transferStatus').textContent=teams.length?'Offers available':'Build reputation to attract teams';
+  renderGridTable();renderConstructorsTable();
 }
 function renderGridTable(){
   const tbl=$('#gridTable');
   const rows=[];
   F1_GRID.forEach(d=>{
-    const st=state.f1Standings[d.name];
-    if(!st)return;
-    const isMe=state.categoryIndex===4&&(state.playerName===d.name||d.name==='YOU');
-    rows.push({name:d.name,team:st.team,pts:st.pts,me:isMe});
+    const st=state.f1Standings[d.name]||{pts:0,team:d.team};
+    rows.push({name:d.name,team:st.team,pts:st.pts,me:false});
   });
-  if(state.categoryIndex===4&&state.playerName&&!rows.find(r=>r.me)){
-    const st=state.f1Standings[state.playerName];
-    if(st)rows.push({name:state.playerName,team:st.team,pts:st.pts,me:true});
-  }
+  const mine=state.f1Standings[state.playerName]||{pts:0,team:state.categoryIndex===4?state.team:'—'};
+  rows.push({name:state.playerName+' (YOU)',team:mine.team,pts:mine.pts,me:true});
   rows.sort((a,b)=>b.pts-a.pts);
   let html='<thead><tr><th>Pos</th><th>Driver</th><th>Team</th><th>Pts</th></tr></thead><tbody>';
   rows.forEach((r,i)=>{
@@ -578,12 +572,11 @@ function renderGridTable(){
 function renderConstructorsTable(){
   const tbl=$('#constructorsTable');
   const teamPts={};
-  F1_GRID.forEach(d=>{
-    const st=state.f1Standings[d.name];
-    if(!st)return;
+  Object.values(state.f1Standings).forEach(st=>{
+    if(!st||!st.team||st.team==='—')return;
     teamPts[st.team]=(teamPts[st.team]||0)+st.pts;
   });
-  const rows=CONSTRUCTORS.map(c=>({...c,pts:teamPts[c.team]||c.pts}));
+  const rows=CONSTRUCTORS.map(c=>({team:c.team,drivers:c.drivers,pts:teamPts[c.team]||0}));
   rows.sort((a,b)=>b.pts-a.pts);
   let html='<thead><tr><th>Pos</th><th>Team</th><th>Pts</th><th>Drivers</th></tr></thead><tbody>';
   rows.forEach((r,i)=>{
@@ -592,16 +585,11 @@ function renderConstructorsTable(){
   html+='</tbody>';
   tbl.innerHTML=html;
 }
-function renderTransferInfo(){
-  const teams=availableTeams();
-  $('#transferTeams').textContent=teams.length?teams.join(', '):'None';
-  $('#transferStatus').textContent=teams.length?'Offers available':'Build reputation to attract teams';
-}
 
 /* ===== TRANSFER / TEAM NEGOTIATION ===== */
 function availableTeams(){
   if(state.categoryIndex<4)return [];
-  const myPts=state.f1Standings&&state.playerName?state.f1Standings[state.playerName].pts:0;
+  const myPts=(state.f1Standings[state.playerName]||{pts:0}).pts;
   const teams=CONSTRUCTORS.filter(c=>c.team!==state.team).filter(c=>{
     if(c.pts>500)return state.mediaRep>60&&myPts>50;
     if(c.pts>200)return state.mediaRep>40&&myPts>20;
@@ -612,42 +600,42 @@ function availableTeams(){
 function openTransferScene(){
   const teams=availableTeams();
   if(teams.length===0){addMedia('No Offers','Improve media rep and results to get offers.');return}
-  state._pendingTransfer={teams,idx:0,offer:0,stage:'intro'};
+  state._pendingTransfer={teams,idx:0,offer:0};
   runTransferStep();
 }
 function runTransferStep(){
   const pt=state._pendingTransfer;
   if(!pt)return;
   const team=pt.teams[pt.idx];
-  const baseSalary=Math.round(1500000+state.mediaRep*20000+ (state.f1Standings&&state.playerName?state.f1Standings[state.playerName].pts*5000:0));
+  const myPts=(state.f1Standings[state.playerName]||{pts:0}).pts;
+  const baseSalary=Math.round(1500000+state.mediaRep*20000+myPts*5000);
   pt.offer=baseSalary;
   open3DScene('transfer',{
     team,offer:baseSalary,
     onAccept:()=>{
       state.team=team;
       state.contractOffer=baseSalary;
-      if(state.f1Standings&&state.playerName){state.f1Standings[state.playerName].team=team}
+      state.f1Standings[state.playerName].team=team;
+      state.driverStatus='#1 Driver';
       addMedia('Signed!',`You signed with ${team} for ${fmtMoney(baseSalary)}/yr.`);
       runUnveilScene(team,baseSalary);
     },
     onCounter:(newOffer)=>{
-      // 3D negotiation continues — team accepts, refuses, or meets halfway
-      const delta=newOffer-pt.offer;
       const r=Math.random();
-      if(r<0.4){ // accepts
+      if(r<0.4){
         state.contractOffer=newOffer;
-        if(state.f1Standings&&state.playerName){state.f1Standings[state.playerName].team=team}
+        state.f1Standings[state.playerName].team=team;
         state.team=team;
         addMedia('Counter Accepted',`${team} accepted ${fmtMoney(newOffer)}/yr.`);
         runUnveilScene(team,newOffer);
-      }else if(r<0.75){ // meets halfway
+      }else if(r<0.75){
         const mid=Math.round((pt.offer+newOffer)/2);
         state.contractOffer=mid;
-        if(state.f1Standings&&state.playerName){state.f1Standings[state.playerName].team=team}
+        state.f1Standings[state.playerName].team=team;
         state.team=team;
         addMedia('Compromise',`${team} met you halfway at ${fmtMoney(mid)}/yr.`);
         runUnveilScene(team,mid);
-      }else{ // refuses
+      }else{
         pt.idx++;
         if(pt.idx<pt.teams.length){addMedia('Refused',`${team} refused your counter. Next offer...`);runTransferStep()}
         else{addMedia('No Deal','You ran out of offers.');close3DScene()}
@@ -660,7 +648,6 @@ function runTransferStep(){
     }
   });
 }
-
 function openRenewalScene(){
   if(state.categoryIndex<4){addMedia('No Renewal','Only in F1.');return}
   const team=state.team;
@@ -674,7 +661,7 @@ function openRenewalScene(){
     },
     onCounter:(newOffer)=>{
       const r=Math.random();
-      if(r<state.teamTrust/100){ // accepts
+      if(r<state.teamTrust/100){
         state.contractOffer=newOffer;
         addMedia('Counter Accepted',`${team} accepted ${fmtMoney(newOffer)}/yr.`);
         runUnveilScene(team,newOffer);
@@ -689,15 +676,12 @@ function openRenewalScene(){
     }
   });
 }
-
 function runUnveilScene(team,salary){
-  open3DScene('unveil',{team,salary,
-    onDone:()=>{close3DScene();renderAll();save()}
-  });
+  open3DScene('unveil',{team,salary,onDone:()=>{close3DScene();renderAll();save()}});
 }
 
 /* ===== 3D SCENE MANAGER ===== */
-let s3d=null; // {scene,camera,renderer,anim,objects[],mode,keys,raf}
+let s3d=null;
 function open3DScene(mode,opts){
   if(s3d){s3d.raf&&cancelAnimationFrame(s3d.raf);s3d.renderer.dispose();$('#game').innerHTML=''}
   $('#ui').classList.add('hidden');
@@ -734,7 +718,7 @@ function init3DBasic(){
   $('#game').appendChild(renderer.domElement);
   scene.add(new THREE.HemisphereLight(0xd8efff,0x223344,1.2));
   const sun=new THREE.DirectionalLight(0xfff0d7,1.6);sun.position.set(20,30,20);sun.castShadow=true;scene.add(sun);
-  s3d={scene,camera,renderer,objects:[],anim:null,raf:null,mode:'',clock:new THREE.Clock()};
+  s3d={scene,camera,renderer,anim:null,raf:null,clock:new THREE.Clock()};
 }
 function animate3D(){
   if(!s3d)return;
@@ -748,45 +732,30 @@ function animate3D(){
 function buildTransfer3D(opts){
   const {team,offer}=opts;
   const sc=s3d.scene, cam=s3d.camera;
-  // Boardroom floor
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0x1a2330,roughness:.8}));
   floor.rotation.x=-Math.PI/2;sc.add(floor);
-  // Walls
   const wallMat=new THREE.MeshStandardMaterial({color:0x0f1724,roughness:.9});
   const back=new THREE.Mesh(new THREE.PlaneGeometry(30,10),wallMat);back.position.set(0,5,-8);sc.add(back);
-  // Team banner with team color
   const banner=new THREE.Mesh(new THREE.PlaneGeometry(12,3),new THREE.MeshStandardMaterial({color:new THREE.Color(teamColor(team)),emissive:new THREE.Color(teamColor(team)),emissiveIntensity:.3}));
   banner.position.set(0,6,-7.9);sc.add(banner);
-  // Table
   const table=new THREE.Mesh(new THREE.BoxGeometry(6,.2,2.5),new THREE.MeshStandardMaterial({color:0x2a3140,metalness:.3,roughness:.5}));
   table.position.set(0,1.2,0);sc.add(table);
-  // Chairs
   function chair(x,z,rot){
     const g=new THREE.Group();
-    const seat=new THREE.Mesh(new THREE.BoxGeometry(.8,.15,.8),new THREE.MeshStandardMaterial({color:0x11161f}));
-    seat.position.y=.8;g.add(seat);
-    const backr=new THREE.Mesh(new THREE.BoxGeometry(.8,.9,.15),new THREE.MeshStandardMaterial({color:0x11161f}));
-    backr.position.set(0,1.3,-.4);g.add(backr);
+    const seat=new THREE.Mesh(new THREE.BoxGeometry(.8,.15,.8),new THREE.MeshStandardMaterial({color:0x11161f}));seat.position.y=.8;g.add(seat);
+    const backr=new THREE.Mesh(new THREE.BoxGeometry(.8,.9,.15),new THREE.MeshStandardMaterial({color:0x11161f}));backr.position.set(0,1.3,-.4);g.add(backr);
     g.position.set(x,0,z);g.rotation.y=rot;sc.add(g);
   }
   chair(-1.5,1.8,Math.PI);chair(1.5,1.8,Math.PI);chair(-1.5,-1.8,0);chair(1.5,-1.8,0);
-  // Principal figure
   const principal=new THREE.Group();
-  const body=new THREE.Mesh(new THREE.CylinderGeometry(.35,.4,1.2,12),new THREE.MeshStandardMaterial({color:new THREE.Color(teamColor(team))}));
-  body.position.y=1.4;principal.add(body);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),new THREE.MeshStandardMaterial({color:0xffc9a1}));
-  head.position.y=2.2;principal.add(head);
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.35,.4,1.2,12),new THREE.MeshStandardMaterial({color:new THREE.Color(teamColor(team))}));body.position.y=1.4;principal.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),new THREE.MeshStandardMaterial({color:0xffc9a1}));head.position.y=2.2;principal.add(head);
   principal.position.set(0,0,-1.8);sc.add(principal);
-  // Player figure (you)
   const you=new THREE.Group();
-  const ybody=new THREE.Mesh(new THREE.CylinderGeometry(.35,.4,1.2,12),new THREE.MeshStandardMaterial({color:0x2ad4ff}));
-  ybody.position.y=1.4;you.add(ybody);
-  const yhead=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),new THREE.MeshStandardMaterial({color:0xffc9a1}));
-  yhead.position.y=2.2;you.add(yhead);
+  const ybody=new THREE.Mesh(new THREE.CylinderGeometry(.35,.4,1.2,12),new THREE.MeshStandardMaterial({color:0x2ad4ff}));ybody.position.y=1.4;you.add(ybody);
+  const yhead=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),new THREE.MeshStandardMaterial({color:0xffc9a1}));yhead.position.y=2.2;you.add(yhead);
   you.position.set(0,0,1.8);sc.add(you);
-  // Camera orbit
   cam.position.set(6,5,8);cam.lookAt(0,1.5,0);
-  // Overlay UI
   showOverlay(`
     <div class="overlay-title">${team} · Contract Negotiation</div>
     <div class="dialogue-box">
@@ -834,10 +803,8 @@ function buildRenewal3D(opts){
   const sc=s3d.scene,cam=s3d.camera;
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0x1a2330}));
   floor.rotation.x=-Math.PI/2;sc.add(floor);
-  // Car under cover
   const car=makeCar(new THREE.Color(teamColor(team)),'#ffd36a',false);
   car.position.set(0,0,-4);sc.add(car);
-  // Cover
   const cover=new THREE.Mesh(new THREE.BoxGeometry(4,1.6,6),new THREE.MeshStandardMaterial({color:0x223344,transparent:true,opacity:.55}));
   cover.position.set(0,1,-4);sc.add(cover);
   cam.position.set(8,6,4);cam.lookAt(0,1,-3);
@@ -865,13 +832,10 @@ function buildUnveil3D(opts){
   const sc=s3d.scene,cam=s3d.camera;
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0x0a1018,metalness:.3,roughness:.5}));
   floor.rotation.x=-Math.PI/2;sc.add(floor);
-  // Turntable
   const table=new THREE.Mesh(new THREE.CylinderGeometry(4,4,.3,40),new THREE.MeshStandardMaterial({color:0x1a2330,metalness:.6,roughness:.4}));
   table.position.y=.15;sc.add(table);
-  // Car
   const car=makeCar(new THREE.Color(teamColor(team)),'#ffd36a',true);
   car.position.y=.35;sc.add(car);
-  // Spotlights
   for(let i=0;i<6;i++){
     const light=new THREE.SpotLight(0xffffff,3);
     const a=i/6*Math.PI*2;
@@ -901,22 +865,19 @@ function buildUnveil3D(opts){
   };
 }
 
-/* ===== 3D: PODIUM + CHAMPAGNE ===== */
+/* ===== 3D: PODIUM ===== */
 function buildPodium3D(opts){
   const {rank,onDone}=opts;
   const sc=s3d.scene,cam=s3d.camera;
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({color:0x0a1018,metalness:.4,roughness:.5}));
   floor.rotation.x=-Math.PI/2;sc.add(floor);
-  // Podium platforms
   function platform(x,h,color){
     const p=new THREE.Mesh(new THREE.BoxGeometry(3,h,3),new THREE.MeshStandardMaterial({color,metalness:.3,roughness:.4}));
     p.position.set(x,h/2,0);sc.add(p);
-    return p;
   }
-  platform(-3,2.5,0xbbbbbb); // P2
-  platform(0,3.5,0xffd36a);   // P1
-  platform(3,2,0xcd7f32);     // P3
-  // Driver on podium
+  platform(-3,2.5,0xbbbbbb);
+  platform(0,3.5,0xffd36a);
+  platform(3,2,0xcd7f32);
   const myX=rank===1?0:rank===2?-3:3;
   const myH=rank===1?3.5:rank===2?2.5:2;
   const driver=new THREE.Group();
@@ -925,7 +886,6 @@ function buildPodium3D(opts){
   const head=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),new THREE.MeshStandardMaterial({color:0xffc9a1}));
   head.position.y=myH+1.7;driver.add(head);
   driver.position.set(myX,0,0);sc.add(driver);
-  // Trophy
   const trophy=new THREE.Group();
   const cup=new THREE.Mesh(new THREE.CylinderGeometry(.35,.2,.6,12),new THREE.MeshStandardMaterial({color:0xffd36a,metalness:.9,roughness:.15}));
   cup.position.y=.6;trophy.add(cup);
@@ -934,7 +894,6 @@ function buildPodium3D(opts){
   const base=new THREE.Mesh(new THREE.BoxGeometry(.6,.15,.6),new THREE.MeshStandardMaterial({color:0x222222}));
   base.position.y=0;trophy.add(base);
   trophy.position.set(myX,myH+1.5,0);sc.add(trophy);
-  // Champagne particles on P1
   const champParticles=[];
   if(rank===1){
     const geo=new THREE.SphereGeometry(.06,6,6);
@@ -977,30 +936,24 @@ function buildPodium3D(opts){
 /* ===== 3D: MEDIA SESSION ===== */
 function buildMedia3D(opts){
   const sc=s3d.scene,cam=s3d.camera;
-  // Press room
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0x1a2330}));
   floor.rotation.x=-Math.PI/2;sc.add(floor);
-  // Backdrop
   const backdrop=new THREE.Mesh(new THREE.PlaneGeometry(14,6),new THREE.MeshStandardMaterial({color:0x0f1724}));
   backdrop.position.set(0,4,-6);sc.add(backdrop);
-  // Desk
   const desk=new THREE.Mesh(new THREE.BoxGeometry(6,.2,1.2),new THREE.MeshStandardMaterial({color:0x2a3140,metalness:.3}));
   desk.position.set(0,1.2,1);sc.add(desk);
-  // Microphones
   for(const x of[-1.5,-.5,.5,1.5]){
     const mic=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.5,8),new THREE.MeshStandardMaterial({color:0x111111}));
     mic.position.set(x,1.6,.9);sc.add(mic);
     const head=new THREE.Mesh(new THREE.SphereGeometry(.08,8,8),new THREE.MeshStandardMaterial({color:0x333333}));
     head.position.set(x,1.9,.9);sc.add(head);
   }
-  // Player behind desk
   const you=new THREE.Group();
   const body=new THREE.Mesh(new THREE.CylinderGeometry(.32,.38,1.1,12),new THREE.MeshStandardMaterial({color:new THREE.Color(teamColor(currentTeamName()))}));
   body.position.y=1.4;you.add(body);
   const head=new THREE.Mesh(new THREE.SphereGeometry(.26,12,10),new THREE.MeshStandardMaterial({color:0xffc9a1}));
   head.position.y=2.1;you.add(head);
   you.position.set(0,0,2);sc.add(you);
-  // Reporters
   const reporters=[
     {x:-4,z:-3,name:'Sarah Chen',outlet:'Sky Sports'},
     {x:0,z:-3.5,name:'Marco Rossi',outlet:'Gazzetta'},
@@ -1020,12 +973,11 @@ function buildMedia3D(opts){
     const t=performance.now()*0.0002;
     cam.position.x=Math.sin(t)*2;cam.lookAt(0,1.5,0);
   };
-  // Start media dialogue
   runMediaDialogue(opts);
 }
 function runMediaDialogue(opts){
   const q=state.pendingMediaQuestion||"You had a strong race. How do you feel?";
-  const reporter=rand(1,2)<1.5?{name:'Sarah Chen',outlet:'Sky Sports'}:{name:'Marco Rossi',outlet:'Gazzetta'};
+  const reporter=Math.random()<0.5?{name:'Sarah Chen',outlet:'Sky Sports'}:{name:'Marco Rossi',outlet:'Gazzetta'};
   let exchanges=0;
   let toneScore=0;
   function ask(question){
@@ -1049,7 +1001,6 @@ function runMediaDialogue(opts){
       addMedia(`${reporter.name} (${reporter.outlet})`,q+' → You: '+ans);
       exchanges++;
       if(exchanges>=2){
-        // Wrap up
         showOverlay(`
           <div class="overlay-title">🎤 PRESS CONFERENCE</div>
           <div class="dialogue-box">
@@ -1063,10 +1014,9 @@ function runMediaDialogue(opts){
           <button class="btn btn-primary" id="mediaFinish" style="width:100%">END SESSION</button>
         `);
         $('#mediaFinish').onclick=()=>{
-          // Apply media modifier
-          if(toneScore>=1){state.mediaRep=clamp(state.mediaRep+4,0,100);addMedia('Media','Your answers were well-received. Media +4.')}
-          else if(toneScore<=-1){state.mediaRep=clamp(state.mediaRep-3,0,100);addMedia('Media','Media criticism. Media -3.')}
-          else{state.mediaRep=clamp(state.mediaRep+1,0,100);addMedia('Media','Neutral session. Media +1.')}
+          if(toneScore>=1){state.mediaRep=clamp(state.mediaRep+4,0,100);addMedia('Media','Well-received. Media +4.')}
+          else if(toneScore<=-1){state.mediaRep=clamp(state.mediaRep-3,0,100);addMedia('Media','Criticism. Media -3.')}
+          else{state.mediaRep=clamp(state.mediaRep+1,0,100);addMedia('Media','Neutral. Media +1.')}
           state.pendingMediaQuestion=null;
           hideOverlay();close3DScene();renderAll();save();
           if(opts&&opts.onDone)opts.onDone();
@@ -1099,39 +1049,34 @@ function aiJournalistReply(text){
   if(/sorry|apolog|regret/.test(t))return '"Contrition is one thing, but is it enough? The fans want results."';
   if(/crash|mistake|error/.test(t))return '"A costly error. Can you recover in time for the next race?"';
   if(/win|victory|proud|great/.test(t))return '"Confidence is key, but let\'s see if you can back it up on track."';
-  if(/team|engineer|we worked/.test(t))return '"So the team is behind you. What if they \'re not next time?"';
+  if(/team|engineer|we worked/.test(t))return '"So the team is behind you. What if they\'re not next time?"';
   if(/contract|future|next year/.test(t))return '"The paddock is full of whispers about your future. Care to confirm anything?"';
   if(/rival|verstappen|hamilton|leclerc|norris|piastri/.test(t))return '"A rivalry is brewing. How do you plan to beat them?"';
   if(/no comment|refuse/.test(t))return '"Silence only fuels the speculation."';
   return '"Interesting. We\'ll see how that plays out on track."';
 }
 
-/* ===== 3D: GARAGE SEQUENCE ===== */
+/* ===== 3D: GARAGE ===== */
 function buildGarage3D(opts){
   const sc=s3d.scene,cam=s3d.camera;
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0x1a2330,metalness:.2,roughness:.7}));
   floor.rotation.x=-Math.PI/2;sc.add(floor);
-  // Garage walls
   const wallMat=new THREE.MeshStandardMaterial({color:0x0f1724,roughness:.9});
   const left=new THREE.Mesh(new THREE.PlaneGeometry(10,6),wallMat);left.rotation.y=Math.PI/2;left.position.set(-6,3,0);sc.add(left);
   const right=new THREE.Mesh(new THREE.PlaneGeometry(10,6),wallMat);right.rotation.y=-Math.PI/2;right.position.set(6,3,0);sc.add(right);
   const back=new THREE.Mesh(new THREE.PlaneGeometry(12,6),wallMat);back.position.set(0,3,-5);sc.add(back);
-  // Tool racks
   for(const x of[-4,4]){
     const rack=new THREE.Mesh(new THREE.BoxGeometry(1.5,3,1),new THREE.MeshStandardMaterial({color:0x2a3140}));
     rack.position.set(x,1.5,-3);sc.add(rack);
   }
-  // Tire stacks
   for(let i=0;i<4;i++){
     const t=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.35,12),new THREE.MeshStandardMaterial({color:0x111111}));
     t.position.set(-5+i*.15,.2+i*.4,-4);sc.add(t);
     const t2=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.35,12),new THREE.MeshStandardMaterial({color:0x111111}));
     t2.position.set(5-i*.15,.2+i*.4,-4);sc.add(t2);
   }
-  // Car
   const car=makeCar(new THREE.Color(teamColor(currentTeamName())),'#ffd36a',true);
   car.position.set(0,0,0);sc.add(car);
-  // Crew figures
   for(const [x,z] of[[-2,-1.5],[2,-1.5],[-2,1.5],[2,1.5],[0,-2.5]]){
     const g=new THREE.Group();
     const body=new THREE.Mesh(new THREE.CylinderGeometry(.25,.3,.9,10),new THREE.MeshStandardMaterial({color:0xcc3333}));
@@ -1140,7 +1085,6 @@ function buildGarage3D(opts){
     head.position.y=1.4;g.add(head);
     g.position.set(x,0,z);sc.add(g);
   }
-  // Lights above
   for(let i=-1;i<=1;i++){
     const light=new THREE.Mesh(new THREE.BoxGeometry(.6,.15,.4),new THREE.MeshBasicMaterial({color:0xff3333}));
     light.position.set(i*1.4,4.5,0);sc.add(light);
@@ -1156,7 +1100,6 @@ function buildGarage3D(opts){
   `);
   $('#garageGo').onclick=()=>{
     hideOverlay();
-    // Animate car driving forward
     const start=performance.now();
     const baseZ=car.position.z;
     const anim=()=>{
@@ -1180,15 +1123,12 @@ function buildPitStop3D(opts){
   const sc=s3d.scene,cam=s3d.camera;
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0x333333,roughness:.7}));
   floor.rotation.x=-Math.PI/2;sc.add(floor);
-  // Pit box markers
   for(const [x,z] of[[-3,-3],[3,-3],[-3,3],[3,3]]){
     const box=new THREE.Mesh(new THREE.BoxGeometry(.3,.1,.3),new THREE.MeshBasicMaterial({color:0x00ff88}));
     box.position.set(x,.1,z);sc.add(box);
   }
-  // Car
   const car=makeCar(new THREE.Color(teamColor(currentTeamName())),'#ffd36a',true);
   car.position.set(0,0,0);sc.add(car);
-  // Crew (4 wheel guns, 2 jacks, 2 tire fetchers)
   const crew=[];
   function crewMember(x,z,color){
     const g=new THREE.Group();
@@ -1199,14 +1139,10 @@ function buildPitStop3D(opts){
     g.position.set(x,0,z);sc.add(g);
     crew.push(g);
   }
-  // 4 wheel gunners
   crewMember(-2.5,0,0xcc3333);crewMember(2.5,0,0xcc3333);
   crewMember(-2.5,-2.5,0xcc3333);crewMember(2.5,2.5,0xcc3333);
-  // 2 jacks
   crewMember(0,-2.5,0x3333cc);crewMember(0,2.5,0x3333cc);
-  // 2 tire fetchers
   crewMember(-1.5,-3,0x33cc33);crewMember(1.5,3,0x33cc33);
-  // Fresh tires
   for(const [x,z] of[[-2.5,0],[2.5,0],[-2.5,-2.5],[2.5,2.5]]){
     const tire=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.33,12),new THREE.MeshStandardMaterial({color:0x111111}));
     tire.rotation.z=Math.PI/2;tire.position.set(x*1.5,0.3,z*1.5);sc.add(tire);
@@ -1228,12 +1164,6 @@ function buildPitStop3D(opts){
     const elapsed=(performance.now()-start)/1000;
     const remaining=Math.max(0,actual-elapsed);
     const el=$('#pitTimer');if(el)el.textContent=remaining.toFixed(1);
-    // Crew moves in and out
-    crew.forEach((c,i)=>{
-      const phase=elapsed/actual;
-      const inward=Math.sin(phase*Math.PI)*1.2;
-      c.position.x+= (i<4?0:0);
-    });
     if(elapsed>=actual){
       cancelAnimationFrame(s3d._pitRaf);
       hideOverlay();
@@ -1262,16 +1192,11 @@ function start3DRace(){
   state.weather=Math.random()<gp.rain?'Wet':'Dry';
   state.tireWear=0;state.fuelLoad=100;state.pitStops=0;
   state.bestLapTime=0;state.lastLapTime=0;
-  // Start with garage sequence
-  open3DScene('garage',{
-    onDone:()=>{
-      startRaceScene();
-    }
-  });
+  open3DScene('garage',{onDone:()=>{startRaceScene();}});
 }
 function startRaceScene(){
   const gp=currentGP();
-  // Reuse s3d? It was closed. Create new.
+  // close the garage 3D scene, but keep the game canvas
   if(s3d){s3d.raf&&cancelAnimationFrame(s3d.raf);s3d.renderer.dispose();$('#game').innerHTML=''}
   $('#game').style.display='block';
   $('#hud3d').style.display='block';
@@ -1282,8 +1207,7 @@ function startRaceScene(){
   init3DBasic();
   buildTrack(gp);
   buildRaceGrid(gp);
-  // Set player
-  race3d={progress:0,speed:0,steer:0,lap:1,boostEnergy:100,keys:{},running:false,finished:false,startTime:0};
+  race3d={progress:0,speed:0,steer:0,lap:1,boostEnergy:100,keys:{},running:false,finished:false};
   showCountdown();
 }
 function buildTrack(gp){
@@ -1297,19 +1221,16 @@ function buildTrack(gp){
   road.rotation.x=-Math.PI/2;road.position.y=.05;sc.add(road);
   const grass=new THREE.Mesh(new THREE.PlaneGeometry(600,450),new THREE.MeshStandardMaterial({color:0x27633d,roughness:1}));
   grass.rotation.x=-Math.PI/2;grass.position.y=-.12;sc.add(grass);
-  // Curbs
   for(const edge of[-1,1]){
     const pts=[];
     for(let i=0;i<=240;i++){
       const t=i/240,a=t*Math.PI*2;
       const x=RX*Math.cos(a),z=RZ*Math.sin(a);
-      const nx=Math.cos(a),nz=Math.sin(a);
-      const len=Math.hypot(nx,nz);
+      const nx=Math.cos(a),nz=Math.sin(a),len=Math.hypot(nx,nz);
       pts.push(new THREE.Vector3(x+nx/len*edge*(ROAD/2+.8),.45,z+nz/len*edge*(ROAD/2+.8)));
     }
     sc.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:edge===1?0xffffff:0xffd33f})));
   }
-  // Barriers
   for(let i=0;i<80;i++){
     const t=i/80,a=t*Math.PI*2;
     const x=RX*Math.cos(a),z=RZ*Math.sin(a);
@@ -1318,7 +1239,6 @@ function buildTrack(gp){
     const b=new THREE.Mesh(new THREE.BoxGeometry(2.1,.65,1.1),new THREE.MeshStandardMaterial({color:i%2?0xe83d48:0xf2f2f2}));
     b.position.set(bx,.35,bz);sc.add(b);
   }
-  // Grandstands
   for(let i=0;i<16;i++){
     const t=i/16,a=t*Math.PI*2;
     const x=RX*Math.cos(a),z=RZ*Math.sin(a);
@@ -1331,10 +1251,10 @@ function buildTrack(gp){
 function buildRaceGrid(gp){
   const sc=s3d.scene;
   s3d.opponents=[];
-  // Pick 19 opponents from F1 grid (or lower category)
+  // Build 19 opponents from current grid
   let names=[];
   if(state.categoryIndex===4){
-    names=F1_GRID.filter(d=>d.name!==(state.playerName||'')).slice(0,19).map(d=>d.name);
+    names=F1_GRID.filter(d=>d.name!==state.playerName).map(d=>d.name).slice(0,19);
   }else{
     names=F1_GRID.slice(0,19).map(d=>d.name);
   }
@@ -1352,19 +1272,14 @@ function buildRaceGrid(gp){
       done:false
     });
   }
-  // Player car
   const player=makeCar(new THREE.Color(teamColor(currentTeamName())),'#ffd36a',true);
   sc.add(player);
   s3d.player=player;
-  // Camera
   s3d.camera.position.set(0,8,15);
   s3d.camera.lookAt(0,1,0);
-  // Place all
   s3d.opponents.forEach(o=>placeCarAt(o.mesh,o.t,o.offset));
-  // Player starts from grid position
   const gridT=-(state.gridPosition-1)*0.006;
   placeCarAt(player,gridT,0);
-  s3d.playerStartT=gridT;
 }
 function placeCarAt(obj,t,off){
   const RX=s3d.RX,RZ=s3d.RZ;
@@ -1382,7 +1297,6 @@ function showCountdown(){
     if(n<0){
       clearInterval(timer);cd.style.display='none';
       race3d.running=true;
-      race3d.startTime=performance.now();
       s3d.clock=new THREE.Clock();
       s3d.anim=update3DRace;
     }
@@ -1411,17 +1325,14 @@ function update3DRace(dt){
   const delta=dt*(race3d.speed/5)/circumference;
   race3d.progress+=delta;
   placeCarAt(s3d.player,race3d.progress,race3d.steer*s3d.ROAD*.28*speedFactor*grip);
-  // Opponents
   s3d.opponents.forEach(o=>{
     if(o.done)return;
     o.t+=dt*o.speed*o.skill*(race3d.speed>75?.98:1);
     placeCarAt(o.mesh,o.t,o.offset+Math.sin(o.t*8)*.35);
     if(o.t>=gp.laps)o.done=true;
   });
-  // Wear and fuel
   state.tireWear=clamp(state.tireWear+dt*2,0,100);
   state.fuelLoad=clamp(state.fuelLoad-dt*0.5,0,100);
-  // Lap change
   const newLap=Math.floor(race3d.progress)+1;
   if(newLap!==race3d.lap&&newLap<=gp.laps){
     race3d.lap=newLap;toast('LAP '+newLap);
@@ -1430,7 +1341,6 @@ function update3DRace(dt){
     if(state.bestLapTime===0||lapTime<state.bestLapTime){state.bestLapTime=lapTime;state.statFastest++}
     addLog(`Lap ${newLap}: ${lapTime.toFixed(2)}s | Wear ${Math.round(state.tireWear)}% | Fuel ${Math.round(state.fuelLoad)}%`);
   }
-  // HUD
   $('#lap3d').textContent=Math.min(race3d.lap,gp.laps)+' / '+gp.laps;
   $('#speed3d').innerHTML=Math.round(race3d.speed*3.1)+' <small style="font-size:.6rem">KM/H</small>';
   const gear=race3d.speed<20?'N':race3d.speed<40?'1':race3d.speed<55?'2':race3d.speed<70?'3':race3d.speed<85?'4':race3d.speed<100?'5':'6';
@@ -1441,12 +1351,10 @@ function update3DRace(dt){
   $('#teleWear').textContent=Math.round(state.tireWear)+'%';
   $('#teleFuel').textContent=Math.round(state.fuelLoad)+'%';
   $('#teleBest').textContent=state.bestLapTime>0?state.bestLapTime.toFixed(2):'—';
-  // Leaderboard
   const all=[{name:'YOU',t:race3d.progress,me:true},...s3d.opponents.map(o=>({name:o.name,t:o.t,me:false}))].sort((a,b)=>b.t-a.t);
   const pos=all.findIndex(x=>x.me)+1;
   $('#position3d').textContent=pos+' / 20';
   $('#leaderboard').innerHTML=all.slice(0,10).map((o,i)=>`<div class="lbrow ${o.me?'me':''}"><span>${i+1}. ${o.name}</span><b>${o.me?'YOU':''}</b></div>`).join('');
-  // Camera
   const tan=tangent3D(race3d.progress);
   if(state.cameraView===0){
     const camPos=s3d.player.position.clone().add(new THREE.Vector3(tan.x*-13,8,tan.z*-13));
@@ -1463,7 +1371,6 @@ function update3DRace(dt){
     s3d.camera.position.set(s3d.RX*Math.cos(sideA)*1.3,6,s3d.RZ*Math.sin(sideA)*1.3);
     s3d.camera.lookAt(s3d.player.position);
   }
-  // End
   if(race3d.progress>=gp.laps)finish3DRace();
 }
 function tangent3D(t){
@@ -1477,7 +1384,6 @@ function finish3DRace(){
   const all=[{name:'YOU',t:race3d.progress,me:true},...s3d.opponents.map(o=>({name:o.name,t:o.t,me:false}))].sort((a,b)=>b.t-a.t);
   const rank=all.findIndex(x=>x.me)+1;
   const crashed=state.raceCrashed;
-  // Stop
   s3d.anim=null;
   $('#hud3d').style.display='none';
   $('#leaderboard').style.display='none';
@@ -1499,8 +1405,19 @@ function finish3DRace(){
     state.seasonPoints+=points;
     if(rank===1){state.statWins++;state.seasonWins++;state.hofMostWins=Math.max(state.hofMostWins,state.seasonWins)}
     if(rank<=3)state.statPodiums++;
-    if(state.categoryIndex===4&&state.playerName){
+    // award points to F1 standings
+    if(state.categoryIndex===4){
       state.f1Standings[state.playerName].pts+=points;
+    }
+    // simulate other F1 drivers earning points this round (not just static)
+    if(state.categoryIndex===4){
+      F1_GRID.forEach(d=>{
+        if(d.name===state.playerName)return;
+        if(Math.random()<0.4){
+          const pts=ptsTable[Math.floor(rand(0,10))]||0;
+          state.f1Standings[d.name].pts+=pts;
+        }
+      });
     }
     addLog(`🏆 P${rank}! +${points} pts, +${fmtMoney(prize+state.sponsorIncome)}.`);
     addMedia(`P${rank} Finish`,`P${rank}. +${points} pts.`);
@@ -1516,26 +1433,28 @@ function finish3DRace(){
     state.h2hLosses++;
     state.mediaPressure=clamp(state.mediaPressure+15,0,100);
   }
-  // Close 3D
   close3DScene();
-  // Podium if top 3
   if(!crashed&&rank<=3){
-    open3DScene('podium',{rank,onDone:()=>{
-      postRaceMedia(rank);
-    }});
+    open3DScene('podium',{rank,onDone:()=>{postRaceMedia(rank);}});
   }else{
     postRaceMedia(rank);
   }
 }
 function postRaceMedia(rank){
-  // Check promotion
   const req=CATEGORY_POINTS[state.categoryIndex];
   if(state.slPoints>=req&&state.categoryIndex<4){
     state.categoryIndex++;state.slPoints=0;
-    state.team=state.categoryIndex===4?'Mercedes':currentTeamName();
+    if(state.categoryIndex===4){
+      // promote to F1: choose a team
+      state.team='Mercedes';
+      state.f1Standings[state.playerName].team='Mercedes';
+      state.driverStatus='#2 Driver';
+      addMedia('F1 DEBUT!','You reached Formula 1 with Mercedes!');
+    }else{
+      state.team=currentTeamName();
+    }
     state.age++;state.season++;state.round=0;state.bank+=CATEGORY_SALARIES[state.categoryIndex]*0.5;
     state.seasonPoints=0;state.seasonWins=0;
-    if(state.categoryIndex===4&&!state.playerName){state.playerName='YOU';}
     addLog(`🎉 PROMOTED TO ${CATEGORIES[state.categoryIndex]}!`,'log-weather');
     addMedia('Promotion!',`To ${CATEGORIES[state.categoryIndex]}.`);
   }else{
@@ -1546,7 +1465,6 @@ function postRaceMedia(rank){
       state.hofLegacy=state.statWins*10+state.statPodiums*3+state.statPoles*5+state.statChampionships*50;
       state.seasonPoints=0;state.seasonWins=0;
       addLog(`📅 Season ${state.season} begins!`,'log-weather');
-      // Renewal at season end
       if(state.categoryIndex===4){
         setTimeout(()=>openRenewalScene(),500);
       }
@@ -1555,7 +1473,6 @@ function postRaceMedia(rank){
   state.practiceDone=false;state.qualifyingDone=false;
   state.pendingMediaQuestion=genMediaQ();
   renderAll();save();
-  // Offer 3D media session
   setTimeout(()=>{
     if(state.pendingMediaQuestion){
       open3DScene('media',{onDone:()=>{renderAll();save()}});
@@ -1603,16 +1520,13 @@ function showPauseOverlay(){
     state.statRaces++;
     state.h2hLosses++;
     addLog('⏹ Retired from race.','log-crash');
-    addMedia('Retired','You retired from the race. Trust -5, Bank -$10k.');
+    addMedia('Retired','Retired. Trust -5, Bank -$10k.');
     close3DScene();
     renderAll();save();
   };
   $('#pauseRandom').onclick=()=>{
     hideOverlay();
     const gp=currentGP();
-    // Simulate remaining race
-    const remaining=gp.laps-race3d.progress;
-    // Random position probability based on pace
     const p=state.pace/100;
     const rank=Math.max(1,Math.min(20,Math.round(20*(1-p)+rand(-3,3))));
     race3d.running=false;race3d.finished=true;s3d.anim=null;
@@ -1628,7 +1542,7 @@ function showPauseOverlay(){
     state.seasonPoints+=points;
     if(rank===1){state.statWins++;state.seasonWins++}
     if(rank<=3)state.statPodiums++;
-    if(state.categoryIndex===4&&state.playerName)state.f1Standings[state.playerName].pts+=points;
+    if(state.categoryIndex===4)state.f1Standings[state.playerName].pts+=points;
     addLog(`🎲 Simulated: P${rank}. +${points} pts.`);
     addMedia(`Simulated P${rank}`,`Random sim result. +${points} pts.`);
     close3DScene();
@@ -1685,14 +1599,17 @@ function quickSim(){
     state.seasonPoints+=pts;
     if(rank===1){state.statWins++;state.seasonWins++}
     if(rank<=3)state.statPodiums++;
-    if(state.categoryIndex===4&&state.playerName)state.f1Standings[state.playerName].pts+=pts;
+    if(state.categoryIndex===4)state.f1Standings[state.playerName].pts+=pts;
     addLog(`Quick sim: P${rank}. +${pts} pts, +${fmtMoney(prize+state.sponsorIncome)}.`);
     addMedia(`P${rank}`,'Quick sim result.');
   }
-  // Promotion / round advance
   const req=CATEGORY_POINTS[state.categoryIndex];
   if(state.slPoints>=req&&state.categoryIndex<4){
     state.categoryIndex++;state.slPoints=0;
+    if(state.categoryIndex===4){
+      state.team='Mercedes';
+      state.f1Standings[state.playerName].team='Mercedes';
+    }
     state.age++;state.season++;state.round=0;
     state.bank+=CATEGORY_SALARIES[state.categoryIndex]*0.5;
     state.seasonPoints=0;state.seasonWins=0;
@@ -1767,7 +1684,7 @@ function saveCareer(){save();addMedia('Saved','Progress saved.')}
 function loadCareer(){
   try{
     const s=JSON.parse(localStorage.getItem('f1Sim2026')||'null');
-    if(s){Object.assign(state,s);renderAll();addMedia('Loaded','Restored.')}
+    if(s){Object.assign(state,s);if(!state.f1Standings)initStandings();renderAll();addMedia('Loaded','Restored.')}
     else addMedia('No Save','None found.');
   }catch(e){addMedia('Load Error','Failed.')}
 }
@@ -1828,7 +1745,6 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
 }));
 $('#pauseBtn').addEventListener('click',showPauseOverlay);
 
-// Touch controls
 $('#gasBtn').onpointerdown=()=>{if(race3d)race3d.keys.gas=true};
 $('#gasBtn').onpointerup=$('#gasBtn').onpointercancel=()=>{if(race3d)race3d.keys.gas=false};
 $('#boostBtn').onpointerdown=()=>{if(race3d)race3d.keys.boost=true};
