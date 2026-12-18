@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>F1 LIFE SIM · 2026 CAREER 3D</title>
+<title>F1 LIFE SIM · 2026 ULTIMATE</title>
 <style>
 :root{--cyan:#54e7ff;--gold:#ffd36a;--red:#ff3b5c;--green:#3cdd7c}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#07101b;color:#f5f8ff;font-family:Inter,Segoe UI,Monaco,Menlo,monospace}
-button,input,select{font:inherit;cursor:pointer}
+button,input,select,textarea{font:inherit;cursor:pointer}
 #game{position:fixed;inset:0;display:none;z-index:5}
 canvas{display:block;width:100%;height:100%}
 #ui{position:fixed;inset:0;overflow:auto;z-index:10;background:#0b0e14;padding:14px}
@@ -75,6 +75,14 @@ table.grid-table tr.me{background:#2ad4ff11;color:#2ad4ff;font-weight:700}
 #boostWrap{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);width:min(300px,56vw);text-align:center;display:none;z-index:7}
 #boostBar{height:8px;border-radius:10px;background:#ffffff2a;overflow:hidden;margin-top:4px}
 #boostFill{height:100%;width:100%;background:linear-gradient(90deg,#f5a742,#fff08b)}
+#sectorHud{position:fixed;left:14px;top:82px;background:#07111dcc;border:1px solid #ffffff26;border-radius:10px;padding:9px;font-size:.72rem;display:none;z-index:7;min-width:150px}
+.sector-row{display:flex;justify-content:space-between;padding:2px 0}
+.sector-label{color:#9db0c6}
+.sector-val{font-family:monospace;font-weight:700}
+.sector-purple{color:#c060ff}.sector-green{color:#3cdd7c}.sector-yellow{color:#ffd36a}
+#radio{position:fixed;left:14px;bottom:14px;background:#07111ddd;border:1px solid #ff3b5c;border-radius:10px;padding:10px;font-size:.72rem;display:none;z-index:7;max-width:280px}
+#radioName{color:#ff3b5c;font-weight:900;font-size:.65rem;letter-spacing:.08em;margin-bottom:3px}
+#radioMsg{color:#f5f8ff}
 #countdown{position:fixed;inset:0;display:none;place-items:center;font-size:clamp(4rem,16vw,11rem);font-weight:1000;font-style:italic;text-shadow:0 8px 40px #000;z-index:9}
 #toast{position:fixed;top:18%;left:50%;transform:translateX(-50%);font-weight:1000;font-size:clamp(1.2rem,3.5vw,2.4rem);font-style:italic;text-shadow:0 4px 20px #000;z-index:9;pointer-events:none;text-align:center}
 #mobile{display:none;position:fixed;bottom:16px;left:10px;right:10px;justify-content:space-between;pointer-events:none;z-index:8}
@@ -85,10 +93,10 @@ table.grid-table tr.me{background:#2ad4ff11;color:#2ad4ff;font-weight:700}
 .overlay-title{font-size:16px;font-weight:800;text-transform:uppercase;margin-bottom:14px;color:#2ad4ff}
 .dialogue-box{background:#0b0e14;border:1px solid #2a3140;border-radius:12px;padding:14px;margin-bottom:10px;font-size:12px;line-height:1.5}
 .dialogue-speaker{font-weight:800;color:#f7c948;font-size:11px;text-transform:uppercase;margin-bottom:4px}
-textarea{width:100%;background:#0b0e14;border:1px solid #2a3140;border-radius:10px;padding:10px;color:#fff;font-family:inherit;font-size:12px;resize:vertical;min-height:60px}
+textarea{width:100%;background:#0b0e14;border:1px solid #2a3140;border-radius:10px;padding:10px;color:#fff;font-family:inherit;font-size:12px;resize:vertical;min-height:60px;cursor:text}
 #pauseHud{position:fixed;top:14px;right:14px;z-index:8;display:none}
 #pauseBtn{background:#07111dcc;border:1px solid #ffffff55;color:#fff;border-radius:50%;width:40px;height:40px}
-@media(max-width:700px){#mobile{display:flex}#leaderboard{top:76px;width:130px;font-size:.62rem}}
+@media(max-width:700px){#mobile{display:flex}#leaderboard{top:76px;width:130px;font-size:.62rem}#sectorHud{top:76px}}
 ::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:#0f1219}::-webkit-scrollbar-thumb{background:#2f3a4a;border-radius:10px}
 </style>
 </head>
@@ -121,6 +129,7 @@ textarea{width:100%;background:#0b0e14;border:1px solid #2a3140;border-radius:10
         <div class="tab" data-tab="grid">📋 Grid</div>
         <div class="tab" data-tab="constructors">🏆 Teams</div>
         <div class="tab" data-tab="career">📊 Career</div>
+        <div class="tab" data-tab="achievements">🏅 Awards</div>
     </div>
     <div class="tab-content active" id="tab-weekend">
         <div class="main-panel">
@@ -133,7 +142,7 @@ textarea{width:100%;background:#0b0e14;border:1px solid #2a3140;border-radius:10
                     <button class="btn btn-green" id="btnStart3D">START 3D RACE</button>
                     <button class="btn btn-small" id="btnQuickSim">QUICK SIM</button>
                 </div>
-                <div class="mt-2" style="color:#8f9bb3;font-size:11px;"><b>↑/W</b> throttle · <b>←→/A D</b> steer · <b>Shift/Space</b> boost · <b>Esc</b> pause</div>
+                <div class="mt-2" style="color:#8f9bb3;font-size:11px;"><b>↑/W</b> throttle · <b>←→/A D</b> steer · <b>Shift/Space</b> boost · <b>Esc</b> pause · <b>P</b> photo</div>
             </div>
             <div class="panel">
                 <div class="panel-title">🏎️ CAR & STRATEGY</div>
@@ -142,8 +151,8 @@ textarea{width:100%;background:#0b0e14;border:1px solid #2a3140;border-radius:10
                     <div class="paddock-row"><span class="paddock-label">Laps</span><span class="paddock-value" id="raceLaps">—</span></div>
                     <div class="paddock-row"><span class="paddock-label">Tire</span><span class="paddock-value" id="tireCompound">—</span></div>
                     <div class="paddock-row"><span class="paddock-label">Wear</span><span class="paddock-value" id="tireWear">—</span></div>
+                    <div class="paddock-row"><span class="paddock-label">Temp</span><span class="paddock-value" id="tireTemp">—</span></div>
                     <div class="paddock-row"><span class="paddock-label">Fuel</span><span class="paddock-value" id="fuelLoad">—</span></div>
-                    <div class="paddock-row"><span class="paddock-label">Pit Stops</span><span class="paddock-value" id="pitStops">0</span></div>
                     <div class="paddock-row"><span class="paddock-label">Weather</span><span class="paddock-value" id="raceWeather">Dry</span></div>
                 </div>
                 <div class="flex gap-2 wrap-flex">
@@ -151,6 +160,7 @@ textarea{width:100%;background:#0b0e14;border:1px solid #2a3140;border-radius:10
                     <button class="btn btn-small" id="btnTireMedium">MEDIUM</button>
                     <button class="btn btn-small" id="btnTireHard">HARD</button>
                     <button class="btn btn-small" id="btnPitStop">PIT STOP</button>
+                    <button class="btn btn-small" id="btnUndo">↶ UNDO</button>
                 </div>
             </div>
         </div>
@@ -184,6 +194,7 @@ textarea{width:100%;background:#0b0e14;border:1px solid #2a3140;border-radius:10
                     <div class="paddock-row"><span class="paddock-label">Status</span><span class="paddock-value" id="paddockStatus">#2 Driver</span></div>
                     <div class="paddock-row"><span class="paddock-label">Contract</span><span class="paddock-value" id="paddockContract">$120k / yr</span></div>
                     <div class="paddock-row"><span class="paddock-label">H2H</span><span class="paddock-value" id="paddockH2H">0-0</span></div>
+                    <div class="paddock-row"><span class="paddock-label">Rival</span><span class="paddock-value" id="paddockRival">—</span></div>
                 </div>
                 <div class="flex gap-2 wrap-flex">
                     <button class="btn btn-cyan btn-small" id="btnNegotiate">NEGOTIATE SALARY</button>
@@ -219,7 +230,7 @@ textarea{width:100%;background:#0b0e14;border:1px solid #2a3140;border-radius:10
             <div class="panel">
                 <div class="panel-title">📰 MEDIA</div>
                 <div class="media-feed" id="mediaFeed"><div class="media-item"><div class="media-headline">Paddock whispers</div><div>Scouts are watching...</div></div></div>
-                <button class="btn btn-cyan btn-small" id="btnOpenMedia3D">OPEN 3D MEDIA SESSION</button>
+                <div class="flex gap-2"><button class="btn btn-cyan btn-small" id="btnOpenMedia3D">OPEN 3D MEDIA SESSION</button><button class="btn btn-small" id="btnPreRaceInterview">PRE-RACE INTERVIEW</button></div>
             </div>
             <div class="panel">
                 <div class="panel-title">📊 SOCIAL</div>
@@ -247,19 +258,34 @@ textarea{width:100%;background:#0b0e14;border:1px solid #2a3140;border-radius:10
                     <div class="paddock-row"><span class="paddock-label">Podiums</span><span class="paddock-value" id="statPodiums">0</span></div>
                     <div class="paddock-row"><span class="paddock-label">Poles</span><span class="paddock-value" id="statPoles">0</span></div>
                     <div class="paddock-row"><span class="paddock-label">Fastest Laps</span><span class="paddock-value" id="statFastest">0</span></div>
+                    <div class="paddock-row"><span class="paddock-label">Championships</span><span class="paddock-value" id="statChampionships">0</span></div>
                 </div>
+                <button class="btn btn-small" id="btnExportStats">EXPORT STATS JSON</button>
             </div>
             <div class="panel">
-                <div class="panel-title">⚙️ SETTINGS</div>
-                <div class="paddock-info">
-                    <div class="paddock-row"><span class="paddock-label">AI Difficulty</span><span class="paddock-value" id="settingDifficulty">Pro</span></div>
-                    <div class="paddock-row"><span class="paddock-label">Camera</span><span class="paddock-value" id="settingCamera">Chase</span></div>
-                </div>
-                <div class="flex gap-2 wrap-flex">
-                    <button class="btn btn-small" id="btnCycleDifficulty">CYCLE DIFFICULTY</button>
-                    <button class="btn btn-small" id="btnCycleCamera">CYCLE CAMERA</button>
-                </div>
+                <div class="panel-title">📜 SEASON HISTORY</div>
+                <div class="paddock-info" id="historyBox"><div style="color:#8f9bb3;font-size:11px;">No completed seasons yet.</div></div>
             </div>
+        </div>
+        <div class="panel">
+            <div class="panel-title">⚙️ SETTINGS</div>
+            <div class="paddock-info">
+                <div class="paddock-row"><span class="paddock-label">AI Difficulty</span><span class="paddock-value" id="settingDifficulty">Pro</span></div>
+                <div class="paddock-row"><span class="paddock-label">Camera</span><span class="paddock-value" id="settingCamera">Chase</span></div>
+                <div class="paddock-row"><span class="paddock-label">Audio</span><span class="paddock-value" id="settingAudio">Off</span></div>
+            </div>
+            <div class="flex gap-2 wrap-flex">
+                <button class="btn btn-small" id="btnCycleDifficulty">CYCLE DIFFICULTY</button>
+                <button class="btn btn-small" id="btnCycleCamera">CYCLE CAMERA</button>
+                <button class="btn btn-small" id="btnToggleAudio">TOGGLE AUDIO</button>
+                <button class="btn btn-small" id="btnTutorial">TUTORIAL</button>
+            </div>
+        </div>
+    </div>
+    <div class="tab-content" id="tab-achievements">
+        <div class="panel">
+            <div class="panel-title">🏅 ACHIEVEMENTS</div>
+            <div id="achievementsBox" class="paddock-info"></div>
         </div>
     </div>
     <div class="footer-buttons">
@@ -276,8 +302,16 @@ textarea{width:100%;background:#0b0e14;border:1px solid #2a3140;border-radius:10
         <div class="hudbox" style="text-align:right"><div class="hudlabel">GEAR</div><div class="hudbig" id="gear3d">N</div></div>
         <div class="hudbox" style="text-align:right"><div class="hudlabel">SPEED</div><div class="hudbig" id="speed3d">0</div></div>
     </div>
+    <div id="sectorHud">
+        <div class="sector-row"><span class="sector-label">S1</span><span class="sector-val" id="s1">—</span></div>
+        <div class="sector-row"><span class="sector-label">S2</span><span class="sector-val" id="s2">—</span></div>
+        <div class="sector-row"><span class="sector-label">S3</span><span class="sector-val" id="s3">—</span></div>
+        <div class="sector-row"><span class="sector-label">BEST</span><span class="sector-val" id="bestLap">—</span></div>
+        <div class="sector-row"><span class="sector-label">DELTA</span><span class="sector-val" id="delta">—</span></div>
+    </div>
     <div id="leaderboard"></div>
     <div id="boostWrap"><div class="hudlabel">BOOST</div><div id="boostBar"><div id="boostFill"></div></div></div>
+    <div id="radio"><div id="radioName">ENGINEER</div><div id="radioMsg"></div></div>
 </div>
 <div id="countdown"></div>
 <div id="toast"></div>
@@ -299,30 +333,31 @@ const CATEGORY_POINTS=[0,5,12,25,40];
 const LOWER_TEAMS={Karting:'Family Karting',F4:'Van Amersfoort',F3:'Prema Racing',F2:'Virtuosi Racing'};
 const TEAM_COLORS={'Mercedes':'#00d2be','Ferrari':'#e53935','Red Bull Racing':'#1e41ff','McLaren':'#ff8700','Racing Bulls':'#6692ff','Alpine':'#0090ff','Haas F1 Team':'#ffffff','Audi':'#bb0a30','Williams':'#64c4ff','Aston Martin':'#006f62','Cadillac':'#c9a227','Family Karting':'#e53935','Van Amersfoort':'#1479e8','Prema Racing':'#ffc928','Virtuosi Racing':'#9b59d0'};
 const TEAMMATE_NAMES={'Family Karting':'J. Müller','Van Amersfoort':'K. Lindblad','Prema Racing':'A. Antonelli','Virtuosi Racing':'O. Bearman','Mercedes':'Kimi Antonelli','Ferrari':'Lewis Hamilton','Red Bull Racing':'Isack Hadjar','McLaren':'Oscar Piastri','Racing Bulls':'Arvid Lindblad','Alpine':'Franco Colapinto','Haas F1 Team':'Rafael Camara','Audi':'Gabriel Bortoleto','Williams':'Alexander Albon','Aston Martin':'Lance Stroll','Cadillac':'Valtteri Bottas'};
+const DRIVER_PERSONALITIES={'Max Verstappen':'aggressive','Lewis Hamilton':'smooth','Lando Norris':'attacking','Charles Leclerc':'precision','George Russell':'calculated','Fernando Alonso':'cunning','Carlos Sainz':'smooth','Lando Norris':'attacking'};
 const CALENDAR=[
-{gp:'Australian GP',city:'Melbourne',venue:'Albert Park',laps:6,rx:82,rz:52,road:15,rain:0.15},
-{gp:'Chinese GP',city:'Shanghai',venue:'Shanghai Intl',laps:7,rx:88,rz:58,road:15,rain:0.2},
-{gp:'Japanese GP',city:'Suzuka',venue:'Suzuka',laps:7,rx:84,rz:48,road:14,rain:0.25},
-{gp:'Malaysian GP',city:'Sepang',venue:'Sepang',laps:7,rx:90,rz:56,road:16,rain:0.35},
-{gp:'Miami GP',city:'Miami',venue:'Miami Autodrome',laps:6,rx:78,rz:50,road:14,rain:0.1},
-{gp:'Canadian GP',city:'Montreal',venue:'Gilles Villeneuve',laps:6,rx:76,rz:44,road:14,rain:0.2},
-{gp:'Monaco GP',city:'Monaco',venue:'Monaco',laps:5,rx:58,rz:36,road:11,rain:0.25},
-{gp:'Spanish GP',city:'Barcelona',venue:'Barcelona-Catalunya',laps:7,rx:84,rz:56,road:15,rain:0.1},
-{gp:'Austrian GP',city:'Spielberg',venue:'Red Bull Ring',laps:6,rx:72,rz:40,road:14,rain:0.25},
-{gp:'British GP',city:'Silverstone',venue:'Silverstone',laps:8,rx:86,rz:58,road:16,rain:0.3},
-{gp:'Belgian GP',city:'Spa',venue:'Spa-Francorchamps',laps:8,rx:92,rz:64,road:16,rain:0.4},
-{gp:'Hungarian GP',city:'Budapest',venue:'Hungaroring',laps:7,rx:74,rz:46,road:13,rain:0.15},
-{gp:'Dutch GP',city:'Zandvoort',venue:'Zandvoort',laps:6,rx:70,rz:42,road:13,rain:0.25},
-{gp:'Italian GP',city:'Monza',venue:'Monza',laps:6,rx:94,rz:44,road:16,rain:0.15},
-{gp:'Madrid GP',city:'Madrid',venue:'Madring',laps:7,rx:80,rz:50,road:14,rain:0.1},
-{gp:'Azerbaijan GP',city:'Baku',venue:'Baku City',laps:6,rx:86,rz:40,road:14,rain:0.1},
-{gp:'Singapore GP',city:'Singapore',venue:'Marina Bay',laps:5,rx:66,rz:40,road:12,rain:0.3},
-{gp:'US GP',city:'Austin',venue:'COTA',laps:8,rx:88,rz:56,road:15,rain:0.15},
-{gp:'Mexican GP',city:'Mexico City',venue:'Hermanos Rodríguez',laps:7,rx:82,rz:50,road:15,rain:0.1},
-{gp:'São Paulo GP',city:'São Paulo',venue:'Interlagos',laps:7,rx:80,rz:48,road:14,rain:0.35},
-{gp:'Las Vegas GP',city:'Las Vegas',venue:'Strip Circuit',laps:6,rx:82,rz:44,road:14,rain:0.05},
-{gp:'Qatar GP',city:'Lusail',venue:'Lusail',laps:7,rx:84,rz:52,road:15,rain:0.05},
-{gp:'Abu Dhabi GP',city:'Abu Dhabi',venue:'Yas Marina',laps:6,rx:80,rz:48,road:15,rain:0.05}
+{gp:'Australian GP',city:'Melbourne',venue:'Albert Park',laps:6,rx:82,rz:52,road:15,rain:0.15,night:false},
+{gp:'Chinese GP',city:'Shanghai',venue:'Shanghai Intl',laps:7,rx:88,rz:58,road:15,rain:0.2,night:false},
+{gp:'Japanese GP',city:'Suzuka',venue:'Suzuka',laps:7,rx:84,rz:48,road:14,rain:0.25,night:false},
+{gp:'Malaysian GP',city:'Sepang',venue:'Sepang',laps:7,rx:90,rz:56,road:16,rain:0.35,night:false},
+{gp:'Miami GP',city:'Miami',venue:'Miami Autodrome',laps:6,rx:78,rz:50,road:14,rain:0.1,night:false},
+{gp:'Canadian GP',city:'Montreal',venue:'Gilles Villeneuve',laps:6,rx:76,rz:44,road:14,rain:0.2,night:false},
+{gp:'Monaco GP',city:'Monaco',venue:'Monaco',laps:5,rx:58,rz:36,road:11,rain:0.25,night:false},
+{gp:'Spanish GP',city:'Barcelona',venue:'Barcelona-Catalunya',laps:7,rx:84,rz:56,road:15,rain:0.1,night:false},
+{gp:'Austrian GP',city:'Spielberg',venue:'Red Bull Ring',laps:6,rx:72,rz:40,road:14,rain:0.25,night:false},
+{gp:'British GP',city:'Silverstone',venue:'Silverstone',laps:8,rx:86,rz:58,road:16,rain:0.3,night:false},
+{gp:'Belgian GP',city:'Spa',venue:'Spa-Francorchamps',laps:8,rx:92,rz:64,road:16,rain:0.4,night:false},
+{gp:'Hungarian GP',city:'Budapest',venue:'Hungaroring',laps:7,rx:74,rz:46,road:13,rain:0.15,night:false},
+{gp:'Dutch GP',city:'Zandvoort',venue:'Zandvoort',laps:6,rx:70,rz:42,road:13,rain:0.25,night:false},
+{gp:'Italian GP',city:'Monza',venue:'Monza',laps:6,rx:94,rz:44,road:16,rain:0.15,night:false},
+{gp:'Madrid GP',city:'Madrid',venue:'Madring',laps:7,rx:80,rz:50,road:14,rain:0.1,night:false},
+{gp:'Azerbaijan GP',city:'Baku',venue:'Baku City',laps:6,rx:86,rz:40,road:14,rain:0.1,night:false},
+{gp:'Singapore GP',city:'Singapore',venue:'Marina Bay',laps:5,rx:66,rz:40,road:12,rain:0.3,night:true},
+{gp:'US GP',city:'Austin',venue:'COTA',laps:8,rx:88,rz:56,road:15,rain:0.15,night:false},
+{gp:'Mexican GP',city:'Mexico City',venue:'Hermanos Rodríguez',laps:7,rx:82,rz:50,road:15,rain:0.1,night:false},
+{gp:'São Paulo GP',city:'São Paulo',venue:'Interlagos',laps:7,rx:80,rz:48,road:14,rain:0.35,night:false},
+{gp:'Las Vegas GP',city:'Las Vegas',venue:'Strip Circuit',laps:6,rx:82,rz:44,road:14,rain:0.05,night:true},
+{gp:'Qatar GP',city:'Lusail',venue:'Lusail',laps:7,rx:84,rz:52,road:15,rain:0.05,night:true},
+{gp:'Abu Dhabi GP',city:'Abu Dhabi',venue:'Yas Marina',laps:6,rx:80,rz:48,road:15,rain:0.05,night:true}
 ];
 const F1_GRID=[
 {name:'George Russell',team:'Mercedes'},{name:'Kimi Antonelli',team:'Mercedes'},
@@ -347,6 +382,54 @@ const CONSTRUCTORS=[
 ];
 const AI_DIFFICULTIES=['Rookie','Pro','Legend'];
 const CAMERAS=['Chase','Cockpit','T-Cam','Trackside'];
+const ACHIEVEMENTS=[
+{id:'firstWin',name:'First Win',check:s=>s.statWins>=1},
+{id:'firstPole',name:'First Pole',check:s=>s.statPoles>=1},
+{id:'firstPodium',name:'First Podium',check:s=>s.statPodiums>=1},
+{id:'tenPodiums',name:'10 Podiums',check:s=>s.statPodiums>=10},
+{id:'monacoWin',name:'Monaco Winner',check:s=>s.flags&&s.flags.monacoWin},
+{id:'beatTeammate',name:'Beat Teammate 10x',check:s=>s.h2hWins>=10},
+{id:'f1Driver',name:'F1 Driver',check:s=>s.categoryIndex>=4},
+{id:'champion',name:'World Champion',check:s=>s.statChampionships>=1},
+{id:'millionaire',name:'Millionaire',check:s=>s.bank>=1000000},
+{id:'mediaStar',name:'Media Star',check:s=>s.mediaRep>=90},
+{id:'rivalry',name:'Rivalry Established',check:s=>s.rivalPoints>=50}
+];
+const MEDIA_QUESTIONS=[
+"You had a strong race today. How do you feel?",
+"Rumors of tension with your teammate—care to comment?",
+"Your team made a questionable strategy call. Was that the right decision?",
+"Fans are calling you the next big thing. How do you handle the pressure?",
+"Your contract is expiring soon. Any plans for next season?",
+"Talk us through that overtake on lap 3.",
+"How much did the tire degradation affect your race?",
+"There's been a lot of talk about your rivalry with Max. How do you respond?",
+"Would you say today was a missed opportunity?",
+"What does your team principal say to you after a race like this?",
+"Is there any truth to the rumor you're looking at another team?",
+"The fans have been critical of your recent performances. What do you say to them?",
+"How important is this result for your championship hopes?",
+"Describe your emotions on that final lap.",
+"Were you surprised by the pace of your rival today?",
+"What's the mood inside the garage after a race like this?",
+"You've had a tough few races. How are you handling it mentally?",
+"If you could change one thing about today, what would it be?",
+"Do you believe you can still win the championship from here?",
+"How do you respond to critics who say you're not ready for F1?",
+"What did you say to your engineer on the radio after the finish?",
+"Some say the car was better than the result. Do you agree?",
+"Tell us about your emotions when you crossed the line.",
+"How much is your team pushing to keep you for next season?",
+"Was there a moment where you thought the race was lost?",
+"What does a result like this mean for your confidence?",
+];
+const OUTLETS=[
+{name:'Sarah Chen',outlet:'Sky Sports',bias:'british'},
+{name:'Marco Rossi',outlet:'Gazzetta',bias:'ferrari'},
+{name:'James Park',outlet:'The Race',bias:'technical'},
+{name:'Elena Muller',outlet:'Auto Bild',bias:'german'},
+{name:'Sofia Martinez',outlet:'Marca',bias:'spanish'}
+];
 
 let state={
   season:2026,round:0,categoryIndex:0,age:16,bank:500000,slPoints:0,
@@ -354,14 +437,21 @@ let state={
   fans:1000,selectedActions:[],actionsRemaining:2,
   raceInProgress:false,raceFinished:false,raceCrashed:false,
   pendingMediaQuestion:null,teammateRivalry:20,contractOffer:120000,
-  driverStatus:'#2 Driver',tireCompound:'medium',tireWear:0,fuelLoad:100,
+  driverStatus:'#2 Driver',tireCompound:'medium',tireWear:0,tireTemp:80,fuelLoad:100,
   pitStops:0,weather:'Dry',qualifyingDone:false,practiceDone:false,gridPosition:8,
   devAero:1,devEngine:1,devReliability:1,costCap:0,
-  statRaces:0,statWins:0,statPodiums:0,statPoles:0,statFastest:0,
+  statRaces:0,statWins:0,statPodiums:0,statPoles:0,statFastest:0,statChampionships:0,
   hofBestSeason:0,hofMostWins:0,hofLegacy:0,
   sponsorName:'None',sponsorIncome:0,h2hWins:0,h2hLosses:0,
   difficulty:1,cameraView:0,mediaPressure:0,lastLapTime:0,bestLapTime:0,
-  seasonPoints:0,seasonWins:0,f1Standings:null,playerName:'YOU'
+  seasonPoints:0,seasonWins:0,f1Standings:null,playerName:'YOU',
+  rivalName:'Max Verstappen',rivalPoints:0,
+  history:[],flags:{},achievements:[],undoStack:[],
+  audioOn:false,photoMode:false,
+  lastAnswer:'',outletBias:'british',journalistMemory:[],
+  injuryRaces:0,trackEvolution:0,windDir:0,temp:22,
+  drsActive:false,driverPersonality:'balanced',
+  regsChange:0,tutorialSeen:false
 };
 function initStandings(){
   state.f1Standings={};
@@ -369,19 +459,22 @@ function initStandings(){
   state.f1Standings[state.playerName]={pts:0,team:'—'};
 }
 initStandings();
-// Reset old saves — we always start fresh standings to 0
 try{
   const s=JSON.parse(localStorage.getItem('f1Sim2026')||'null');
   if(s){
     Object.assign(state,s);
-    // Force standings back to 0
     state.f1Standings={};
     F1_GRID.forEach(d=>{state.f1Standings[d.name]={pts:0,team:d.team}});
     state.f1Standings[state.playerName]={pts:0,team:state.categoryIndex===4?state.team:'—'};
-    if(state.bank<100000)state.bank=500000; // ensure demo funds
+    if(state.bank<100000)state.bank=500000;
+    if(!state.history)state.history=[];
+    if(!state.flags)state.flags={};
+    if(!state.achievements)state.achievements=[];
+    if(!state.undoStack)state.undoStack=[];
   }
 }catch(e){}
 function save(){try{localStorage.setItem('f1Sim2026',JSON.stringify(state))}catch(e){}}
+function pushUndo(){state.undoStack.push(JSON.stringify({bank:state.bank,pace:state.pace,fitness:state.fitness,teamTrust:state.teamTrust,mediaRep:state.mediaRep,mental:state.mental,slPoints:state.slPoints,contractOffer:state.contractOffer,devAero:state.devAero,devEngine:state.devEngine,devReliability:state.devReliability}));if(state.undoStack.length>10)state.undoStack.shift()}
 
 function fmtMoney(a){return '$'+Math.round(a).toLocaleString('en-US')}
 function fmtFans(n){return n>=1000000?(n/1000000).toFixed(1)+'M':n>=1000?(n/1000).toFixed(1)+'K':n}
@@ -390,6 +483,19 @@ function currentTeamName(){return state.categoryIndex===4?state.team:(LOWER_TEAM
 function teamColor(t){return TEAM_COLORS[t]||'#e53935'}
 function addLog(t){const e=document.createElement('div');e.className='log-entry';e.innerHTML=t;const tl=$('#telemetryLog');tl.appendChild(e);tl.scrollTop=tl.scrollHeight}
 function addMedia(h,c){const e=document.createElement('div');e.className='media-item';e.innerHTML=`<div class="media-headline">${h}</div><div>${c}</div>`;const mf=$('#mediaFeed');mf.appendChild(e);mf.scrollTop=mf.scrollHeight}
+function radio(n,m,dur=4000){$('#radioName').textContent=n;$('#radioMsg').textContent=m;$('#radio').style.display='block';clearTimeout(window._rt);window._rt=setTimeout(()=>{$('#radio').style.display='none'},dur)}
+function toast(t){$('#toast').textContent=t;setTimeout(()=>{$('#toast').textContent=''},1300)}
+
+let audioCtx=null;
+function initAudio(){if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}}
+function playTone(freq,dur,type='sine',vol=0.1){if(!state.audioOn||!audioCtx)return;try{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.value=vol;o.connect(g);g.connect(audioCtx.destination);o.start();g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);o.stop(audioCtx.currentTime+dur)}catch(e){}}
+function playClick(){playTone(800,0.05,'square',0.05)}
+function playPodium(){if(!state.audioOn||!audioCtx)return;for(let i=0;i<5;i++)setTimeout(()=>playTone(300+i*100,0.3,'triangle',0.08),i*200)}
+
+let engineOsc=null,engineGain=null;
+function startEngineAudio(){if(!state.audioOn||!audioCtx)return;try{engineOsc=audioCtx.createOscillator();engineGain=audioCtx.createGain();engineOsc.type='sawtooth';engineOsc.frequency.value=80;engineGain.gain.value=0.03;engineOsc.connect(engineGain);engineGain.connect(audioCtx.destination);engineOsc.start()}catch(e){}}
+function updateEngineAudio(rpm){if(!engineOsc||!state.audioOn)return;try{engineOsc.frequency.setTargetAtTime(rpm,audioCtx.currentTime,0.05)}catch(e){}}
+function stopEngineAudio(){if(engineOsc){try{engineOsc.stop();engineOsc=null;engineGain=null}catch(e){}}}
 
 function renderAll(){
   $('#hudSeason').textContent=state.season;
@@ -411,8 +517,8 @@ function renderAll(){
   $('#raceLaps').textContent=gp.laps;
   $('#tireCompound').textContent=state.tireCompound.toUpperCase();
   $('#tireWear').textContent=Math.round(state.tireWear)+'%';
+  $('#tireTemp').textContent=Math.round(state.tireTemp)+'°C';
   $('#fuelLoad').textContent=Math.round(state.fuelLoad)+'%';
-  $('#pitStops').textContent=state.pitStops;
   $('#raceWeather').textContent=state.weather;
   const myTeam=currentTeamName();
   $('#paddockTeammate').textContent=TEAMMATE_NAMES[myTeam]||'—';
@@ -420,6 +526,7 @@ function renderAll(){
   $('#paddockStatus').textContent=state.driverStatus;
   $('#paddockContract').textContent=fmtMoney(state.contractOffer)+' / yr';
   $('#paddockH2H').textContent=state.h2hWins+'-'+state.h2hLosses;
+  $('#paddockRival').textContent=state.rivalName+' ('+state.rivalPoints+' pts)';
   $('#devAero').textContent=state.devAero+'/5';
   $('#devEngine').textContent=state.devEngine+'/5';
   $('#devReliability').textContent=state.devReliability+'/5';
@@ -431,52 +538,60 @@ function renderAll(){
   $('#statPodiums').textContent=state.statPodiums;
   $('#statPoles').textContent=state.statPoles;
   $('#statFastest').textContent=state.statFastest;
+  $('#statChampionships').textContent=state.statChampionships;
   $('#settingDifficulty').textContent=AI_DIFFICULTIES[state.difficulty];
   $('#settingCamera').textContent=CAMERAS[state.cameraView];
+  $('#settingAudio').textContent=state.audioOn?'On':'Off';
   $('#actionsRemaining').textContent=state.actionsRemaining;
-  document.querySelectorAll('.action-card').forEach(c=>{
-    c.classList.toggle('selected',state.selectedActions.includes(c.dataset.action));
-  });
-  // BUTTONS ALWAYS ENABLED — handlers guard against double-clicks
-  $('#btnPractice').disabled=false;
-  $('#btnQualify').disabled=false;
-  $('#btnStart3D').disabled=false;
-  $('#btnQuickSim').disabled=false;
-  // Transfer teams ALWAYS visible
+  document.querySelectorAll('.action-card').forEach(c=>{c.classList.toggle('selected',state.selectedActions.includes(c.dataset.action))});
+  $('#btnPractice').disabled=false;$('#btnQualify').disabled=false;$('#btnStart3D').disabled=false;$('#btnQuickSim').disabled=false;
   const teams=availableTeams();
   $('#transferTeams').textContent=teams.length?teams.slice(0,4).join(', '):'None';
   $('#transferStatus').textContent=teams.length?'Offers available':'Build reputation';
-  renderGridTable();renderConstructorsTable();
+  renderGridTable();renderConstructorsTable();renderHistory();renderAchievements();
 }
 function renderGridTable(){
   const rows=[];
-  F1_GRID.forEach(d=>{
-    const st=state.f1Standings[d.name]||{pts:0,team:d.team};
-    rows.push({name:d.name,team:st.team,pts:st.pts,me:false});
-  });
+  F1_GRID.forEach(d=>{const st=state.f1Standings[d.name]||{pts:0,team:d.team};rows.push({name:d.name,team:st.team,pts:st.pts,me:false})});
   const mine=state.f1Standings[state.playerName]||{pts:0,team:state.categoryIndex===4?state.team:'—'};
   rows.push({name:state.playerName+' (YOU)',team:mine.team,pts:mine.pts,me:true});
   rows.sort((a,b)=>b.pts-a.pts);
   let html='<thead><tr><th>Pos</th><th>Driver</th><th>Team</th><th>Pts</th></tr></thead><tbody>';
   rows.forEach((r,i)=>{html+=`<tr class="${r.me?'me':''}"><td>${i+1}</td><td>${r.name}</td><td>${r.team}</td><td>${r.pts}</td></tr>`});
-  html+='</tbody>';
-  $('#gridTable').innerHTML=html;
+  html+='</tbody>';$('#gridTable').innerHTML=html;
 }
 function renderConstructorsTable(){
   const teamPts={};
-  Object.values(state.f1Standings).forEach(st=>{
-    if(!st||!st.team||st.team==='—')return;
-    teamPts[st.team]=(teamPts[st.team]||0)+st.pts;
-  });
+  Object.values(state.f1Standings).forEach(st=>{if(!st||!st.team||st.team==='—')return;teamPts[st.team]=(teamPts[st.team]||0)+st.pts});
   const rows=CONSTRUCTORS.map(c=>({team:c.team,drivers:c.drivers,pts:teamPts[c.team]||0}));
   rows.sort((a,b)=>b.pts-a.pts);
   let html='<thead><tr><th>Pos</th><th>Team</th><th>Pts</th><th>Drivers</th></tr></thead><tbody>';
   rows.forEach((r,i)=>{html+=`<tr><td>${i+1}</td><td>${r.team}</td><td>${r.pts}</td><td>${r.drivers}</td></tr>`});
-  html+='</tbody>';
-  $('#constructorsTable').innerHTML=html;
+  html+='</tbody>';$('#constructorsTable').innerHTML=html;
+}
+function renderHistory(){
+  if(!state.history||state.history.length===0){$('#historyBox').innerHTML='<div style="color:#8f9bb3;font-size:11px;">No completed seasons yet.</div>';return}
+  let html='';
+  state.history.forEach(h=>{html+=`<div class="paddock-row"><span class="paddock-label">${h.season} ${h.category}</span><span class="paddock-value">P${h.pos} · ${h.pts} pts · ${h.wins}W</span></div>`});
+  $('#historyBox').innerHTML=html;
+}
+function renderAchievements(){
+  let html='';
+  ACHIEVEMENTS.forEach(a=>{
+    const unlocked=state.achievements.includes(a.id);
+    html+=`<div class="paddock-row"><span class="paddock-label" style="${unlocked?'color:#3cdd7c':''}">${unlocked?'✓':'○'} ${a.name}</span><span class="paddock-value" style="${unlocked?'color:#3cdd7c':''}">${unlocked?'UNLOCKED':'Locked'}</span></div>`;
+  });
+  $('#achievementsBox').innerHTML=html;
+}
+function checkAchievements(){
+  ACHIEVEMENTS.forEach(a=>{
+    if(!state.achievements.includes(a.id)&&a.check(state)){
+      state.achievements.push(a.id);
+      addMedia('🏅 ACHIEVEMENT',a.name+' unlocked!');
+    }
+  });
 }
 function availableTeams(){
-  // Show teams in EVERY category so the negotiation button works
   if(state.categoryIndex<4)return ['Mercedes','Ferrari','Red Bull Racing','McLaren'].filter(t=>t!==currentTeamName());
   const myPts=(state.f1Standings[state.playerName]||{pts:0}).pts;
   return CONSTRUCTORS.filter(c=>c.team!==state.team)
@@ -493,13 +608,17 @@ function open3DScene(mode,opts){
   $('#hud3d').style.display='none';
   $('#leaderboard').style.display='none';
   $('#boostWrap').style.display='none';
+  $('#sectorHud').style.display='none';
+  $('#radio').style.display='none';
   init3DBasic();
   if(mode==='transfer')buildTransfer3D(opts);
   else if(mode==='unveil')buildUnveil3D(opts);
   else if(mode==='podium')buildPodium3D(opts);
+  else if(mode==='winner')buildWinner3D(opts);
   else if(mode==='media')buildMedia3D(opts);
   else if(mode==='garage')buildGarage3D(opts);
   else if(mode==='pitstop')buildPitStop3D(opts);
+  else if(mode==='renewal')buildRenewal3D(opts);
   animate3D();
 }
 function close3DScene(){
@@ -578,6 +697,30 @@ function buildTransfer3D(opts){
     cam.position.x=6*Math.cos(t);cam.position.z=8*Math.sin(t);cam.lookAt(0,1.5,0);
   };
 }
+function buildRenewal3D(opts){
+  const {team,offer}=opts;
+  const sc=s3d.scene,cam=s3d.camera;
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0x1a2330}));
+  floor.rotation.x=-Math.PI/2;sc.add(floor);
+  const car=makeCar(new THREE.Color(teamColor(team)),'#ffd36a',false);car.position.set(0,0,-4);sc.add(car);
+  const cover=new THREE.Mesh(new THREE.BoxGeometry(4,1.6,6),new THREE.MeshStandardMaterial({color:0x223344,transparent:true,opacity:.55}));
+  cover.position.set(0,1,-4);sc.add(cover);
+  cam.position.set(8,6,4);cam.lookAt(0,1,-3);
+  showOverlay(`
+    <div class="overlay-title">${team} · Contract Renewal</div>
+    <div class="dialogue-box"><div class="dialogue-speaker">${team} Team Principal</div>
+    "We'd like to renew your contract. <b>${fmtMoney(offer)}</b> per year — do you accept?"</div>
+    <div class="flex gap-2 wrap-flex">
+      <button class="btn btn-green" id="rAccept">ACCEPT</button>
+      <button class="btn btn-cyan" id="rDemand">DEMAND INCREASE</button>
+      <button class="btn btn-small" id="rWalk">WALK AWAY</button>
+    </div>
+  `);
+  $('#rAccept').onclick=()=>{hideOverlay();close3DScene();opts.onAccept()};
+  $('#rDemand').onclick=()=>{hideOverlay();close3DScene();opts.onCounter(Math.round(offer*1.3))};
+  $('#rWalk').onclick=()=>{hideOverlay();close3DScene();opts.onWalkAway()};
+  s3d.anim=(dt)=>{const t=performance.now()*0.0004;cam.position.x=8*Math.cos(t);cam.position.z=4+4*Math.sin(t);cam.lookAt(0,1,-3)};
+}
 function buildUnveil3D(opts){
   const {team,salary}=opts;
   const sc=s3d.scene,cam=s3d.camera;
@@ -609,31 +752,63 @@ function buildPodium3D(opts){
   const sc=s3d.scene,cam=s3d.camera;
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({color:0x0a1018}));
   floor.rotation.x=-Math.PI/2;sc.add(floor);
-  function platform(x,h,color){
-    const p=new THREE.Mesh(new THREE.BoxGeometry(3,h,3),new THREE.MeshStandardMaterial({color}));p.position.set(x,h/2,0);sc.add(p);
-  }
+  function platform(x,h,color){const p=new THREE.Mesh(new THREE.BoxGeometry(3,h,3),new THREE.MeshStandardMaterial({color}));p.position.set(x,h/2,0);sc.add(p)}
   platform(-3,2.5,0xbbbbbb);platform(0,3.5,0xffd36a);platform(3,2,0xcd7f32);
   const myX=rank===1?0:rank===2?-3:3;
   const myH=rank===1?3.5:rank===2?2.5:2;
   const driver=new THREE.Group();
   const body=new THREE.Mesh(new THREE.CylinderGeometry(.35,.4,1.2,12),new THREE.MeshStandardMaterial({color:new THREE.Color(teamColor(currentTeamName()))}));body.position.y=myH+.9;driver.add(body);
   const head=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),new THREE.MeshStandardMaterial({color:0xffc9a1}));head.position.y=myH+1.7;driver.add(head);
+  // Arms raised for celebration
+  for(const side of [-1,1]){
+    const arm=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.8,8),new THREE.MeshStandardMaterial({color:new THREE.Color(teamColor(currentTeamName()))}));
+    arm.position.set(side*.45,myH+1.5,0);arm.rotation.z=side*-0.8;driver.add(arm);
+    const hand=new THREE.Mesh(new THREE.SphereGeometry(.1,8,8),new THREE.MeshStandardMaterial({color:0xffc9a1}));
+    hand.position.set(side*.7,myH+1.9,0);driver.add(hand);
+  }
   driver.position.set(myX,0,0);sc.add(driver);
+  // Trophy
+  const trophy=new THREE.Group();
+  const cup=new THREE.Mesh(new THREE.CylinderGeometry(.35,.2,.6,12),new THREE.MeshStandardMaterial({color:0xffd36a,metalness:.9,roughness:.15}));
+  cup.position.y=.6;trophy.add(cup);
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.4,8),new THREE.MeshStandardMaterial({color:0xffd36a,metalness:.9}));
+  stem.position.y=.2;trophy.add(stem);
+  const base=new THREE.Mesh(new THREE.BoxGeometry(.6,.15,.6),new THREE.MeshStandardMaterial({color:0x222222}));
+  base.position.y=0;trophy.add(base);
+  trophy.position.set(myX,myH+1.7,0);sc.add(trophy);
+  // Champagne particles on P1
   const champParticles=[];
   if(rank===1){
     const geo=new THREE.SphereGeometry(.06,6,6);
-    const mat=new THREE.MeshStandardMaterial({color:0xfff08b,emissive:0xfff08b});
-    for(let i=0;i<180;i++){
+    const mat=new THREE.MeshStandardMaterial({color:0xfff08b,emissive:0xfff08b,emissiveIntensity:.6});
+    for(let i=0;i<200;i++){
       const p=new THREE.Mesh(geo,mat);
-      p.position.set(myX,myH+1.5,0);
-      p.userData.vx=rand(-3,3);p.userData.vy=rand(4,9);p.userData.vz=rand(-3,3);p.userData.life=rand(1,2.5);
+      p.position.set(myX,myH+2.2,0);
+      p.userData.vx=rand(-4,4);p.userData.vy=rand(5,11);p.userData.vz=rand(-4,4);p.userData.life=rand(1.5,3);
       sc.add(p);champParticles.push(p);
     }
   }
+  // Confetti
+  const confetti=[];
+  const confColors=[0xff3b5c,0x54e7ff,0xffd36a,0x3cdd7c,0xc060ff];
+  for(let i=0;i<300;i++){
+    const c=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,.02),new THREE.MeshBasicMaterial({color:confColors[i%confColors.length]}));
+    c.position.set(rand(-10,10),rand(6,14),rand(-4,4));
+    c.userData.vy=rand(1,3);c.userData.vx=rand(-1,1);c.userData.rot=rand(0,6.28);
+    sc.add(c);confetti.push(c);
+  }
+  // Crowd silhouettes
+  for(let i=0;i<80;i++){
+    const body=new THREE.Mesh(new THREE.BoxGeometry(.3,.8,.3),new THREE.MeshStandardMaterial({color:0x1a2330}));
+    const a=rand(0,Math.PI*2),r=rand(14,22);
+    body.position.set(Math.cos(a)*r,0.4,Math.sin(a)*r);sc.add(body);
+  }
   cam.position.set(0,6,14);cam.lookAt(0,3,0);
+  playPodium();
+  radio('Team Principal',`That's P${rank}! Brilliant drive. Get in!`,3500);
   showOverlay(`
-    <div class="overlay-title">🏆 PODIUM</div>
-    <div class="dialogue-box"><div class="dialogue-speaker">Result</div>You finished <b>P${rank}</b>! ${rank===1?'🎉 Champagne!':'🥈🥉'}</div>
+    <div class="overlay-title">🏆 PODIUM CEREMONY</div>
+    <div class="dialogue-box"><div class="dialogue-speaker">Result</div>You finished <b>P${rank}</b>! ${rank===1?'🎉 CHAMPAGNE TIME!':rank===2?'🥈 P2!':'🥉 P3!'}</div>
     <button class="btn btn-primary" id="podiumDone" style="width:100%">CONTINUE</button>
   `);
   $('#podiumDone').onclick=()=>{hideOverlay();onDone()};
@@ -645,7 +820,73 @@ function buildPodium3D(opts){
       p.userData.vy-=9*dt;p.position.x+=p.userData.vx*dt;p.position.y+=p.userData.vy*dt;p.position.z+=p.userData.vz*dt;p.userData.life-=dt;
       if(p.position.y<0){p.position.y=0;p.userData.vy*=-0.3;p.userData.vx*=.5;p.userData.vz*=.5}
     });
+    confetti.forEach(c=>{
+      c.position.y-=c.userData.vy*dt;c.position.x+=c.userData.vx*dt;c.rotation.x+=c.userData.rot*dt;
+      if(c.position.y<0){c.position.y=14;c.position.x=rand(-10,10)}
+    });
+    // Driver arm wave
+    driver.rotation.y=Math.sin(elapsed*2)*0.15;
     cam.position.x=Math.sin(elapsed*.4)*14;cam.position.z=Math.cos(elapsed*.4)*14;cam.lookAt(0,3,0);
+  };
+}
+function buildWinner3D(opts){
+  const {onDone}=opts;
+  const sc=s3d.scene,cam=s3d.camera;
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(50,50),new THREE.MeshStandardMaterial({color:0x0a1018}));
+  floor.rotation.x=-Math.PI/2;sc.add(floor);
+  const platform=new THREE.Mesh(new THREE.CylinderGeometry(4,4,.5,40),new THREE.MeshStandardMaterial({color:0xffd36a,metalness:.6}));
+  platform.position.y=.25;sc.add(platform);
+  const driver=makeCar(new THREE.Color(teamColor(currentTeamName())),'#ffd36a',true);
+  driver.position.y=.5;sc.add(driver);
+  // Massive champagne
+  const parts=[];
+  const geo=new THREE.SphereGeometry(.08,6,6);
+  const mat=new THREE.MeshStandardMaterial({color:0xfff08b,emissive:0xfff08b,emissiveIntensity:.8});
+  for(let i=0;i<400;i++){
+    const p=new THREE.Mesh(geo,mat);
+    p.position.set(0,2,0);
+    p.userData.vx=rand(-6,6);p.userData.vy=rand(6,14);p.userData.vz=rand(-6,6);p.userData.life=rand(2,4);
+    sc.add(p);parts.push(p);
+  }
+  // Huge confetti
+  const confetti=[];
+  const confColors=[0xff3b5c,0x54e7ff,0xffd36a,0x3cdd7c,0xc060ff,0xff8700];
+  for(let i=0;i<600;i++){
+    const c=new THREE.Mesh(new THREE.BoxGeometry(.15,.15,.02),new THREE.MeshBasicMaterial({color:confColors[i%confColors.length]}));
+    c.position.set(rand(-15,15),rand(8,20),rand(-8,8));
+    c.userData.vy=rand(1,4);c.userData.vx=rand(-2,2);c.userData.rot=rand(0,6.28);
+    sc.add(c);confetti.push(c);
+  }
+  // Crowd
+  for(let i=0;i<150;i++){
+    const body=new THREE.Mesh(new THREE.BoxGeometry(.3,.9,.3),new THREE.MeshStandardMaterial({color:i%3===0?0x2ad4ff:i%3===1?0xff3b5c:0xf7c948}));
+    const a=rand(0,Math.PI*2),r=rand(16,28);
+    body.position.set(Math.cos(a)*r,.45,Math.sin(a)*r);sc.add(body);
+  }
+  cam.position.set(0,8,18);cam.lookAt(0,3,0);
+  playPodium();
+  radio('Team Principal','P1! P1! YOU WON! Absolute legend!',4000);
+  showOverlay(`
+    <div class="overlay-title">🏆🏆🏆 VICTORY!</div>
+    <div class="dialogue-box"><div class="dialogue-speaker">RACE WINNER</div>
+    <b>YOU WIN THE ${currentGP().gp.toUpperCase()}!</b><br>Champagne. Confetti. The crowd is on their feet.</div>
+    <button class="btn btn-primary" id="winnerDone" style="width:100%">CONTINUE</button>
+  `);
+  $('#winnerDone').onclick=()=>{hideOverlay();onDone()};
+  let elapsed=0;
+  s3d.anim=(dt)=>{
+    elapsed+=dt;
+    parts.forEach(p=>{
+      if(p.userData.life<=0)return;
+      p.userData.vy-=10*dt;p.position.x+=p.userData.vx*dt;p.position.y+=p.userData.vy*dt;p.position.z+=p.userData.vz*dt;p.userData.life-=dt;
+      if(p.position.y<.5){p.position.y=.5;p.userData.vy*=-0.3;p.userData.vx*=.5;p.userData.vz*=.5}
+    });
+    confetti.forEach(c=>{
+      c.position.y-=c.userData.vy*dt;c.position.x+=c.userData.vx*dt;c.rotation.x+=c.userData.rot*dt;
+      if(c.position.y<0){c.position.y=20;c.position.x=rand(-15,15)}
+    });
+    driver.rotation.y+=dt*.8;
+    cam.position.x=Math.sin(elapsed*.5)*18;cam.position.z=Math.cos(elapsed*.5)*18;cam.lookAt(0,3,0);
   };
 }
 function buildMedia3D(opts){
@@ -673,64 +914,88 @@ function buildMedia3D(opts){
   runMediaDialogue(opts);
 }
 function runMediaDialogue(opts){
-  const q=state.pendingMediaQuestion||"You had a strong race. How do you feel?";
-  const reporter={name:'Sarah Chen',outlet:'Sky Sports'};
-  let exchanges=0,toneScore=0;
-  function ask(question){
+  const outlet=OUTLETS[Math.floor(Math.random()*OUTLETS.length)];
+  state.outletBias=outlet.bias;
+  const totalQ=5;
+  let qIndex=0,toneScore=0;
+  // Pull 5 questions from pool
+  const qs=[...MEDIA_QUESTIONS].sort(()=>Math.random()-0.5).slice(0,totalQ);
+  function ask(){
+    if(qIndex>=totalQ)return finish();
+    const q=qs[qIndex];
+    let memoryPrefix='';
+    if(state.journalistMemory.length>0&&qIndex===0){
+      memoryPrefix=`<div style="color:#8f9bb3;font-style:italic;margin-bottom:6px;">"Earlier you told me: '${state.journalistMemory[state.journalistMemory.length-1]}'"</div>`;
+    }
     showOverlay(`
-      <div class="overlay-title">🎤 PRESS CONFERENCE</div>
-      <div class="dialogue-box"><div class="dialogue-speaker">${reporter.name} · ${reporter.outlet}</div>${question}</div>
-      <textarea id="mediaAnswer" placeholder="Type your answer..."></textarea>
-      <div class="flex gap-2 mt-2"><button class="btn btn-primary" id="mediaSubmit">SEND</button></div>
+      <div class="overlay-title">🎤 PRESS CONFERENCE · ${qIndex+1}/${totalQ}</div>
+      <div class="dialogue-box">
+        <div class="dialogue-speaker">${outlet.name} · ${outlet.outlet}</div>
+        ${memoryPrefix}${q}
+      </div>
+      <textarea id="mediaAnswer" placeholder="Type your answer... (space works)"></textarea>
+      <div class="flex gap-2 mt-2">
+        <button class="btn btn-primary" id="mediaSubmit">SEND →</button>
+      </div>
     `);
     setTimeout(()=>$('#mediaAnswer').focus(),100);
-    $('#mediaSubmit').onclick=()=>{
+    const sub=()=>{
       const ans=$('#mediaAnswer').value.trim();
-      if(!ans){return}
-      toneScore+=analyzeTone(ans);
-      const aiReply=aiJournalistReply(ans);
-      addMedia(`${reporter.name}`,q+' → You: '+ans);
-      exchanges++;
-      if(exchanges>=2){
-        showOverlay(`
-          <div class="overlay-title">🎤 PRESS CONFERENCE</div>
-          <div class="dialogue-box"><div class="dialogue-speaker">${reporter.name}</div>${aiReply}</div>
-          <div class="dialogue-box"><div class="dialogue-speaker">${reporter.name}</div>"Thanks for your time."</div>
-          <button class="btn btn-primary" id="mediaFinish" style="width:100%">END SESSION</button>
-        `);
-        $('#mediaFinish').onclick=()=>{
-          if(toneScore>=1){state.mediaRep=clamp(state.mediaRep+4,0,100);addMedia('Media','+4 Media.')}
-          else if(toneScore<=-1){state.mediaRep=clamp(state.mediaRep-3,0,100);addMedia('Media','-3 Media.')}
-          else{state.mediaRep=clamp(state.mediaRep+1,0,100);addMedia('Media','+1 Media.')}
-          state.pendingMediaQuestion=null;
-          hideOverlay();close3DScene();renderAll();save();
-          if(opts&&opts.onDone)opts.onDone();
-        };
+      if(!ans)return;
+      const detected=detectTone(ans);
+      toneScore+=detected.score;
+      const aiReply=aiJournalistReply(ans,detected,q);
+      addMedia(`${outlet.name} (${outlet.outlet})`,q+' → You: '+ans);
+      state.journalistMemory.push(ans);
+      if(state.journalistMemory.length>5)state.journalistMemory.shift();
+      qIndex++;
+      if(qIndex>=totalQ){
+        finish();
       }else{
-        const followups=["How does that affect next race preparation?","Did the team make the right call?","Any message for your critics?"];
-        ask(followups[Math.floor(Math.random()*followups.length)]);
+        ask();
       }
     };
+    $('#mediaSubmit').onclick=sub;
   }
-  ask(q);
+  function finish(){
+    const avg=toneScore/Math.max(1,totalQ);
+    let mediaDelta=0,fanDelta=0;
+    if(avg>=1){mediaDelta=8;fanDelta=3000;addMedia('Media','Well received! Media +8, Fans +3K.')}
+    else if(avg>=0.3){mediaDelta=4;fanDelta=1000;addMedia('Media','Decent session. Media +4.')}
+    else if(avg>=-0.3){mediaDelta=0;fanDelta=0;addMedia('Media','Neutral session.')}
+    else{mediaDelta=-5;fanDelta=-500;addMedia('Media','Media criticism. Media -5.')}
+    state.mediaRep=clamp(state.mediaRep+mediaDelta,0,100);
+    state.fans=Math.max(0,state.fans+fanDelta);
+    state.pendingMediaQuestion=null;
+    hideOverlay();close3DScene();renderAll();save();
+    if(opts&&opts.onDone)opts.onDone();
+  }
+  ask();
 }
-function analyzeTone(t){
-  t=t.toLowerCase();let s=0;
-  if(/sorry|apolog|regret|mistake/.test(t))s++;
-  if(/great|amazing|happy|proud|win|victory/.test(t))s++;
-  if(/team|engineer|we worked/.test(t))s++;
-  if(/wrong|bad|terrible|crash/.test(t))s--;
-  if(/no comment/.test(t))s--;
-  return clamp(s,-2,2);
+function detectTone(text){
+  const t=text.toLowerCase();
+  let score=0,type='neutral';
+  if(/sorry|apolog|regret|mistake/.test(t)){score++;type='apologetic'}
+  if(/great|amazing|happy|proud|win|victory/.test(t)){score++;type='confident'}
+  if(/team|engineer|we worked|together/.test(t)){score++;type='team'}
+  if(/wrong|bad|terrible|crash|disappoint/.test(t)){score--;type='negative'}
+  if(/no comment|refuse|won't/.test(t)){score--;type='evasive'}
+  if(/contract|future|next year|transfer/.test(t)){type='future'}
+  if(/rival|verstappen|hamilton|leclerc|norris|piastri/.test(t)){type='rivalry'}
+  return {score:clamp(score,-2,2),type};
 }
-function aiJournalistReply(t){
-  t=t.toLowerCase();
-  if(/sorry|apolog/.test(t))return '"Contrition is one thing, but the fans want results."';
-  if(/crash|mistake/.test(t))return '"A costly error. Can you recover?"';
-  if(/win|victory/.test(t))return '"Confidence is key, but back it up on track."';
-  if(/team|engineer/.test(t))return '"So the team is behind you. What if they\'re not next time?"';
-  if(/contract|future/.test(t))return '"Whispers about your future. Care to confirm?"';
-  return '"Interesting. We\'ll see how that plays out."';
+function aiJournalistReply(text,detected,q){
+  const bias=state.outletBias;
+  const t=text.toLowerCase();
+  const prefix=bias==='british'?'"Look, from a British perspective, ':(bias==='ferrari'?'"For our readers in Maranello, ':(bias==='technical'?'"Technically speaking, ':(bias==='german'?'"From a German engineering view, ':'"In Spanish media, '));
+  if(detected.type==='apologetic')return prefix+'contrition is one thing — but the fans want results. What do you say to them directly?"';
+  if(detected.type==='confident')return prefix+'confidence is one thing. But can you back it up under pressure?"';
+  if(detected.type==='team')return prefix+'so the team is behind you. What if they\'re not next race?"';
+  if(detected.type==='negative')return prefix+'that\'s brutal honesty. Does that not hurt your team\'s reputation?"';
+  if(detected.type==='evasive')return prefix+'silence only fuels the speculation. Care to be more specific?"';
+  if(detected.type==='future')return prefix+'the paddock is full of whispers. Should we expect a major announcement?"';
+  if(detected.type==='rivalry')return prefix+'a rivalry is brewing. How do you plan to beat them?"';
+  return prefix+'interesting. We\'ll see how that plays out on track."';
 }
 function buildGarage3D(opts){
   const sc=s3d.scene,cam=s3d.camera;
@@ -793,7 +1058,6 @@ function buildPitStop3D(opts){
     if(elapsed>=actual){hideOverlay();close3DScene();if(opts&&opts.onDone)opts.onDone(actual,slow)}
   };
 }
-
 function showOverlay(html){$('#overlayBox').innerHTML=html;$('#overlay').classList.add('active')}
 function hideOverlay(){$('#overlay').classList.remove('active')}
 
@@ -804,7 +1068,8 @@ function start3DRace(){
   state.raceInProgress=true;state.raceFinished=false;state.raceCrashed=false;
   const gp=currentGP();
   state.weather=Math.random()<gp.rain?'Wet':'Dry';
-  state.tireWear=0;state.fuelLoad=100;state.pitStops=0;state.bestLapTime=0;
+  state.tireWear=0;state.tireTemp=80;state.fuelLoad=100;state.pitStops=0;state.bestLapTime=0;
+  state.trackEvolution=0;state.temp=rand(18,32);state.windDir=rand(0,360);
   open3DScene('garage',{onDone:()=>{startRaceScene();}});
 }
 function startRaceScene(){
@@ -814,32 +1079,52 @@ function startRaceScene(){
   $('#hud3d').style.display='block';
   $('#leaderboard').style.display='block';
   $('#boostWrap').style.display='block';
+  $('#sectorHud').style.display='block';
   $('#pauseHud').style.display='block';
   init3DBasic();
+  if(gp.night){s3d.scene.background=new THREE.Color(0x0a1420);s3d.scene.fog=new THREE.Fog(0x0a1420,100,250)}
+  else{s3d.scene.background=new THREE.Color(0x8ab5ce);s3d.scene.fog=new THREE.Fog(0x9db9c6,170,330)}
   buildTrack(gp);
   buildRaceGrid(gp);
-  race3d={progress:0,speed:0,steer:0,lap:1,boostEnergy:100,keys:{},running:false,finished:false};
+  race3d={progress:0,speed:0,steer:0,lap:1,boostEnergy:100,keys:{},running:false,finished:false,prevBest:0};
+  radio('Engineer','Formation lap. Push when ready.');
+  if(state.audioOn){initAudio();startEngineAudio()}
   showCountdown();
 }
 function buildTrack(gp){
   const RX=gp.rx,RZ=gp.rz,ROAD=gp.road;
   const sc=s3d.scene;s3d.RX=RX;s3d.RZ=RZ;s3d.ROAD=ROAD;
-  sc.background=new THREE.Color(0x8ab5ce);sc.fog=new THREE.Fog(0x9db9c6,170,330);
   const shape=new THREE.Shape();shape.absellipse(0,0,RX+ROAD/2,RZ+ROAD/2,0,Math.PI*2,false,0);
   const hole=new THREE.Path();hole.absellipse(0,0,RX-ROAD/2,RZ-ROAD/2,0,Math.PI*2,true,0);shape.holes.push(hole);
   const road=new THREE.Mesh(new THREE.ShapeGeometry(shape,100),new THREE.MeshStandardMaterial({color:0x303944}));
   road.rotation.x=-Math.PI/2;road.position.y=.05;sc.add(road);
-  const grass=new THREE.Mesh(new THREE.PlaneGeometry(600,450),new THREE.MeshStandardMaterial({color:0x27633d}));
+  const grass=new THREE.Mesh(new THREE.PlaneGeometry(600,450),new THREE.MeshStandardMaterial({color:gp.night?0x1a3d2a:0x27633d}));
   grass.rotation.x=-Math.PI/2;grass.position.y=-.12;sc.add(grass);
+  // DRS zone markers
+  for(const t of[.25,.75]){
+    const a=t*Math.PI*2;
+    const p={x:RX*Math.cos(a),z:RZ*Math.sin(a)};
+    const marker=new THREE.Mesh(new THREE.BoxGeometry(3,.1,1),new THREE.MeshBasicMaterial({color:0x00ff88}));
+    marker.position.set(p.x,.3,p.z);sc.add(marker);
+  }
+  // Floodlights for night
+  if(gp.night){
+    for(let i=0;i<8;i++){
+      const a=i/8*Math.PI*2;
+      const light=new THREE.PointLight(0xfff1c4,2,120);
+      light.position.set(RX*Math.cos(a)*1.2,15,RZ*Math.sin(a)*1.2);sc.add(light);
+    }
+  }
 }
 function buildRaceGrid(gp){
   const sc=s3d.scene;s3d.opponents=[];
   let names=F1_GRID.filter(d=>d.name!==state.playerName).map(d=>d.name).slice(0,19);
   const cols=['#f5a623','#43a6ff','#f44366','#a78bfa','#e8e8e8','#36c99a','#ff7b42','#cbd5e1'];
+  const diffMod=1+(state.difficulty-1)*0.12;
   for(let i=0;i<19;i++){
     const t=-.012-i*.007,off=(i%2?4:-4);
     const m=makeCar(new THREE.Color(cols[i%cols.length]),'#fff',false);sc.add(m);
-    s3d.opponents.push({mesh:m,t,offset:off,speed:rand(.082,.096),skill:rand(.9,1.08),name:names[i]||'AI '+(i+1),done:false});
+    s3d.opponents.push({mesh:m,t,offset:off,speed:rand(.082,.096)*diffMod,skill:rand(.9,1.08)*diffMod,name:names[i]||'AI '+(i+1),done:false,pitting:false,lastPitLap:0});
   }
   const player=makeCar(new THREE.Color(teamColor(currentTeamName())),'#ffd36a',true);sc.add(player);
   s3d.player=player;
@@ -859,14 +1144,18 @@ function showCountdown(){
   let n=3;cd.style.display='grid';cd.textContent=n;
   const timer=setInterval(()=>{
     n--;cd.textContent=n>0?n:'GO!';
-    if(n<0){clearInterval(timer);cd.style.display='none';race3d.running=true;s3d.clock=new THREE.Clock();s3d.anim=update3DRace}
+    if(n<0){clearInterval(timer);cd.style.display='none';race3d.running=true;s3d.clock=new THREE.Clock();s3d.anim=update3DRace;playTone(400,0.3,'sine',0.1)}
   },850);
 }
 function update3DRace(dt){
   if(!race3d||!race3d.running||race3d.finished)return;
   const gp=currentGP();
-  const top=82+(state.pace-50)*0.4+(state.fitness-50)*0.3;
-  const accel=27+(state.pace-50)*0.15;
+  // Track evolution improves grip over race
+  state.trackEvolution=clamp(state.trackEvolution+dt*0.5,0,20);
+  // Wet weather effects
+  const wetMod=state.weather==='Wet'?0.75:1.0;
+  const top=(82+(state.pace-50)*0.4+(state.fitness-50)*0.3)*(wetMod+state.trackEvolution*0.002);
+  const accel=(27+(state.pace-50)*0.15)*(wetMod);
   const k=race3d.keys;
   const throttle=(k.ArrowUp||k.KeyW||k.gas)?1:0;
   const brake=(k.ArrowDown||k.KeyS)?1:0;
@@ -874,57 +1163,102 @@ function update3DRace(dt){
   if(throttle)race3d.speed+=accel*dt;else race3d.speed-=14*dt;
   if(brake)race3d.speed-=48*dt;
   if(boosting){race3d.speed+=38*dt;race3d.boostEnergy-=20*dt}else race3d.boostEnergy=Math.min(100,race3d.boostEnergy+9*dt);
-  race3d.speed=clamp(race3d.speed,0,(top*(1-state.tireWear*0.002))+(boosting?18:0));
+  // Tire temp effect
+  const tireFactor=1-state.tireWear*0.002;
+  const tempPenalty=state.tireTemp>110?0.9:1.0;
+  race3d.speed=clamp(race3d.speed,0,(top*tireFactor*tempPenalty)+(boosting?18:0));
   const steering=(k.ArrowLeft||k.KeyA?-1:0)+(k.ArrowRight||k.KeyD?1:0);
   race3d.steer+=(steering-race3d.steer)*Math.min(1,dt*8);
-  const grip=(1.0+(state.fitness-50)*0.002)*(1-state.tireWear*0.001);
+  const grip=(1.0+(state.fitness-50)*0.002)*(1-state.tireWear*0.001)*wetMod;
   const speedFactor=.42+race3d.speed/100;
   const circ=Math.PI*2*Math.sqrt(s3d.RX*s3d.RZ)/2;
   race3d.progress+=dt*(race3d.speed/5)/circ;
   placeCarAt(s3d.player,race3d.progress,race3d.steer*s3d.ROAD*.28*speedFactor*grip);
   s3d.opponents.forEach(o=>{
     if(o.done)return;
+    // AI pit strategy
+    const lapNum=Math.floor(o.t)+1;
+    if(!o.pitting&&lapNum>=3&&lapNum<=5&&Math.random()<0.002){
+      o.pitting=true;o.lastPitLap=lapNum;
+      o.speed+=0.002; // slight boost after pit
+    }
     o.t+=dt*o.speed*o.skill*(race3d.speed>75?.98:1);
     placeCarAt(o.mesh,o.t,o.offset+Math.sin(o.t*8)*.35);
     if(o.t>=gp.laps)o.done=true;
   });
   state.tireWear=clamp(state.tireWear+dt*2,0,100);
   state.fuelLoad=clamp(state.fuelLoad-dt*0.5,0,100);
+  state.tireTemp=clamp(state.tireTemp+(race3d.speed>70?dt*5:-dt*2),60,140);
+  // Lap change
   const newLap=Math.floor(race3d.progress)+1;
   if(newLap!==race3d.lap&&newLap<=gp.laps){
     race3d.lap=newLap;toast('LAP '+newLap);
-    const lt=rand(70,90);
+    const lt=rand(70,90)-state.trackEvolution*0.1;
     state.lastLapTime=lt;
-    if(state.bestLapTime===0||lt<state.bestLapTime){state.bestLapTime=lt;state.statFastest++}
+    if(state.bestLapTime===0||lt<state.bestLapTime){state.bestLapTime=lt;state.statFastest++;radio('Engineer','Purple sector! Best lap!')}
     addLog(`Lap ${newLap}: ${lt.toFixed(2)}s`);
+    // Random engineer radio
+    if(Math.random()<0.4){
+      const msgs=['Push now, push!','Tire wear critical, manage it','Gap to car ahead is 1.5s','DRS enabled','Box this lap?','Good pace, keep it up','Car behind closing fast'];
+      radio('Engineer',msgs[Math.floor(Math.random()*msgs.length)]);
+    }
   }
+  // DRS visual
+  state.drsActive=race3d.progress%1>0.25&&race3d.progress%1<0.35;
+  // HUD
   $('#lap3d').textContent=Math.min(race3d.lap,gp.laps)+'/'+gp.laps;
   $('#speed3d').textContent=Math.round(race3d.speed*3.1)+' KPH';
   $('#gear3d').textContent=race3d.speed<20?'N':race3d.speed<40?'1':race3d.speed<55?'2':race3d.speed<70?'3':race3d.speed<85?'4':race3d.speed<100?'5':'6';
   $('#boostFill').style.width=race3d.boostEnergy+'%';
+  // Sector times
+  const prog=race3d.progress%1;
+  const sec=prog<0.33?1:prog<0.66?2:3;
+  const secTime=(state.lastLapTime/3)+rand(-0.1,0.1);
+  const isBest=state.bestLapTime===0||secTime<state.bestLapTime/3;
+  const secColor=isBest?'sector-purple':(secTime<state.lastLapTime/3+0.05?'sector-green':'sector-yellow');
+  $('#s1').textContent=sec===1?secTime.toFixed(2):'—';$('#s1').className='sector-val '+secColor;
+  $('#s2').textContent=sec===2?secTime.toFixed(2):'—';$('#s2').className='sector-val '+secColor;
+  $('#s3').textContent=sec===3?secTime.toFixed(2):'—';$('#s3').className='sector-val '+secColor;
+  $('#bestLap').textContent=state.bestLapTime>0?state.bestLapTime.toFixed(2):'—';
+  $('#delta').textContent=(secTime-state.lastLapTime/3).toFixed(2);
   const all=[{name:'YOU',t:race3d.progress,me:true},...s3d.opponents.map(o=>({name:o.name,t:o.t,me:false}))].sort((a,b)=>b.t-a.t);
   const pos=all.findIndex(x=>x.me)+1;
   $('#position3d').textContent=pos+'/20';
   $('#leaderboard').innerHTML=all.slice(0,10).map((o,i)=>`<div class="lbrow ${o.me?'me':''}"><span>${i+1}. ${o.name}</span><b>${o.me?'YOU':''}</b></div>`).join('');
+  // Engine audio
+  const rpm=Math.floor(race3d.speed*100);
+  if(state.audioOn)updateEngineAudio(rpm);
+  // Camera
   const tan=tangent3D(race3d.progress);
-  const camPos=s3d.player.position.clone().add(new THREE.Vector3(tan.x*-13,8,tan.z*-13));
-  s3d.camera.position.lerp(camPos,1-Math.pow(.001,dt));
-  s3d.camera.lookAt(s3d.player.position.clone().add(new THREE.Vector3(tan.x*9,1.5,tan.z*9)));
+  if(state.cameraView===0){
+    const camPos=s3d.player.position.clone().add(new THREE.Vector3(tan.x*-13,8,tan.z*-13));
+    s3d.camera.position.lerp(camPos,1-Math.pow(.001,dt));
+    s3d.camera.lookAt(s3d.player.position.clone().add(new THREE.Vector3(tan.x*9,1.5,tan.z*9)));
+  }else if(state.cameraView===1){
+    s3d.camera.position.copy(s3d.player.position).add(new THREE.Vector3(0,1.6,0));
+    s3d.camera.lookAt(s3d.player.position.clone().add(new THREE.Vector3(tan.x*10,1.8,tan.z*10)));
+    // Steering wheel in cockpit view
+    if(s3d.steeringWheel)s3d.steeringWheel.rotation.z=-race3d.steer*0.5;
+  }else if(state.cameraView===2){
+    s3d.camera.position.copy(s3d.player.position).add(new THREE.Vector3(0,3.5,-3));
+    s3d.camera.lookAt(s3d.player.position.clone().add(new THREE.Vector3(tan.x*12,1,tan.z*12)));
+  }else{
+    const sideA=(race3d.progress+0.05)*Math.PI*2;
+    s3d.camera.position.set(s3d.RX*Math.cos(sideA)*1.3,6,s3d.RZ*Math.sin(sideA)*1.3);
+    s3d.camera.lookAt(s3d.player.position);
+  }
   if(race3d.progress>=gp.laps)finish3DRace();
 }
-function tangent3D(t){
-  const a=t*Math.PI*2;
-  return new THREE.Vector3(-s3d.RX*Math.sin(a),0,s3d.RZ*Math.cos(a)).normalize();
-}
-function toast(t){$('#toast').textContent=t;setTimeout(()=>{$('#toast').textContent=''},1300)}
+function tangent3D(t){const a=t*Math.PI*2;return new THREE.Vector3(-s3d.RX*Math.sin(a),0,s3d.RZ*Math.cos(a)).normalize()}
 function finish3DRace(){
   if(race3d.finished)return;
   race3d.finished=true;race3d.running=false;
+  const gp=currentGP();
   const all=[{name:'YOU',t:race3d.progress,me:true},...s3d.opponents.map(o=>({name:o.name,t:o.t,me:false}))].sort((a,b)=>b.t-a.t);
   const rank=all.findIndex(x=>x.me)+1;
   const crashed=state.raceCrashed;
-  s3d.anim=null;
-  $('#hud3d').style.display='none';$('#leaderboard').style.display='none';$('#boostWrap').style.display='none';$('#pauseHud').style.display='none';
+  s3d.anim=null;stopEngineAudio();
+  $('#hud3d').style.display='none';$('#leaderboard').style.display='none';$('#boostWrap').style.display='none';$('#sectorHud').style.display='none';$('#pauseHud').style.display='none';$('#radio').style.display='none';
   state.raceInProgress=false;state.raceFinished=true;state.statRaces++;
   const ptsTable=[25,18,15,12,10,8,6,4,2,1];
   let points=0,prize=0;
@@ -943,15 +1277,15 @@ function finish3DRace(){
     if(state.categoryIndex===4){
       F1_GRID.forEach(d=>{
         if(d.name===state.playerName)return;
-        if(Math.random()<0.4){
-          const p=ptsTable[Math.floor(rand(0,10))]||0;
-          state.f1Standings[d.name].pts+=p;
-        }
+        if(Math.random()<0.4){const p=ptsTable[Math.floor(rand(0,10))]||0;state.f1Standings[d.name].pts+=p}
       });
     }
+    if(rank===1&&gp.gp==='Monaco GP')state.flags.monacoWin=true;
     addLog(`🏆 P${rank}! +${points} pts, +${fmtMoney(prize+state.sponsorIncome)}.`);
     addMedia(`P${rank} Finish`,`+${points} pts.`);
     if(Math.random()<0.5)state.h2hWins++;else state.h2hLosses++;
+    if(state.rivalName&&Math.random()<0.3)state.rivalPoints+=5;
+    checkAchievements();
   }else{
     state.teamTrust=clamp(state.teamTrust-15,0,100);
     state.bank=Math.max(0,state.bank-50000);
@@ -960,45 +1294,72 @@ function finish3DRace(){
     addLog('💥 CRASH! DNF.');
     addMedia('Crash!','DNF. Trust -15, Bank -$50k.');
     state.h2hLosses++;
+    if(Math.random()<0.3){state.injuryRaces=2;addMedia('🩹 INJURY','Out for 2 races.')}
   }
   close3DScene();
-  if(!crashed&&rank<=3){open3DScene('podium',{rank,onDone:()=>postRaceMedia(rank)})}
-  else postRaceMedia(rank);
+  if(!crashed&&rank===1){
+    open3DScene('winner',{onDone:()=>{
+      open3DScene('podium',{rank,onDone:()=>postRaceMedia(rank)});
+    }});
+  }else if(!crashed&&rank<=3){
+    open3DScene('podium',{rank,onDone:()=>postRaceMedia(rank)});
+  }else{
+    postRaceMedia(rank);
+  }
 }
 function postRaceMedia(rank){
   const req=CATEGORY_POINTS[state.categoryIndex];
   if(state.slPoints>=req&&state.categoryIndex<4){
     state.categoryIndex++;state.slPoints=0;
-    if(state.categoryIndex===4){
-      state.team='Mercedes';
-      state.f1Standings[state.playerName].team='Mercedes';
-      addMedia('F1 DEBUT!','You reached F1!');
-    }
-    state.age++;state.season++;state.round=0;
-    state.seasonPoints=0;state.seasonWins=0;
+    if(state.categoryIndex===4){state.team='Mercedes';state.f1Standings[state.playerName].team='Mercedes';addMedia('F1 DEBUT!','You reached F1!')}
+    state.age++;state.season++;state.round=0;state.seasonPoints=0;state.seasonWins=0;
     addLog(`🎉 PROMOTED TO ${CATEGORIES[state.categoryIndex]}!`);
     addMedia('Promotion!',`To ${CATEGORIES[state.categoryIndex]}.`);
+    checkAchievements();
   }else{
     state.round++;
     if(state.round>=CALENDAR.length){
-      state.round=0;state.season++;state.age++;
-      state.hofBestSeason=Math.max(state.hofBestSeason,state.seasonPoints);
-      state.seasonPoints=0;state.seasonWins=0;
+      // Season finale
+      const myPts=state.seasonPoints;
+      const sorted=Object.entries(state.f1Standings).sort((a,b)=>b[1].pts-a[1].pts);
+      const myPos=sorted.findIndex(e=>e[0]===state.playerName)+1;
+      state.history.push({season:state.season,category:CATEGORIES[state.categoryIndex],pos:myPos,pts:myPts,wins:state.seasonWins});
+      if(myPos===1){state.statChampionships++;addMedia('🏆 CHAMPION!',`You won the ${state.season} ${CATEGORIES[state.categoryIndex]} championship!`)}
+      else{addMedia('Season Complete',`Finished P${myPos} with ${myPts} points.`)}
+      // Reset standings for new season
+      state.f1Standings={};
+      F1_GRID.forEach(d=>{state.f1Standings[d.name]={pts:0,team:d.team}});
+      state.f1Standings[state.playerName]={pts:0,team:state.categoryIndex===4?state.team:'—'};
+      state.round=0;state.season++;state.age++;state.seasonPoints=0;state.seasonWins=0;
+      // Driver market: random team changes
+      if(state.categoryIndex===4){
+        const teamNames=CONSTRUCTORS.map(c=>c.team);
+        F1_GRID.forEach(d=>{
+          if(d.name===state.playerName)return;
+          if(Math.random()<0.15){d.team=teamNames[Math.floor(Math.random()*teamNames.length)]}
+        });
+      }
+      checkAchievements();
+      if(state.categoryIndex===4){
+        setTimeout(()=>{
+          const team=state.team;
+          const baseSalary=Math.round(state.contractOffer*1.1+state.statWins*50000);
+          open3DScene('renewal',{team,offer:baseSalary,
+            onAccept:()=>{state.contractOffer=baseSalary;addMedia('Renewed',`${fmtMoney(baseSalary)}/yr.`);open3DScene('unveil',{team,salary:baseSalary,onDone:()=>{close3DScene();renderAll();save()}})},
+            onCounter:(newOffer)=>{const r=Math.random();if(r<state.teamTrust/100){state.contractOffer=newOffer;addMedia('Accepted',`${fmtMoney(newOffer)}/yr.`);open3DScene('unveil',{team,salary:newOffer,onDone:()=>{close3DScene();renderAll();save()}})}else{addMedia('Refused','Team refused.');close3DScene()}},
+            onWalkAway:()=>{addMedia('Free Agent','You walked away.');close3DScene()}
+          });
+        },500);
+      }
     }
   }
   state.practiceDone=false;state.qualifyingDone=false;
-  state.pendingMediaQuestion=genMediaQ();
+  state.pendingMediaQuestion=MEDIA_QUESTIONS[Math.floor(Math.random()*MEDIA_QUESTIONS.length)];
   renderAll();save();
   setTimeout(()=>{
     if(state.pendingMediaQuestion)open3DScene('media',{onDone:()=>{renderAll();save()}});
   },400);
 }
-function genMediaQ(){
-  const qs=["You had a strong race. How do you feel?","Rumors of teammate tension—care to comment?","Team made a questionable strategy call. Right decision?","Fans call you the next big thing. How do you handle pressure?","Your contract is expiring. Any plans?"];
-  return qs[Math.floor(Math.random()*qs.length)];
-}
-
-/* PAUSE */
 function showPauseOverlay(){
   if(!race3d||!race3d.running)return;
   race3d.running=false;s3d.anim=null;
@@ -1007,12 +1368,13 @@ function showPauseOverlay(){
     <div class="dialogue-box">Lap <b>${race3d.lap}</b> · Pos <b>${$('#position3d').textContent}</b></div>
     <button class="btn btn-primary" id="pauseResume" style="width:100%;margin-bottom:8px">▶ RESUME</button>
     <button class="btn" id="pauseQuit" style="width:100%;margin-bottom:8px">⏹ QUIT</button>
-    <button class="btn btn-cyan" id="pauseRandom" style="width:100%">🎲 RANDOM SIMULATE</button>
+    <button class="btn btn-cyan" id="pauseRandom" style="width:100%;margin-bottom:8px">🎲 RANDOM SIMULATE</button>
+    <button class="btn btn-small" id="pausePhoto" style="width:100%">📷 PHOTO MODE</button>
   `);
   $('#pauseResume').onclick=()=>{hideOverlay();race3d.running=true;s3d.clock=new THREE.Clock();s3d.anim=update3DRace};
   $('#pauseQuit').onclick=()=>{
     hideOverlay();
-    race3d.running=false;race3d.finished=true;s3d.anim=null;
+    race3d.running=false;race3d.finished=true;s3d.anim=null;stopEngineAudio();
     state.raceInProgress=false;state.raceFinished=true;
     state.teamTrust=clamp(state.teamTrust-5,0,100);state.bank=Math.max(0,state.bank-10000);
     state.statRaces++;state.h2hLosses++;
@@ -1023,7 +1385,7 @@ function showPauseOverlay(){
     hideOverlay();
     const p=state.pace/100;
     const rank=Math.max(1,Math.min(20,Math.round(20*(1-p)+rand(-3,3))));
-    race3d.running=false;race3d.finished=true;s3d.anim=null;
+    race3d.running=false;race3d.finished=true;s3d.anim=null;stopEngineAudio();
     state.raceInProgress=false;state.raceFinished=true;state.statRaces++;
     const ptsTable=[25,18,15,12,10,8,6,4,2,1];
     const points=ptsTable[rank-1]||0;
@@ -1038,11 +1400,12 @@ function showPauseOverlay(){
     addLog(`🎲 Sim: P${rank}. +${points} pts.`);
     close3DScene();postRaceMedia(rank);
   };
+  $('#pausePhoto').onclick=()=>{hideOverlay();state.photoMode=true;toast('Photo mode: camera freed');race3d.running=true;s3d.clock=new THREE.Clock();s3d.anim=(dt)=>{s3d.camera.position.x+=dt*3;s3d.camera.lookAt(s3d.player.position)};};
 }
 
-/* PRACTICE / QUALIFY */
 function runPractice(){
   if(state.practiceDone){addLog('Practice already done.');return}
+  pushUndo();
   state.practiceDone=true;
   state._setupQuality=rand(0.6,1.0);
   state.pace=clamp(state.pace+2,0,100);
@@ -1052,6 +1415,7 @@ function runPractice(){
 }
 function runQualifying(){
   if(state.qualifyingDone){addLog('Qualifying already done.');return}
+  pushUndo();
   state.qualifyingDone=true;
   const basePace=state.pace+(state._setupQuality||0.8)*10;
   state.gridPosition=clamp(Math.floor(1+(100-basePace)/8+state.difficulty*2+rand(-1,2)),1,20);
@@ -1060,10 +1424,9 @@ function runQualifying(){
   addMedia(`Qualifying P${state.gridPosition}`,'Grid set.');
   renderAll();save();
 }
-
-/* QUICK SIM */
 function quickSim(){
   if(state.raceInProgress)return;
+  pushUndo();
   state.raceInProgress=false;state.raceFinished=true;state.statRaces++;
   const crashed=Math.random()<0.1;
   const rank=Math.floor(rand(1,21));
@@ -1103,11 +1466,16 @@ function quickSim(){
     if(state.round>=CALENDAR.length){state.round=0;state.season++;state.age++;state.seasonPoints=0;state.seasonWins=0}
   }
   state.practiceDone=false;state.qualifyingDone=false;
-  state.pendingMediaQuestion=genMediaQ();
+  state.pendingMediaQuestion=MEDIA_QUESTIONS[Math.floor(Math.random()*MEDIA_QUESTIONS.length)];
   renderAll();save();
 }
+function undoLast(){
+  if(!state.undoStack||state.undoStack.length===0){toast('Nothing to undo');return}
+  const last=JSON.parse(state.undoStack.pop());
+  Object.assign(state,last);
+  addLog('↶ Undone.');renderAll();save();
+}
 
-/* OFF-TRACK ACTIONS */
 function toggleAction(a){
   if(state.actionsRemaining<=0&&!state.selectedActions.includes(a))return;
   const i=state.selectedActions.indexOf(a);
@@ -1117,31 +1485,31 @@ function toggleAction(a){
 }
 function confirmActions(){
   if(state.selectedActions.length===0){state.actionsRemaining=2;renderAll();return}
+  pushUndo();
   state.selectedActions.forEach(a=>{
     if(a==='training'){state.fitness=clamp(state.fitness+8,0,100);state.pace=clamp(state.pace+2,0,100);addMedia('Training','+8 Fit, +2 Pace.')}
     else if(a==='simulator'){state.pace=clamp(state.pace+6,0,100);state.teamTrust=clamp(state.teamTrust+4,0,100);addMedia('Simulator','+6 Pace, +4 Trust.')}
     else if(a==='sponsor'){state.bank+=15000;state.mediaRep=clamp(state.mediaRep+5,0,100);addMedia('Sponsor','+$15k, +5 Media.')}
     else if(a==='rest'){state.fitness=clamp(state.fitness+15,0,100);state.mental=clamp(state.mental+5,0,100);addMedia('Rest','+15 Fit.')}
-    else if(a==='lifestyle'){if(state.bank>=25000){state.bank-=25000;state.mediaRep=clamp(state.mediaRep+8,0,100);state.teamTrust=clamp(state.teamTrust+5,0,100);addMedia('Lifestyle','+8 Media.')}}
-    else if(a==='mental'){if(state.bank>=5000){state.bank-=5000;state.mental=clamp(state.mental+12,0,100);state.pace=clamp(state.pace+2,0,100);addMedia('Mental Coach','+12 Mental.')}}
+    else if(a==='lifestyle'){state.bank=Math.max(0,state.bank-25000);state.mediaRep=clamp(state.mediaRep+8,0,100);state.teamTrust=clamp(state.teamTrust+5,0,100);addMedia('Lifestyle','+8 Media.')}
+    else if(a==='mental'){state.bank=Math.max(0,state.bank-5000);state.mental=clamp(state.mental+12,0,100);state.pace=clamp(state.pace+2,0,100);addMedia('Mental Coach','+12 Mental.')}
     else if(a==='social'){state.fans+=10000;state.mediaRep=clamp(state.mediaRep+3,0,100);addMedia('Social','+10K Fans.')}
     else if(a==='family'){state.mental=clamp(state.mental+8,0,100);state.fitness=clamp(state.fitness+5,0,100);addMedia('Family','+8 Mental.')}
   });
   state.selectedActions=[];state.actionsRemaining=2;renderAll();save();
 }
 function resetActions(){state.selectedActions=[];state.actionsRemaining=2;renderAll()}
-
-/* PADDOCK ACTIONS — ALL WORK NOW */
 function negotiateSalary(){
-  // No bank check — always works
+  pushUndo();
   const inc=Math.floor(state.contractOffer*0.15);
   state.contractOffer+=inc;
   state.teamTrust=clamp(state.teamTrust-2,0,100);
-  addMedia('Negotiation',`Raise! ${fmtMoney(state.contractOffer)}/yr. Trust -2.`);
+  addMedia('Negotiation',`Raise! ${fmtMoney(state.contractOffer)}/yr.`);
   addLog(`💰 Negotiated: ${fmtMoney(state.contractOffer)}/yr.`);
   renderAll();save();
 }
 function requestUpgrade(){
+  pushUndo();
   state.teamTrust=clamp(state.teamTrust-5,0,100);
   state.pace=clamp(state.pace+3,0,100);
   addMedia('Upgrade Request','Trust -5, Pace +3.');
@@ -1149,7 +1517,7 @@ function requestUpgrade(){
   renderAll();save();
 }
 function upgradePart(part,cost){
-  // Remove bank check — always works for demo
+  pushUndo();
   state.bank=Math.max(0,state.bank-cost);
   state.costCap+=cost;
   if(part==='aero'){state.devAero=Math.min(5,state.devAero+1);state.pace=clamp(state.pace+3,0,100);addMedia('Aero',`Aero ${state.devAero}/5. +3 Pace.`)}
@@ -1160,6 +1528,7 @@ function upgradePart(part,cost){
 }
 function cycleDifficulty(){state.difficulty=(state.difficulty+1)%3;renderAll();save()}
 function cycleCamera(){state.cameraView=(state.cameraView+1)%4;renderAll();save()}
+function toggleAudio(){state.audioOn=!state.audioOn;if(state.audioOn)initAudio();renderAll();save()}
 function saveCareer(){save();addMedia('Saved','Progress saved.')}
 function loadCareer(){
   try{
@@ -1170,11 +1539,36 @@ function loadCareer(){
 }
 function newCareer(){
   if(!confirm('Start new career? Progress lost.'))return;
-  localStorage.removeItem('f1Sim2026');
-  location.reload();
+  localStorage.removeItem('f1Sim2026');location.reload();
 }
-
-/* TRANSFER */
+function exportStats(){
+  const data={season:state.season,category:CATEGORIES[state.categoryIndex],bank:state.bank,slPoints:state.slPoints,stats:{races:state.statRaces,wins:state.statWins,podiums:state.statPodiums,poles:state.statPoles,fastest:state.statFastest,championships:state.statChampionships},history:state.history};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='f1-career-stats.json';a.click();
+  addMedia('Stats Exported','Downloaded as JSON.');
+}
+function showTutorial(){
+  showOverlay(`
+    <div class="overlay-title">🎮 TUTORIAL</div>
+    <div class="dialogue-box">
+      <div class="dialogue-speaker">Race Weekend</div>
+      1. <b>PRACTICE</b> — improves setup and Pace<br>
+      2. <b>QUALIFYING</b> — sets grid position<br>
+      3. <b>START 3D RACE</b> — drive with ↑ throttle, ←→ steer, Shift/Space boost, Esc pause<br>
+      4. <b>QUICK SIM</b> — auto-simulate race
+    </div>
+    <div class="dialogue-box">
+      <div class="dialogue-speaker">Off-Track</div>
+      Pick 2 actions per race week: training, simulator, sponsor, rest, lifestyle, mental coach, social, family.
+    </div>
+    <div class="dialogue-box">
+      <div class="dialogue-speaker">Career</div>
+      Earn Super License points to advance Karting → F4 → F3 → F2 → F1. Win championships for achievements. Negotiate transfers, sponsors, upgrades.
+    </div>
+    <button class="btn btn-primary" id="tutDone" style="width:100%">GOT IT</button>
+  `);
+  $('#tutDone').onclick=()=>{hideOverlay();state.tutorialSeen=true;save()};
+}
 function openTransferScene(){
   const teams=availableTeams();
   if(teams.length===0){addMedia('No Offers','None.');return}
@@ -1182,8 +1576,7 @@ function openTransferScene(){
   runTransferStep();
 }
 function runTransferStep(){
-  const pt=state._pendingTransfer;
-  if(!pt)return;
+  const pt=state._pendingTransfer;if(!pt)return;
   const team=pt.teams[pt.idx];
   const myPts=(state.f1Standings[state.playerName]||{pts:0}).pts;
   const baseSalary=Math.round(1500000+state.mediaRep*20000+myPts*5000);
@@ -1191,6 +1584,7 @@ function runTransferStep(){
   open3DScene('transfer',{
     team,offer:baseSalary,
     onAccept:()=>{
+      pushUndo();
       state.team=team;state.contractOffer=baseSalary;
       state.f1Standings[state.playerName].team=team;
       state.driverStatus='#1 Driver';
@@ -1199,17 +1593,19 @@ function runTransferStep(){
     },
     onCounter:(newOffer)=>{
       const r=Math.random();
-      if(r<0.4){state.contractOffer=newOffer;state.f1Standings[state.playerName].team=team;state.team=team;addMedia('Accepted',`${team} accepted ${fmtMoney(newOffer)}.`);open3DScene('unveil',{team,salary:newOffer,onDone:()=>{close3DScene();renderAll();save()}})}
+      if(r<0.4){pushUndo();state.contractOffer=newOffer;state.f1Standings[state.playerName].team=team;state.team=team;addMedia('Accepted',`${team} accepted ${fmtMoney(newOffer)}.`);open3DScene('unveil',{team,salary:newOffer,onDone:()=>{close3DScene();renderAll();save()}})}
       else{pt.idx++;if(pt.idx<pt.teams.length){runTransferStep()}else{addMedia('No Deal','Ran out.');close3DScene()}}
     },
-    onWalkAway:()=>{
-      pt.idx++;
-      if(pt.idx<pt.teams.length){runTransferStep()}else{addMedia('No Deal','Walked away.');close3DScene()}
-    }
+    onWalkAway:()=>{pt.idx++;if(pt.idx<pt.teams.length){runTransferStep()}else{addMedia('No Deal','Walked away.');close3DScene()}}
   });
 }
 
-/* EVENTS */
+/* KEYBOARD — only prevent default during active race (so space works in textarea) */
+function isRaceKey(){
+  if(!race3d||!race3d.running)return false;
+  if(s3d&&s3d.scene&&document.activeElement&&document.activeElement.tagName==='TEXTAREA')return false;
+  return true;
+}
 $('#btnPractice').onclick=runPractice;
 $('#btnQualify').onclick=runQualifying;
 $('#btnStart3D').onclick=start3DRace;
@@ -1227,19 +1623,40 @@ $('#btnLoad').onclick=loadCareer;
 $('#btnNewCareer').onclick=newCareer;
 $('#btnCycleDifficulty').onclick=cycleDifficulty;
 $('#btnCycleCamera').onclick=cycleCamera;
+$('#btnToggleAudio').onclick=toggleAudio;
 $('#btnOpenTransfer').onclick=openTransferScene;
-$('#btnOpenMedia3D').onclick=()=>{if(!state.pendingMediaQuestion)state.pendingMediaQuestion=genMediaQ();open3DScene('media',{onDone:()=>{renderAll();save()}})};
+$('#btnOpenMedia3D').onclick=()=>{if(!state.pendingMediaQuestion)state.pendingMediaQuestion=MEDIA_QUESTIONS[Math.floor(Math.random()*MEDIA_QUESTIONS.length)];open3DScene('media',{onDone:()=>{renderAll();save()}})};
+$('#btnPreRaceInterview').onclick=()=>{
+  const q=MEDIA_QUESTIONS[Math.floor(Math.random()*MEDIA_QUESTIONS.length)];
+  showOverlay(`
+    <div class="overlay-title">🎤 PRE-RACE INTERVIEW</div>
+    <div class="dialogue-box"><div class="dialogue-speaker">Journalist</div>${q}</div>
+    <textarea id="preAns" placeholder="Your answer..."></textarea>
+    <div class="flex gap-2 mt-2"><button class="btn btn-primary" id="preSub">SEND</button></div>
+  `);
+  setTimeout(()=>$('#preAns').focus(),100);
+  $('#preSub').onclick=()=>{
+    const a=$('#preAns').value.trim();if(!a)return;
+    addMedia('Pre-Race Interview',q+' → You: '+a);
+    state.mediaRep=clamp(state.mediaRep+2,0,100);
+    hideOverlay();renderAll();save();
+  };
+};
 $('#btnPostSocial').onclick=()=>{state.fans+=5000;state.mediaRep=clamp(state.mediaRep+2,0,100);addMedia('Post','+5K Fans.')};
 $('#btnMediaTraining').onclick=()=>{state.bank=Math.max(0,state.bank-8000);state.mediaRep=clamp(state.mediaRep+6,0,100);addMedia('Media Training','+6 Media.')};
 $('#btnTireSoft').onclick=()=>{state.tireCompound='soft';state.tireWear=0;renderAll()};
 $('#btnTireMedium').onclick=()=>{state.tireCompound='medium';state.tireWear=0;renderAll()};
 $('#btnTireHard').onclick=()=>{state.tireCompound='hard';state.tireWear=0;renderAll()};
 $('#btnPitStop').onclick=()=>{open3DScene('pitstop',{onDone:(t,slow)=>{state.pitStops++;state.tireWear=0;state.fuelLoad=100;addLog(`🔧 Pit: ${t.toFixed(1)}s`);renderAll();save()}})};
+$('#btnUndo').onclick=undoLast;
+$('#btnExportStats').onclick=exportStats;
+$('#btnTutorial').onclick=showTutorial;
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
   document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('active'));
   t.classList.add('active');
   document.getElementById('tab-'+t.dataset.tab).classList.add('active');
+  playClick();
 });
 $('#pauseBtn').onclick=showPauseOverlay;
 $('#gasBtn').onpointerdown=()=>{if(race3d)race3d.keys.gas=true};
@@ -1251,9 +1668,14 @@ $('#leftBtn').onpointerup=$('#leftBtn').onpointercancel=()=>{if(race3d)race3d.ke
 $('#rightBtn').onpointerdown=()=>{if(race3d)race3d.keys.ArrowRight=true};
 $('#rightBtn').onpointerup=$('#rightBtn').onpointercancel=()=>{if(race3d)race3d.keys.ArrowRight=false};
 addEventListener('keydown',e=>{
-  if(race3d)race3d.keys[e.code]=true;
-  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
+  // Only capture race keys when race is active AND textarea not focused
+  if(isRaceKey()){
+    race3d.keys[e.code]=true;
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
+  }
   if(e.code==='Escape')showPauseOverlay();
+  if(e.code==='KeyC'&&race3d&&race3d.running){state.cameraView=(state.cameraView+1)%4;renderAll()}
+  if(e.code==='KeyP'&&race3d&&race3d.running){state.photoMode=!state.photoMode}
 });
 addEventListener('keyup',e=>{if(race3d)race3d.keys[e.code]=false});
 addEventListener('resize',()=>{if(s3d){s3d.camera.aspect=innerWidth/innerHeight;s3d.camera.updateProjectionMatrix();s3d.renderer.setSize(innerWidth,innerHeight)}});
@@ -1269,6 +1691,12 @@ function makeCar(col,helmet,isPlayer=false){
     w.rotation.z=Math.PI/2;w.position.set(x,.52,z);g.add(w);
   }
   const wing=new THREE.Mesh(new THREE.BoxGeometry(3.2,.17,.52),new THREE.MeshStandardMaterial({color:0x161c26}));wing.position.set(0,1.02,2.15);g.add(wing);
+  // Sidepods
+  for(const side of[-1,1]){
+    const sp=new THREE.Mesh(new THREE.BoxGeometry(.5,.4,2.5),new THREE.MeshStandardMaterial({color:col,metalness:.5}));sp.position.set(side*.9,.7,.5);g.add(sp);
+  }
+  // Engine cover
+  const ec=new THREE.Mesh(new THREE.BoxGeometry(.9,.5,2),new THREE.MeshStandardMaterial({color:col,metalness:.6}));ec.position.set(0,1.4,.8);g.add(ec);
   if(isPlayer){
     const d=new THREE.Mesh(new THREE.SphereGeometry(.32,12,10),new THREE.MeshStandardMaterial({color:0xffc9a1}));d.position.set(0,1.5,-.1);g.add(d);
     const h=new THREE.Mesh(new THREE.SphereGeometry(.4,16,12),new THREE.MeshStandardMaterial({color:helmet}));h.position.set(0,1.72,-.1);g.add(h);
@@ -1277,7 +1705,7 @@ function makeCar(col,helmet,isPlayer=false){
 }
 
 renderAll();
-addMedia('Welcome','All buttons fixed. Try NEGOTIATE SALARY, REQUEST UPGRADE, OPEN 3D NEGOTIATION, AERO/ENGINE/RELIABILITY — all work now.');
+addMedia('Welcome','All systems ready! 5-question media sessions, 3D podium + winner celebration, full season finale.');
 })();
 </script>
 </body>
